@@ -226,7 +226,7 @@ function Select({
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnTo = searchParams.get('returnTo') || '/';
+  const returnTo = searchParams.get('returnTo') || '/dashboard';
 
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormData>(EMPTY);
