@@ -25,7 +25,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { username } = await params;
   const member = await fetchMemberProfile(username);
-  const name = member ? `${member.first_name ?? ''} ${member.last_name ?? ''}`.trim() || member.username : username;
+  const name = member ? (member.display_name || member.username) : username;
   return { title: name };
 }
 
