@@ -290,7 +290,7 @@ export default function SafeSpacePage() {
                                         {/* Experience */}
                                         <div>
                                             <label className="block text-sm font-black uppercase tracking-wide mb-1">
-                                                Is there anything you'd like us to know about what you're experiencing?
+                                                Is there anything you'd like us to know about what you're experiencing? <span className="text-gray-400 font-medium normal-case">(optional)</span>
                                             </label>
                                             <p className="text-xs text-gray-500 mb-2">A few words is enough, there's no right or wrong answer.</p>
                                             <textarea
@@ -305,7 +305,7 @@ export default function SafeSpacePage() {
                                         {/* Mindful */}
                                         <div>
                                             <label className="block text-sm font-black uppercase tracking-wide mb-1">
-                                                Is there anything we should be mindful of when responding to you?
+                                                Is there anything we should be mindful of when responding to you? <span className="text-gray-400 font-medium normal-case">(optional)</span>
                                             </label>
                                             <p className="text-xs text-gray-500 mb-2">E.g. faith or spiritual considerations, language preferences, communication needs.</p>
                                             <textarea
