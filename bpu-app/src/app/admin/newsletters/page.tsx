@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import NewsletterAdmin from './NewsletterAdmin';
 
+export const metadata = { title: 'Newsletters' };
+
 export default async function AdminNewslettersPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import PlatformSettingsForm from './PlatformSettingsForm';
 
+export const metadata = { title: 'Platform Settings' };
+
 export default async function AdminPlatformSettingsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

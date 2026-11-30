@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import SkillsAdmin from './SkillsAdmin';
 
+export const metadata = { title: 'Skills' };
+
 export default async function AdminSkillsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { getBPUSession } from '@/lib/auth';
 import MeetingSettings from './MeetingSettings';
 
+export const metadata = { title: 'Meeting Settings' };
+
 export default async function MeetingSettingsPage() {
     const session = await getBPUSession();
 

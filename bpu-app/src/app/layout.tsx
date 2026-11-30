@@ -5,7 +5,10 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "BPU Member Portal | Black Professionals United",
+  title: {
+    template: '%s | Black Professionals United',
+    default: 'Black Professionals United — The UK\'s Home for Black Professional Growth',
+  },
   description: "Exclusive member portal for UK-based Black professionals. Access personalised job recommendations, AI CV Clinic, accredited courses, and PAIRED mentorship.",
 };
 

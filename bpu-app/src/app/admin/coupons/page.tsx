@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import CouponAdmin from './CouponAdmin';
 
+export const metadata = { title: 'Coupons' };
+
 export default async function AdminCouponsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

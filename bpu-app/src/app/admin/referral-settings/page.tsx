@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import ReferralSettingsForm from './ReferralSettingsForm';
 
+export const metadata = { title: 'Referral Settings' };
+
 export default async function AdminReferralSettingsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 
@@ -48,6 +48,7 @@ const SUPPORT_OPTIONS = [
 ];
 
 export default function SafeSpacePage() {
+    const formSectionRef = useRef<HTMLDivElement>(null);
     const [form, setForm]         = useState({ ss_name: '', ss_phone: '', ss_email: '', ss_intent: '', ss_support_type: '', ss_experience: '', ss_mindful: '' });
     const [submitting, setSubmit] = useState(false);
     const [sent, setSent]         = useState(false);
@@ -69,6 +70,7 @@ export default function SafeSpacePage() {
             });
             if (res.ok) {
                 setSent(true);
+                setTimeout(() => formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
             } else {
                 setError('Something went wrong. Please try again or email us directly.');
             }
@@ -193,7 +195,7 @@ export default function SafeSpacePage() {
                             </div>
 
                             {/* Form */}
-                            <div className="lg:col-span-3 bg-white rounded-2xl border-brutal shadow-brutal p-8 sm:p-10">
+                            <div ref={formSectionRef} className="lg:col-span-3 bg-white rounded-2xl border-brutal shadow-brutal p-8 sm:p-10">
                                 <div className="mb-8 text-center">
                                     <h2 className="text-3xl font-black uppercase tracking-tight mb-3">Get in Touch</h2>
                                     <p className="text-gray-600">
@@ -290,7 +292,7 @@ export default function SafeSpacePage() {
                                         {/* Experience */}
                                         <div>
                                             <label className="block text-sm font-black uppercase tracking-wide mb-1">
-                                                Is there anything you'd like us to know about what you're experiencing?
+                                                Is there anything you'd like us to know about what you're experiencing? <span className="text-gray-400 font-medium normal-case">(optional)</span>
                                             </label>
                                             <p className="text-xs text-gray-500 mb-2">A few words is enough, there's no right or wrong answer.</p>
                                             <textarea
@@ -305,7 +307,7 @@ export default function SafeSpacePage() {
                                         {/* Mindful */}
                                         <div>
                                             <label className="block text-sm font-black uppercase tracking-wide mb-1">
-                                                Is there anything we should be mindful of when responding to you?
+                                                Is there anything we should be mindful of when responding to you? <span className="text-gray-400 font-medium normal-case">(optional)</span>
                                             </label>
                                             <p className="text-xs text-gray-500 mb-2">E.g. faith or spiritual considerations, language preferences, communication needs.</p>
                                             <textarea

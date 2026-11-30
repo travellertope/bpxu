@@ -30,6 +30,8 @@ const steps = [
   { num: '04', title: 'Grow your career',        desc: 'Walk away with actionable advice from someone who has been there.' },
 ];
 
+export const metadata = { title: 'PAIRED — Expert Mentorship by BPU' };
+
 export default async function PairedHome() {
   const session = await getBPUSession();
 

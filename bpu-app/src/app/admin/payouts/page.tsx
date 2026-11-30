@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import PayoutsAdmin from './PayoutsAdmin';
 
+export const metadata = { title: 'Payouts' };
+
 export default async function AdminPayoutsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

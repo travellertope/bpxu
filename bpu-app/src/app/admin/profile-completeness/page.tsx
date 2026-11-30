@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import ProfileCompletenessAdmin from './ProfileCompletenessAdmin';
 
+export const metadata = { title: 'Profile Completeness' };
+
 export default async function AdminProfileCompletenessPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

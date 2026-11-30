@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { getBPUSession } from '@/lib/auth';
 import ReferralAdmin from './ReferralAdmin';
 
+export const metadata = { title: 'Referrals' };
+
 export default async function AdminReferralsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

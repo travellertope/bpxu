@@ -5,6 +5,8 @@ import MessagingInbox from './MessagingInbox';
 
 const WP = process.env.NEXT_PUBLIC_WP_URL || 'https://blackprofessionals.uk';
 
+export const metadata = { title: 'Messages' };
+
 export default async function MessagesPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

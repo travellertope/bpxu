@@ -1,5 +1,7 @@
 import ChangePasswordForm from '@/app/paired/settings/change-password/ChangePasswordForm';
 
+export const metadata = { title: 'Change Password' };
+
 export default function ChangePasswordPage() {
     return (
         <div className="fade-up" style={{ maxWidth: '480px' }}>

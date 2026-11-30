@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getBPUSession } from '@/lib/auth';
 import MemberProfileClient from './MemberProfileClient';
 import { PublicMemberProfile } from './types';
@@ -15,6 +16,17 @@ async function fetchMemberProfile(username: string): Promise<PublicMemberProfile
   } catch {
     return null;
   }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}): Promise<Metadata> {
+  const { username } = await params;
+  const member = await fetchMemberProfile(username);
+  const name = member ? `${member.first_name ?? ''} ${member.last_name ?? ''}`.trim() || member.username : username;
+  return { title: name };
 }
 
 export default async function MemberProfilePage({

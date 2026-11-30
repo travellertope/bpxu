@@ -5,6 +5,8 @@ import BookingManager from './BookingManager';
 
 const WP = process.env.NEXT_PUBLIC_WP_URL || 'https://blackprofessionals.uk';
 
+export const metadata = { title: 'Bookings' };
+
 export default async function MentorBookingsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

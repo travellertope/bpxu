@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import EmployersAdmin from './EmployersAdmin';
 
+export const metadata = { title: 'Employers' };
+
 export default async function AdminEmployersPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

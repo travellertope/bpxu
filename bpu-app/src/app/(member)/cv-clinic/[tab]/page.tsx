@@ -18,6 +18,8 @@ export function generateStaticParams() {
     return Object.keys(VALID_TABS).map(tab => ({ tab }));
 }
 
+export const metadata = { title: 'AI CV Clinic' };
+
 export default async function CVClinicTabPage({
     params,
 }: {

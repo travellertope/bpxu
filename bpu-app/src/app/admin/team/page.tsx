@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import TeamAdmin from './TeamAdmin';
 
+export const metadata = { title: 'Team' };
+
 export default async function AdminTeamPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

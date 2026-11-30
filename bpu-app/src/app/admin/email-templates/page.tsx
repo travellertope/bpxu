@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import EmailTemplatesAdmin from './EmailTemplatesAdmin';
 
+export const metadata = { title: 'Email Templates' };
+
 export default async function AdminEmailTemplatesPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

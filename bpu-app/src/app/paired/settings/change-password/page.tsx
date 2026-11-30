@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import ChangePasswordForm from './ChangePasswordForm';
 
+export const metadata = { title: 'Change Password' };
+
 export default async function ChangePasswordPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

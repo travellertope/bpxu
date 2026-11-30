@@ -56,6 +56,8 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
     );
 }
 
+export const metadata = { title: 'Booking Details' };
+
 export default async function BookingDetailPage({
     params,
 }: {

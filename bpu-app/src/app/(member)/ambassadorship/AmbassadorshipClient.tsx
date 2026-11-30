@@ -69,6 +69,7 @@ export default function AmbassadorshipClient({ user }: { user: BPUUser }) {
             });
             if (!res.ok) throw new Error('Request failed');
             setSubmitted(true);
+            setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
         } catch {
             setError('Something went wrong. Please try again or contact support.');
         } finally {
