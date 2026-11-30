@@ -255,6 +255,8 @@ function RegisterForm() {
     if (step === 2) {
       if (!form.first_name.trim()) return 'First name is required.';
       if (!form.last_name.trim()) return 'Last name is required.';
+      if (!form.phone_number.trim()) return 'Phone number is required.';
+      if (!form.birthday) return 'Date of birth is required.';
       if (!form.gender) return 'Please select your gender.';
       if (!form.sexuality) return 'Please select your sexuality.';
     }
@@ -273,6 +275,7 @@ function RegisterForm() {
     if (step === 5) {
       if (!form.country) return 'Please select your country.';
       if (form.country === 'United Kingdom' && !form.where_in_uk) return 'Please select where in the UK you are based.';
+      if (!form.city.trim()) return 'City is required.';
     }
     return '';
   }
@@ -482,7 +485,7 @@ function RegisterForm() {
               <Field
                 id="phone_number" label="Phone number" type="tel" placeholder="+44 7700 000000"
                 value={form.phone_number} onChange={v => set('phone_number', v)}
-                required={false} autoComplete="tel" disabled={loading}
+                autoComplete="tel" disabled={loading}
               />
               {form.phone_number && (
                 <label className="flex items-center gap-3 cursor-pointer -mt-2">
@@ -501,7 +504,7 @@ function RegisterForm() {
               <Field
                 id="birthday" label="Date of birth" type="date"
                 value={form.birthday} onChange={v => set('birthday', v)}
-                required={false} disabled={loading}
+                disabled={loading}
               />
               <Select
                 id="gender" label="Gender"
@@ -641,7 +644,7 @@ function RegisterForm() {
               <Field
                 id="city" label="City" placeholder="e.g. London"
                 value={form.city} onChange={v => set('city', v)}
-                required={false} autoComplete="address-level2" disabled={loading}
+                autoComplete="address-level2" disabled={loading}
               />
               <div>
                 <label htmlFor="user_bio" className="field-label">About You</label>
