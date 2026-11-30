@@ -17601,7 +17601,7 @@ PROMPT;
         }
 
         // Notify admin
-        $admin_email = get_option( 'admin_email' );
+        $admin_email = get_option( '_bpu_programme_notification_email' ) ?: get_option( '_bpu_form_notification_email' ) ?: get_option( 'admin_email' );
         $tpl = $this->render_email_template( 'programme_application_submitted', array(
             'programme' => $label,
             'name'      => $name,
