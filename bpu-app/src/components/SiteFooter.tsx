@@ -82,6 +82,20 @@ export default function SiteFooter() {
                     </div>
                 </div>
 
+                {/* Recognition badges */}
+                <div className="border-t border-gray-800 pt-8 pb-6 flex justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <a href="https://revenuebase.ai/companies/underrepresented-minorities-in-tech-organizations/united-kingdom" target="_blank" rel="nofollow noopener">
+                        <img
+                            src="https://revenuebase.ai/companies/profiles/blackprofessionals/recognition-companies-underrepresented-minorities-in-tech-organizations-united-kingdom-20261106-bc42e1f83cfb4f37e221ab0cae37a71cf98eb39879051f2a584f5d130b08083c.svg"
+                            alt="Black Professionals United Kingdom listed #3 on Underrepresented minorities in tech organizations, November 6, 2026"
+                            width={160}
+                            height={232}
+                            style={{ maxWidth: '100%', height: 'auto' }}
+                        />
+                    </a>
+                </div>
+
                 {/* Bottom bar */}
                 <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-bold text-gray-500 uppercase tracking-wide">
                     <p>&copy; {new Date().getFullYear()} Black Professionals United Kingdom. All rights reserved.</p>
