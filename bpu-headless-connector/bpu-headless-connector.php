@@ -3438,12 +3438,30 @@ Rules:
     }
 
     /**
+     * Return standard per-user template variables for a given WP_User.
+     * Always provides: name, first_name, last_name, email, username.
+     */
+    private function user_vars( WP_User $user ): array {
+        $first = trim( (string) get_user_meta( $user->ID, 'first_name', true ) );
+        $last  = trim( (string) get_user_meta( $user->ID, 'last_name',  true ) );
+        $full  = trim( "$first $last" );
+        if ( '' === $full ) {
+            $full = $user->display_name;
+        }
+        return array(
+            'name'       => $full,
+            'first_name' => $first ?: $user->display_name,
+            'last_name'  => $last,
+            'email'      => $user->user_email,
+            'username'   => $user->user_login,
+        );
+    }
+
+    /**
      * Send a welcome email to a newly registered member.
      */
     private function send_welcome_email( WP_User $user ) {
-        $tpl = $this->render_email_template( 'welcome', array(
-            'name' => $user->display_name,
-        ) );
+        $tpl = $this->render_email_template( 'welcome', $this->user_vars( $user ) );
 
         wp_mail( $user->user_email, $tpl['subject'], $tpl['html'], array( 'Content-Type: text/html; charset=UTF-8' ) );
 
@@ -3475,24 +3493,25 @@ Rules:
         $readable_date = date_i18n( get_option( 'date_format' ), strtotime( $date ) );
         $readable_time = str_replace( '-', ' – ', $time_slot ) . ' GMT';
 
+        $mentee_full = trim( get_user_meta( $mentee->ID, 'first_name', true ) . ' ' . get_user_meta( $mentee->ID, 'last_name', true ) ) ?: $mentee->display_name;
+        $mentor_full = trim( get_user_meta( $mentor->ID, 'first_name', true ) . ' ' . get_user_meta( $mentor->ID, 'last_name', true ) ) ?: $mentor->display_name;
+
         // 1. Mentee confirmation
-        $mentee_tpl = $this->render_email_template( 'booking_mentee', array(
-            'name'        => $mentee->display_name,
-            'mentor_name' => $mentor->display_name,
+        $mentee_tpl = $this->render_email_template( 'booking_mentee', array_merge( $this->user_vars( $mentee ), array(
+            'mentor_name' => $mentor_full,
             'date'        => $readable_date,
             'time'        => $readable_time,
             'notes'       => $notes,
-        ) );
+        ) ) );
         wp_mail( $mentee->user_email, $mentee_tpl['subject'], $mentee_tpl['html'], $headers );
 
         // 2. Mentor notification
-        $mentor_tpl = $this->render_email_template( 'booking_mentor', array(
-            'name'        => $mentor->display_name,
-            'mentee_name' => $mentee->display_name,
+        $mentor_tpl = $this->render_email_template( 'booking_mentor', array_merge( $this->user_vars( $mentor ), array(
+            'mentee_name' => $mentee_full,
             'date'        => $readable_date,
             'time'        => $readable_time,
             'notes'       => $notes,
-        ) );
+        ) ) );
         wp_mail( $mentor->user_email, $mentor_tpl['subject'], $mentor_tpl['html'], $headers );
     }
 
@@ -3914,10 +3933,9 @@ Rules:
             $app_url   = defined( 'BPU_APP_URL' ) ? BPU_APP_URL : 'https://app.blackprofessionals.uk';
             $reset_url = $app_url . '/reset-password?token=' . $token;
 
-            $reset_tpl = $this->render_email_template( 'password_reset', array(
-                'name'       => $user->display_name,
+            $reset_tpl = $this->render_email_template( 'password_reset', array_merge( $this->user_vars( $user ), array(
                 'reset_link' => $reset_url,
-            ) );
+            ) ) );
 
             wp_mail(
                 $user->user_email,
@@ -5859,9 +5877,7 @@ Rules:
      * dashboard can tell whether this year's email has gone out.
      */
     private function send_single_birthday_email( WP_User $member ): bool {
-        $tpl = $this->render_email_template( 'birthday', array(
-            'name' => $member->display_name,
-        ) );
+        $tpl = $this->render_email_template( 'birthday', $this->user_vars( $member ) );
 
         $sent = wp_mail( $member->user_email, $tpl['subject'], $tpl['html'], array( 'Content-Type: text/html; charset=UTF-8' ) );
 
@@ -7021,12 +7037,11 @@ Rules:
                 'cancelled' => 'booking_cancelled',
                 'completed' => 'booking_completed',
             );
-            $vars = array(
-                'name'       => $mentee->display_name,
-                'other_name' => $mentor_name,
+            $vars = array_merge( $this->user_vars( $mentee ), array(
+                'other_name' => $mentor ? ( trim( get_user_meta( $mentor->ID, 'first_name', true ) . ' ' . get_user_meta( $mentor->ID, 'last_name', true ) ) ?: $mentor->display_name ) : 'your mentor',
                 'date'       => $booking_date,
                 'time'       => $time_slot ? str_replace( '-', ' – ', $time_slot ) . ' GMT' : '',
-            );
+            ) );
             if ( 'confirmed' === $status ) {
                 $vars['meet_link'] = $meet_link
                     ? sprintf( 'Join the meeting: %s', $meet_link )
@@ -9969,9 +9984,10 @@ jQuery(function($){
         $notify_email    = ( $admin_notify_to && is_email( $admin_notify_to ) ) ? $admin_notify_to : ( $employer ? $employer->user_email : '' );
 
         if ( $notify_email ) {
+            $applicant_full = trim( get_user_meta( $user->ID, 'first_name', true ) . ' ' . get_user_meta( $user->ID, 'last_name', true ) ) ?: $user->display_name;
             $employer_email = $this->render_email_template( 'job_application_employer', array(
                 'job_title'       => $job_title,
-                'applicant_name'  => $user->display_name,
+                'applicant_name'  => $applicant_full,
                 'applicant_email' => $user->user_email,
                 'dashboard_link'  => sprintf( 'https://web.blackprofessionals.uk/employer/jobs/%d', $job_id ),
             ) );
@@ -9984,11 +10000,10 @@ jQuery(function($){
         }
 
         // Confirm to applicant
-        $applicant_email = $this->render_email_template( 'job_application_applicant', array(
-            'name'      => $user->display_name,
+        $applicant_email = $this->render_email_template( 'job_application_applicant', array_merge( $this->user_vars( $user ), array(
             'job_title' => $job_title,
             'company'   => $company,
-        ) );
+        ) ) );
         wp_mail(
             $user->user_email,
             $applicant_email['subject'],
@@ -13394,44 +13409,44 @@ jQuery(function($){
             'welcome' => array(
                 'label'           => 'Welcome email',
                 'default_subject' => 'Welcome to Black Professionals United!',
-                'default_body'    => "Hi {{name}},\r\n\r\nWelcome to the Black Professionals United community — we are thrilled to have you.\r\n\r\nHere is what you can do next:\r\n• Complete your profile so we can match you with the right jobs and mentors\r\n• Upload your CV to our AI-powered CV Clinic for personalised feedback\r\n• Browse PAIRED — our free 1-on-1 mentorship platform\r\n\r\nYour member portal: https://app.blackprofessionals.uk\r\nFind a mentor: https://pairedbybpu.uk/mentors\r\n\r\nTo your career success,\r\nThe BPU Team",
-                'variables'       => array( '{{name}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nWelcome to the Black Professionals United community — we are thrilled to have you.\r\n\r\nHere is what you can do next:\r\n• Complete your profile so we can match you with the right jobs and mentors\r\n• Upload your CV to our AI-powered CV Clinic for personalised feedback\r\n• Browse PAIRED — our free 1-on-1 mentorship platform\r\n\r\nYour member portal: https://app.blackprofessionals.uk\r\nFind a mentor: https://pairedbybpu.uk/mentors\r\n\r\nTo your career success,\r\nThe BPU Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}', '{{username}}' ),
             ),
             'booking_mentee' => array(
                 'label'           => 'Booking confirmation to mentee',
                 'default_subject' => 'Booking requested with {{mentor_name}} — PAIRED by BPU',
-                'default_body'    => "Hi {{name}},\r\n\r\nYour session request with {{mentor_name}} has been sent. They will confirm shortly.\r\n\r\nDate: {{date}}\r\nTime: {{time}}\r\n\r\nView your sessions: https://pairedbybpu.uk/dashboard\r\n\r\nThe PAIRED Team",
-                'variables'       => array( '{{name}}', '{{mentor_name}}', '{{date}}', '{{time}}', '{{notes}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nYour session request with {{mentor_name}} has been sent. They will confirm shortly.\r\n\r\nDate: {{date}}\r\nTime: {{time}}\r\n\r\nView your sessions: https://pairedbybpu.uk/dashboard\r\n\r\nThe PAIRED Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}', '{{mentor_name}}', '{{date}}', '{{time}}', '{{notes}}' ),
             ),
             'booking_mentor' => array(
                 'label'           => 'New booking notification to mentor',
                 'default_subject' => 'New session request from {{mentee_name}} — PAIRED by BPU',
-                'default_body'    => "Hi {{name}},\r\n\r\n{{mentee_name}} has requested a 1-on-1 session with you.\r\n\r\nDate: {{date}}\r\nTime: {{time}}\r\n\r\nLog in to confirm or reschedule: https://pairedbybpu.uk/dashboard\r\n\r\nThe PAIRED Team",
-                'variables'       => array( '{{name}}', '{{mentee_name}}', '{{date}}', '{{time}}', '{{notes}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\n{{mentee_name}} has requested a 1-on-1 session with you.\r\n\r\nDate: {{date}}\r\nTime: {{time}}\r\n\r\nLog in to confirm or reschedule: https://pairedbybpu.uk/dashboard\r\n\r\nThe PAIRED Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}', '{{mentee_name}}', '{{date}}', '{{time}}', '{{notes}}' ),
             ),
             'booking_confirmed' => array(
                 'label'           => 'Booking confirmed notification',
                 'default_subject' => 'Session confirmed — PAIRED by BPU',
-                'default_body'    => "Hi {{name}},\r\n\r\nYour session with {{other_name}} has been confirmed.\r\n\r\nDate: {{date}}\r\nTime: {{time}}\r\n\r\n{{meet_link}}\r\n\r\nView your sessions: https://pairedbybpu.uk/dashboard\r\n\r\nThe PAIRED Team",
-                'variables'       => array( '{{name}}', '{{other_name}}', '{{date}}', '{{time}}', '{{meet_link}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nYour session with {{other_name}} has been confirmed.\r\n\r\nDate: {{date}}\r\nTime: {{time}}\r\n\r\n{{meet_link}}\r\n\r\nView your sessions: https://pairedbybpu.uk/dashboard\r\n\r\nThe PAIRED Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}', '{{other_name}}', '{{date}}', '{{time}}', '{{meet_link}}' ),
             ),
             'booking_cancelled' => array(
                 'label'           => 'Booking cancelled notification',
                 'default_subject' => 'Session cancelled — PAIRED by BPU',
-                'default_body'    => "Hi {{name}},\r\n\r\nYour session with {{other_name}} on {{date}} at {{time}} has been cancelled.\r\n\r\nView your sessions: https://pairedbybpu.uk/dashboard\r\n\r\nThe PAIRED Team",
-                'variables'       => array( '{{name}}', '{{other_name}}', '{{date}}', '{{time}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nYour session with {{other_name}} on {{date}} at {{time}} has been cancelled.\r\n\r\nView your sessions: https://pairedbybpu.uk/dashboard\r\n\r\nThe PAIRED Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}', '{{other_name}}', '{{date}}', '{{time}}' ),
             ),
             'booking_completed' => array(
                 'label'           => 'Session completed notification',
                 'default_subject' => 'Session completed — PAIRED by BPU',
-                'default_body'    => "Hi {{name}},\r\n\r\nYour session with {{other_name}} has been marked as completed. We hope it was valuable!\r\n\r\nLeave a review: {{review_link}}\r\n\r\nBrowse more mentors: https://pairedbybpu.uk/mentors\r\n\r\nThe PAIRED Team",
-                'variables'       => array( '{{name}}', '{{other_name}}', '{{review_link}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nYour session with {{other_name}} has been marked as completed. We hope it was valuable!\r\n\r\nLeave a review: {{review_link}}\r\n\r\nBrowse more mentors: https://pairedbybpu.uk/mentors\r\n\r\nThe PAIRED Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}', '{{other_name}}', '{{review_link}}' ),
             ),
             'password_reset' => array(
                 'label'           => 'Password reset email',
                 'default_subject' => 'Reset your password — Black Professionals United',
-                'default_body'    => "Hi {{name}},\r\n\r\nWe received a request to reset your password. Click the link below to choose a new one:\r\n\r\n{{reset_link}}\r\n\r\nThis link will expire in 1 hour. If you did not request a password reset, please ignore this email.\r\n\r\nThe BPU Team",
-                'variables'       => array( '{{name}}', '{{reset_link}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nWe received a request to reset your password. Click the link below to choose a new one:\r\n\r\n{{reset_link}}\r\n\r\nThis link will expire in 1 hour. If you did not request a password reset, please ignore this email.\r\n\r\nThe BPU Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}', '{{username}}', '{{reset_link}}' ),
             ),
             'job_application_employer' => array(
                 'label'           => 'New job application (to employer)',
@@ -13442,8 +13457,8 @@ jQuery(function($){
             'job_application_applicant' => array(
                 'label'           => 'Application submitted (to applicant)',
                 'default_subject' => 'Application submitted: {{job_title}} at {{company}}',
-                'default_body'    => "Hi {{name}},\r\n\r\nYour application for {{job_title}} at {{company}} has been submitted.\r\n\r\nWe'll be in touch if you're shortlisted. Good luck!\r\n\r\nBPU Team",
-                'variables'       => array( '{{name}}', '{{job_title}}', '{{company}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nYour application for {{job_title}} at {{company}} has been submitted.\r\n\r\nWe'll be in touch if you're shortlisted. Good luck!\r\n\r\nBPU Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}', '{{job_title}}', '{{company}}' ),
             ),
             'job_pending_review' => array(
                 'label'           => 'New job awaiting review (to admin)',
@@ -13454,8 +13469,8 @@ jQuery(function($){
             'birthday' => array(
                 'label'           => 'Birthday reminder email',
                 'default_subject' => 'Happy Birthday from BPU!',
-                'default_body'    => "Hi {{name}},\r\n\r\nThe whole team at Black Professionals United wants to wish you a very happy birthday!\r\n\r\nWe hope you have a wonderful day. Thank you for being part of our community — here's to another great year ahead in your career and beyond.\r\n\r\nVisit your member portal: https://app.blackprofessionals.uk\r\n\r\nWarmly,\r\nThe BPU Team",
-                'variables'       => array( '{{name}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nThe whole team at Black Professionals United wants to wish you a very happy birthday!\r\n\r\nWe hope you have a wonderful day. Thank you for being part of our community — here's to another great year ahead in your career and beyond.\r\n\r\nVisit your member portal: https://app.blackprofessionals.uk\r\n\r\nWarmly,\r\nThe BPU Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}' ),
             ),
             'contact_enquiry' => array(
                 'label'           => 'Contact form enquiry (to admin)',
@@ -13484,14 +13499,14 @@ jQuery(function($){
             'programme_application_status' => array(
                 'label'           => 'Programme application status update (to member)',
                 'default_subject' => 'Update on your {{programme}} application',
-                'default_body'    => "Hi {{name}},\r\n\r\nYour {{programme}} application status has been updated to: {{status}}.\r\n\r\nLog in to your member portal for more details and next steps.\r\n\r\n{{portal_url}}\r\n\r\nBPU Team",
-                'variables'       => array( '{{name}}', '{{programme}}', '{{status}}', '{{portal_url}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nYour {{programme}} application status has been updated to: {{status}}.\r\n\r\nLog in to your member portal for more details and next steps.\r\n\r\n{{portal_url}}\r\n\r\nBPU Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}', '{{programme}}', '{{status}}', '{{portal_url}}' ),
             ),
             'talent_pool_opted_in' => array(
                 'label'           => 'Talent Pool opt-in confirmation (to member)',
                 'default_subject' => "You're now in the BPU Talent Pool!",
-                'default_body'    => "Hi {{name}},\r\n\r\nGreat news — you're now listed in the BPU Talent Pool. Employers and partners on the BPU platform can now discover your anonymised profile and reach out with opportunities.\r\n\r\nYou can update your preferences or opt out at any time from your member portal:\r\nhttps://app.blackprofessionals.uk/talent-pool\r\n\r\nBPU Team",
-                'variables'       => array( '{{name}}' ),
+                'default_body'    => "Hi {{first_name}},\r\n\r\nGreat news — you're now listed in the BPU Talent Pool. Employers and partners on the BPU platform can now discover your anonymised profile and reach out with opportunities.\r\n\r\nYou can update your preferences or opt out at any time from your member portal:\r\nhttps://app.blackprofessionals.uk/talent-pool\r\n\r\nBPU Team",
+                'variables'       => array( '{{name}}', '{{first_name}}', '{{last_name}}', '{{email}}' ),
             ),
         );
     }
@@ -17692,12 +17707,11 @@ PROMPT;
             if ( $member ) {
                 $prog_label   = ucwords( str_replace( array( 'programme_', '_' ), array( '', ' ' ), get_post_meta( $id, '_bpu_sr_type', true ) ?: '' ) );
                 $status_label = ucwords( str_replace( '_', ' ', $new_status ) );
-                $tpl = $this->render_email_template( 'programme_application_status', array(
-                    'name'       => $member->display_name,
+                $tpl = $this->render_email_template( 'programme_application_status', array_merge( $this->user_vars( $member ), array(
                     'programme'  => $prog_label,
                     'status'     => $status_label,
                     'portal_url' => 'https://app.blackprofessionals.uk/programmes',
-                ) );
+                ) ) );
                 wp_mail( $member->user_email, $tpl['subject'], $tpl['html'], array( 'Content-Type: text/html; charset=UTF-8' ) );
             }
 
@@ -17759,9 +17773,7 @@ PROMPT;
         if ( $opt_in ) {
             $user = get_userdata( $user_id );
             if ( $user ) {
-                $tpl = $this->render_email_template( 'talent_pool_opted_in', array(
-                    'name' => $user->display_name,
-                ) );
+                $tpl = $this->render_email_template( 'talent_pool_opted_in', $this->user_vars( $user ) );
                 wp_mail( $user->user_email, $tpl['subject'], $tpl['html'], array( 'Content-Type: text/html; charset=UTF-8' ) );
             }
         }
