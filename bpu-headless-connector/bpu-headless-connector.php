@@ -5657,7 +5657,7 @@ Rules:
         }
 
         wp_mail(
-            get_option( 'admin_email' ),
+            get_option( '_bpu_cv_review_notification_email' ) ?: get_option( '_bpu_form_notification_email' ) ?: get_option( 'admin_email' ),
             sprintf( __( 'New CV Review Request from %s', 'bpu' ), $user->display_name ),
             sprintf(
                 "A BPU Pro member has requested a CV review.\n\nName: %s\nEmail: %s\nCV: %s\n\nReview in WP Admin:\n%s",
@@ -10383,7 +10383,7 @@ jQuery(function($){
 
         // Notify admin
         $user       = get_userdata( $user_id );
-        $admin_mail = get_option( 'admin_email' );
+        $admin_mail = get_option( '_bpu_mentor_notification_email' ) ?: get_option( '_bpu_form_notification_email' ) ?: get_option( 'admin_email' );
         wp_mail(
             $admin_mail,
             '[BPU PAIRED] New mentor application: ' . $application['job_title'] . ' at ' . $application['employer'],
@@ -13325,6 +13325,8 @@ jQuery(function($){
                 'safe_space_notification_email'       => get_option( '_bpu_safe_space_notification_email', '' ),
                 'partnership_notification_email'      => get_option( '_bpu_partnership_notification_email', '' ),
                 'programme_notification_email'        => get_option( '_bpu_programme_notification_email', '' ),
+                'cv_review_notification_email'        => get_option( '_bpu_cv_review_notification_email', '' ),
+                'mentor_notification_email'           => get_option( '_bpu_mentor_notification_email', '' ),
             ),
         ), 200 );
     }
@@ -13347,6 +13349,8 @@ jQuery(function($){
             'safe_space_notification_email'       => '_bpu_safe_space_notification_email',
             'partnership_notification_email'      => '_bpu_partnership_notification_email',
             'programme_notification_email'        => '_bpu_programme_notification_email',
+            'cv_review_notification_email'        => '_bpu_cv_review_notification_email',
+            'mentor_notification_email'           => '_bpu_mentor_notification_email',
         );
 
         $email_fields = array(
@@ -13356,6 +13360,8 @@ jQuery(function($){
             'safe_space_notification_email',
             'partnership_notification_email',
             'programme_notification_email',
+            'cv_review_notification_email',
+            'mentor_notification_email',
         );
 
         foreach ( $allowed as $field => $option_key ) {
@@ -13394,6 +13400,8 @@ jQuery(function($){
                 'safe_space_notification_email'       => get_option( '_bpu_safe_space_notification_email', '' ),
                 'partnership_notification_email'      => get_option( '_bpu_partnership_notification_email', '' ),
                 'programme_notification_email'        => get_option( '_bpu_programme_notification_email', '' ),
+                'cv_review_notification_email'        => get_option( '_bpu_cv_review_notification_email', '' ),
+                'mentor_notification_email'           => get_option( '_bpu_mentor_notification_email', '' ),
             ),
         ), 200 );
     }
@@ -17601,7 +17609,7 @@ PROMPT;
         }
 
         // Notify admin
-        $admin_email = get_option( 'admin_email' );
+        $admin_email = get_option( '_bpu_programme_notification_email' ) ?: get_option( '_bpu_form_notification_email' ) ?: get_option( 'admin_email' );
         $tpl = $this->render_email_template( 'programme_application_submitted', array(
             'programme' => $label,
             'name'      => $name,

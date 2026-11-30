@@ -13,6 +13,8 @@ interface Settings {
     safe_space_notification_email: string;
     partnership_notification_email: string;
     programme_notification_email: string;
+    cv_review_notification_email: string;
+    mentor_notification_email: string;
 }
 
 const CURRENCIES = ['GBP', 'USD', 'EUR', 'NGN', 'ZAR', 'KES', 'GHS'];
@@ -29,6 +31,8 @@ export default function PlatformSettingsForm() {
         safe_space_notification_email: '',
         partnership_notification_email: '',
         programme_notification_email: '',
+        cv_review_notification_email: '',
+        mentor_notification_email: '',
     });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -53,6 +57,8 @@ export default function PlatformSettingsForm() {
                     safe_space_notification_email: s.safe_space_notification_email || '',
                     partnership_notification_email: s.partnership_notification_email || '',
                     programme_notification_email: s.programme_notification_email || '',
+                    cv_review_notification_email: s.cv_review_notification_email || '',
+                    mentor_notification_email: s.mentor_notification_email || '',
                 });
             } catch (e) {
                 setError(e instanceof Error ? e.message : 'Failed to load settings.');
@@ -210,6 +216,32 @@ export default function PlatformSettingsForm() {
                         onChange={e => setSettings(prev => ({ ...prev, programme_notification_email: e.target.value }))}
                     />
                     <p className="text-xs text-text-3 mt-1">New applications for work placements and other programmes.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="cv-review-notification-email" className="field-label mb-1 block">CV Review Requests</label>
+                    <input
+                        id="cv-review-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="cvreview@blackprofessionals.uk"
+                        value={settings.cv_review_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, cv_review_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">Pro member CV review requests.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="mentor-notification-email" className="field-label mb-1 block">Mentor Applications</label>
+                    <input
+                        id="mentor-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="mentorship@blackprofessionals.uk"
+                        value={settings.mentor_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, mentor_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">New Paired mentorship applications.</p>
                 </div>
 
                 <div className="pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
