@@ -83,14 +83,18 @@ function useCounter(target: number, active: boolean) {
   const [val, setVal] = useState(0);
   useEffect(() => {
     if (!active) return;
-    let n = 0;
-    const inc = target / 200;
-    const id = setInterval(() => {
-      n += inc;
-      if (n >= target) { setVal(target); clearInterval(id); }
-      else setVal(Math.ceil(n));
-    }, 10);
-    return () => clearInterval(id);
+    const duration = 1800;
+    const startTime = performance.now();
+    let raf: number;
+    const tick = (now: number) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      // ease-out cubic: fast start, smooth landing
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setVal(Math.ceil(eased * target));
+      if (progress < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [target, active]);
   return val;
 }
@@ -303,28 +307,28 @@ export default function HomePageClient() {
             <div className="flex items-center gap-3">
               <UsersThree weight="fill" className="text-hp-accent flex-shrink-0" size={28} />
               <div className="flex flex-col leading-none">
-                <span className="font-black text-3xl sm:text-4xl uppercase tracking-tighter">{members.toLocaleString()}+</span>
+                <span className="font-black text-3xl sm:text-4xl uppercase tracking-tighter tabular-nums">{members.toLocaleString()}+</span>
                 <span className="font-bold text-xs sm:text-sm uppercase tracking-widest text-gray-300 mt-1">Members</span>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <Buildings weight="fill" className="text-hp-accent flex-shrink-0" size={28} />
               <div className="flex flex-col leading-none">
-                <span className="font-black text-3xl sm:text-4xl uppercase tracking-tighter">{partners.toLocaleString()}+</span>
+                <span className="font-black text-3xl sm:text-4xl uppercase tracking-tighter tabular-nums">{partners.toLocaleString()}+</span>
                 <span className="font-bold text-xs sm:text-sm uppercase tracking-widest text-gray-300 mt-1">Corporate Partners</span>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <Briefcase weight="fill" className="text-hp-accent flex-shrink-0" size={28} />
               <div className="flex flex-col leading-none">
-                <span className="font-black text-3xl sm:text-4xl uppercase tracking-tighter">{placements.toLocaleString()}+</span>
+                <span className="font-black text-3xl sm:text-4xl uppercase tracking-tighter tabular-nums">{placements.toLocaleString()}+</span>
                 <span className="font-bold text-xs sm:text-sm uppercase tracking-widest text-gray-300 mt-1">Work Placements</span>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <MagnifyingGlass weight="fill" className="text-hp-accent flex-shrink-0" size={28} />
               <div className="flex flex-col leading-none">
-                <span className="font-black text-3xl sm:text-4xl uppercase tracking-tighter">{vacancies.toLocaleString()}+</span>
+                <span className="font-black text-3xl sm:text-4xl uppercase tracking-tighter tabular-nums">{vacancies.toLocaleString()}+</span>
                 <span className="font-bold text-xs sm:text-sm uppercase tracking-widest text-gray-300 mt-1">Vacancies</span>
               </div>
             </div>
