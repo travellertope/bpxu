@@ -17,7 +17,7 @@ const STATS = [
 
 export default function LoginForm({ isPaired }: { isPaired?: boolean }) {
   const searchParams = useSearchParams();
-  const returnTo  = searchParams.get('returnTo') || '/';
+  const returnTo  = searchParams.get('returnTo') || '/dashboard';
   const loggedOut = searchParams.get('logged_out') === '1';
 
   const [username, setUsername] = useState('');
@@ -67,7 +67,7 @@ export default function LoginForm({ isPaired }: { isPaired?: boolean }) {
     }
   }
 
-  const registerHref = `/register${returnTo !== '/' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`;
+  const registerHref = `/register${returnTo !== '/dashboard' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`;
 
   return (
     <main className="min-h-screen flex">
