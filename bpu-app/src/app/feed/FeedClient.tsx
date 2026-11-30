@@ -566,13 +566,6 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
                 Share a milestone, placement update, or insight…
               </button>
             </div>
-            <div className="flex justify-end pt-2 border-t-2" style={{ borderColor: `${BORDER}30` }}>
-              <button onClick={() => setShowComposer(true)}
-                className="px-4 py-1.5 rounded-lg text-xs font-black uppercase text-white"
-                style={{ background: OCHRE, border: `2px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                Post ↗
-              </button>
-            </div>
           </div>
 
           {/* Category + sort — dropdown bar */}
