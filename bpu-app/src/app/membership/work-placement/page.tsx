@@ -396,7 +396,7 @@ export default async function WorkPlacementPage() {
                         </p>
                         <p className="text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>
                             Also interested in employer opportunities?{' '}
-                            <a href="https://blackprofessionals.uk/black-talent-access/" target="_blank" rel="noreferrer" className="underline" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                            <a href="/membership/talent-access/" className="underline" style={{ color: 'rgba(255,255,255,0.55)' }}>
                                 Talent Access for Employers →
                             </a>
                         </p>

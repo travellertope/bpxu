@@ -62,9 +62,7 @@ export default async function UpgradePage() {
                     </p>
                     {!isPro && (
                         <a
-                            href="https://blackprofessionals.uk/membership"
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href="/register"
                             className="btn btn-amber"
                             style={{ fontSize: '1rem', padding: '0.75rem 2rem' }}
                         >
@@ -111,9 +109,7 @@ export default async function UpgradePage() {
                         </ul>
                         {!isPro && (
                             <a
-                                href="https://blackprofessionals.uk/membership"
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                href="/register"
                                 className="btn btn-amber btn-sm w-full text-center"
                             >
                                 Upgrade now →
