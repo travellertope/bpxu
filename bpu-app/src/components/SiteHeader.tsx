@@ -118,7 +118,7 @@ export default function SiteHeader() {
 
                 {dropOpen && (
                   <div className="absolute right-0 top-full mt-2 w-48 bg-hp-bg border-brutal rounded-xl shadow-brutal overflow-hidden z-50">
-                    <a href="/paired/dashboard" className="block px-4 py-3 font-bold text-sm hover:bg-hp-dark hover:text-white transition-colors">
+                    <a href="/dashboard" className="block px-4 py-3 font-bold text-sm hover:bg-hp-dark hover:text-white transition-colors">
                       Dashboard
                     </a>
                     <a href="/paired/profile" className="block px-4 py-3 font-bold text-sm hover:bg-hp-dark hover:text-white transition-colors border-t-2 border-hp-dark/10">
@@ -180,7 +180,7 @@ export default function SiteHeader() {
           {/* Mobile auth CTA */}
           {authUser ? (
             <div className="flex flex-col">
-              <a href="/paired/dashboard" className="block py-4 border-b-2 border-hp-dark">Dashboard</a>
+              <a href="/dashboard" className="block py-4 border-b-2 border-hp-dark">Dashboard</a>
               <a href="/paired/profile"   className="block py-4 border-b-2 border-hp-dark">My Profile</a>
               <div className="p-4">
                 <a

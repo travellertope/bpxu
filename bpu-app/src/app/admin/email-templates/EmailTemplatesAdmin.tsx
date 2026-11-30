@@ -151,7 +151,7 @@ export default function EmailTemplatesAdmin() {
                             <div className="flex flex-wrap gap-1">
                                 {editing.variables.map(v => (
                                     <span key={v} className="font-mono text-xs px-2 py-0.5 rounded" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-                                        {`{{${v}}}`}
+                                        {v}
                                     </span>
                                 ))}
                             </div>

@@ -16,7 +16,9 @@ export default function EmployerRegisterPage() {
     const [form, setForm] = useState({
         company_name: '',
         contact_name: '',
+        job_title: '',
         email: '',
+        phone_number: '',
         password: '',
     });
     const [loading, setLoading] = useState(false);
@@ -31,10 +33,12 @@ export default function EmployerRegisterPage() {
         setError('');
         setLoading(true);
 
-        if (!form.company_name.trim()) { setError('Company name is required.'); setLoading(false); return; }
-        if (!form.contact_name.trim()) { setError('Contact name is required.'); setLoading(false); return; }
-        if (!form.email.trim())        { setError('Email is required.');         setLoading(false); return; }
-        if (form.password.length < 8)  { setError('Password must be at least 8 characters.'); setLoading(false); return; }
+        if (!form.company_name.trim())  { setError('Company name is required.');          setLoading(false); return; }
+        if (!form.contact_name.trim())  { setError('Contact name is required.');           setLoading(false); return; }
+        if (!form.job_title.trim())     { setError('Job title is required.');              setLoading(false); return; }
+        if (!form.email.trim())         { setError('Email is required.');                  setLoading(false); return; }
+        if (!form.phone_number.trim())  { setError('Phone number is required.');           setLoading(false); return; }
+        if (form.password.length < 8)   { setError('Password must be at least 8 characters.'); setLoading(false); return; }
 
         try {
             const res  = await fetch('/api/employer/register', {
@@ -143,6 +147,17 @@ export default function EmployerRegisterPage() {
                         </div>
 
                         <div>
+                            <label htmlFor="job_title" className="field-label">Your job title *</label>
+                            <input
+                                id="job_title" type="text"
+                                className="field-input"
+                                placeholder="e.g. HR Manager, Talent Acquisition Lead"
+                                value={form.job_title} onChange={e => set('job_title', e.target.value)}
+                                required disabled={loading} autoComplete="organization-title"
+                            />
+                        </div>
+
+                        <div>
                             <label htmlFor="emp-email" className="field-label">Work email *</label>
                             <input
                                 id="emp-email" type="email"
@@ -150,6 +165,17 @@ export default function EmployerRegisterPage() {
                                 placeholder="hiring@company.com"
                                 value={form.email} onChange={e => set('email', e.target.value)}
                                 required disabled={loading} autoComplete="email"
+                            />
+                        </div>
+
+                        <div>
+                            <label htmlFor="phone_number" className="field-label">Phone number *</label>
+                            <input
+                                id="phone_number" type="tel"
+                                className="field-input"
+                                placeholder="+44 7700 000000"
+                                value={form.phone_number} onChange={e => set('phone_number', e.target.value)}
+                                required disabled={loading} autoComplete="tel"
                             />
                         </div>
 
