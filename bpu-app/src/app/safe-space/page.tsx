@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 
@@ -48,6 +48,7 @@ const SUPPORT_OPTIONS = [
 ];
 
 export default function SafeSpacePage() {
+    const formSectionRef = useRef<HTMLDivElement>(null);
     const [form, setForm]         = useState({ ss_name: '', ss_phone: '', ss_email: '', ss_intent: '', ss_support_type: '', ss_experience: '', ss_mindful: '' });
     const [submitting, setSubmit] = useState(false);
     const [sent, setSent]         = useState(false);
@@ -69,6 +70,7 @@ export default function SafeSpacePage() {
             });
             if (res.ok) {
                 setSent(true);
+                setTimeout(() => formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
             } else {
                 setError('Something went wrong. Please try again or email us directly.');
             }
@@ -193,7 +195,7 @@ export default function SafeSpacePage() {
                             </div>
 
                             {/* Form */}
-                            <div className="lg:col-span-3 bg-white rounded-2xl border-brutal shadow-brutal p-8 sm:p-10">
+                            <div ref={formSectionRef} className="lg:col-span-3 bg-white rounded-2xl border-brutal shadow-brutal p-8 sm:p-10">
                                 <div className="mb-8 text-center">
                                     <h2 className="text-3xl font-black uppercase tracking-tight mb-3">Get in Touch</h2>
                                     <p className="text-gray-600">

@@ -45,6 +45,7 @@ export default function TalentAccessForm() {
             const data = await res.json();
             if (data.status === 'mail_sent' || res.ok) {
                 setSubmitted(true);
+                setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
             } else {
                 setError(data.message || 'Something went wrong. Please try again.');
             }

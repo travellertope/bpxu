@@ -99,6 +99,7 @@ export default function ApplyWizard({ job, user, onClose }: Props) {
             }
 
             setSubmitted(true);
+            setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
         } catch {
             setError('Something went wrong. Please try again.');
             setLoading(false);

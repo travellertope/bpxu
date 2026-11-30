@@ -58,6 +58,7 @@ export default function NextGenApplyClient({ user }: Props) {
             const data = await res.json();
             if (data.status === 'mail_sent' || data.status === 'success' || res.ok) {
                 setSubmitted(true);
+                setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
             } else {
                 setError(data.message || data.invalid_fields?.[0]?.message || 'Something went wrong. Please try again.');
             }
