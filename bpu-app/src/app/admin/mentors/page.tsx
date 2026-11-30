@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import MentorAdmin from './MentorAdmin';
 
+export const metadata = { title: 'Mentors' };
+
 export default async function AdminMentorsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

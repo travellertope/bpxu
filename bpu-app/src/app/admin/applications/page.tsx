@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import JobApplicationsAdmin from './JobApplicationsAdmin';
 
+export const metadata = { title: 'Job Applications' };
+
 export default async function AdminApplicationsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

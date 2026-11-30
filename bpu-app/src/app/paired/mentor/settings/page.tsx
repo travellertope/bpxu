@@ -23,6 +23,8 @@ async function fetchWithAuth(path: string) {
     }
 }
 
+export const metadata = { title: 'Mentor Settings' };
+
 export default async function MentorSettingsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import MembersAdmin from './MembersAdmin';
 
+export const metadata = { title: 'Members' };
+
 export default async function AdminMembersPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

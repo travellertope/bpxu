@@ -6,6 +6,8 @@ import type { JobData } from '../../AdminJobForm';
 
 const WP = process.env.NEXT_PUBLIC_WP_URL || 'https://blackprofessionals.uk';
 
+export const metadata = { title: 'Edit Job' };
+
 export default async function AdminEditJobPage({
     params,
 }: {

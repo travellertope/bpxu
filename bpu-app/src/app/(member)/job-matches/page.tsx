@@ -4,6 +4,8 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import JobMatchesClient from './JobMatchesClient';
 
+export const metadata = { title: 'Job Matches' };
+
 export default async function JobMatchesPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

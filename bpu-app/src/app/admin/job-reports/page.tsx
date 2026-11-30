@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import JobBoardReports from './JobBoardReports';
 
+export const metadata = { title: 'Job Board Reports' };
+
 export default async function AdminJobReportsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

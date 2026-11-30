@@ -38,6 +38,8 @@ const FREE_FEATURES = [
     'View upcoming events',
 ];
 
+export const metadata = { title: 'Upgrade to BPU Pro' };
+
 export default async function UpgradePage() {
     const session = await getBPUSession();
     const isPro = session.user?.is_pro ?? false;

@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import TransactionsAdmin from './TransactionsAdmin';
 
+export const metadata = { title: 'Transactions' };
+
 export default async function AdminTransactionsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

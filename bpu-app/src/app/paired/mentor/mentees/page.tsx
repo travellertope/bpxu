@@ -34,6 +34,8 @@ function formatDate(dateStr: string): string {
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+export const metadata = { title: 'My Mentees' };
+
 export default async function MentorMenteesPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

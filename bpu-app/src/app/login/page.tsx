@@ -2,6 +2,8 @@ import { Suspense } from 'react';
 import { headers } from 'next/headers';
 import LoginForm from './LoginForm';
 
+export const metadata = { title: 'Sign In' };
+
 export default async function LoginPage() {
   const hdrs = await headers();
   const host = hdrs.get('host') || '';

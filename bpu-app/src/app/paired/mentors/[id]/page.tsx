@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getBPUSession } from '@/lib/auth';
 import { BPUApi } from '@/lib/api';
 import { decodeHtml } from '@/lib/utils';
@@ -6,6 +7,23 @@ import BookingForm from './BookingForm';
 import FavouriteButton from '../../FavouriteButton';
 
 const WP_BACKEND_URL = process.env.NEXT_PUBLIC_WP_URL || 'https://blackprofessionals.uk';
+
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+    const { id } = await params;
+    try {
+        const res = await fetch(`${WP_BACKEND_URL}/wp-json/bpu/v1/mentors/${id}`, { cache: 'no-store' });
+        if (res.ok) {
+            const data = await res.json();
+            const name = data.mentor?.display_name as string | undefined;
+            if (name) return { title: name };
+        }
+    } catch { /* fall through */ }
+    return { title: 'Mentor Profile' };
+}
 
 interface Review {
     id: number;

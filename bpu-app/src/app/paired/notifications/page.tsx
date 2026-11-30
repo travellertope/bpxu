@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import NotificationsList from './NotificationsList';
 
+export const metadata = { title: 'Notifications' };
+
 export default async function NotificationsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

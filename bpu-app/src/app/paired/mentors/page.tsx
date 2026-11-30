@@ -279,6 +279,8 @@ async function MentorGridWithFavourites({
     );
 }
 
+export const metadata = { title: 'Find a Mentor' };
+
 export default async function MentorDirectory({
     searchParams,
 }: {

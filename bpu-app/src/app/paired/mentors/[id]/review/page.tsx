@@ -5,6 +5,8 @@ import ReviewForm from './ReviewForm';
 
 const WP = process.env.NEXT_PUBLIC_WP_URL || 'https://blackprofessionals.uk';
 
+export const metadata = { title: 'Write a Review' };
+
 export default async function SubmitReviewPage({
     params,
 }: {

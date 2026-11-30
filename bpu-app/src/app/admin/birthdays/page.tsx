@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import BirthdaysAdmin from './BirthdaysAdmin';
 
+export const metadata = { title: 'Birthday Notifications' };
+
 export default async function AdminBirthdaysPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

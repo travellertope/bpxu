@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import FinancialReports from './FinancialReports';
 
+export const metadata = { title: 'Reports' };
+
 export default async function AdminReportsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

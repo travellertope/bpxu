@@ -4,6 +4,8 @@ import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
 import TicketThreadClient from './TicketThreadClient';
 
+export const metadata = { title: 'Support Ticket' };
+
 export default async function TicketThreadPage({
     params,
 }: {

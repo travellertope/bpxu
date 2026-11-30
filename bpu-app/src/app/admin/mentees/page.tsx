@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import MenteeAdmin from './MenteeAdmin';
 
+export const metadata = { title: 'Mentees' };
+
 export default async function AdminMenteesPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

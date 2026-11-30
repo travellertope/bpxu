@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import BookingsAdmin from './BookingsAdmin';
 
+export const metadata = { title: 'Bookings' };
+
 export default async function AdminBookingsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

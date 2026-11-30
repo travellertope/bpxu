@@ -5,6 +5,8 @@ import MenteeBookings from './MenteeBookings';
 
 const WP = process.env.NEXT_PUBLIC_WP_URL || 'https://blackprofessionals.uk';
 
+export const metadata = { title: 'My Bookings' };
+
 export default async function MenteeBookingsPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

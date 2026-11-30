@@ -18,6 +18,8 @@ interface Stats {
     bookings_this_month?: number;
 }
 
+export const metadata = { title: 'Admin Dashboard' };
+
 export default async function AdminDashboardPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

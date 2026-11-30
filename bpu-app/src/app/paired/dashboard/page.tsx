@@ -63,6 +63,8 @@ function formatTimeSlot(slot: string): string {
     return slot ? slot.replace('-', ' – ') + ' GMT' : '';
 }
 
+export const metadata = { title: 'Paired Dashboard' };
+
 export default async function PairedDashboard() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

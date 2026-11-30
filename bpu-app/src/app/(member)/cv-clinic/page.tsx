@@ -4,6 +4,8 @@ import { cookies } from 'next/headers';
 import CVClinicClient from './CVClinicClient';
 import { AnalysisHistoryEntry, PrepHistoryEntry } from './cv-clinic-history-types';
 
+export const metadata = { title: 'AI CV Clinic' };
+
 export default async function CVClinicPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

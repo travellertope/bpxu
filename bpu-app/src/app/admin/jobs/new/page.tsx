@@ -2,6 +2,8 @@ import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import AdminJobForm from '../AdminJobForm';
 
+export const metadata = { title: 'New Job' };
+
 export default async function AdminNewJobPage() {
     const session = await getBPUSession();
     if (!session.authenticated || !session.user) {

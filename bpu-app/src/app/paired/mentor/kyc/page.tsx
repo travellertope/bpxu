@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { getBPUSession } from '@/lib/auth';
 import KYCForm from './KYCForm';
 
+export const metadata = { title: 'Identity Verification' };
+
 export default async function KYCPage() {
     const session = await getBPUSession();
 
