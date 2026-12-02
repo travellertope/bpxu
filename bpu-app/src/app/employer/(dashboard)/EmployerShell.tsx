@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface Props {
     currentPath: string;
@@ -27,6 +27,19 @@ function NavLink({ href, icon, label, active, onClick }: { href: string; icon: s
 
 export default function EmployerShell({ currentPath, companyName, userEmail, children }: Props) {
     const [open, setOpen] = useState(false);
+    const [avatarOpen, setAvatarOpen] = useState(false);
+    const avatarRef = useRef<HTMLDivElement>(null);
+    const initial = (companyName || userEmail || 'E')[0].toUpperCase();
+
+    useEffect(() => {
+        function handleClick(e: MouseEvent) {
+            if (avatarRef.current && !avatarRef.current.contains(e.target as Node)) {
+                setAvatarOpen(false);
+            }
+        }
+        document.addEventListener('mousedown', handleClick);
+        return () => document.removeEventListener('mousedown', handleClick);
+    }, []);
 
     function isActive(href: string) {
         if (href === '/employer/jobs') return currentPath === '/employer/jobs';
@@ -80,8 +93,54 @@ export default function EmployerShell({ currentPath, companyName, userEmail, chi
                             <line x1="3" y1="18" x2="21" y2="18"/>
                         </svg>
                     </button>
+
+                    {/* Centre logo */}
+                    <a href="/employer" className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2">
+                        <img
+                            src="https://blackprofessionals.uk/wp-content/uploads/2025/03/bpu_logo-.png"
+                            alt="BPU"
+                            style={{ height: 28, width: 'auto' }}
+                        />
+                    </a>
+
                     <div className="flex-1" />
-                    <span className="text-sm text-text-2 hidden sm:inline">{companyName}</span>
+
+                    {/* Avatar */}
+                    <div ref={avatarRef} style={{ position: 'relative' }}>
+                        <button
+                            onClick={() => setAvatarOpen(v => !v)}
+                            aria-label="Account menu"
+                            style={{
+                                width: 36, height: 36, borderRadius: '50%',
+                                background: 'var(--brand)', color: '#fff',
+                                fontWeight: 700, fontSize: 14,
+                                border: 'none', cursor: 'pointer',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                flexShrink: 0,
+                            }}
+                        >
+                            {initial}
+                        </button>
+                        {avatarOpen && (
+                            <div style={{
+                                position: 'absolute', right: 0, top: 'calc(100% + 8px)',
+                                background: 'var(--card)', border: '1px solid var(--border)',
+                                borderRadius: 10, boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
+                                minWidth: 180, zIndex: 100, overflow: 'hidden',
+                            }}>
+                                <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
+                                    <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text)' }}>{companyName}</div>
+                                    <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>{userEmail}</div>
+                                </div>
+                                <a href="/employer/profile" onClick={() => setAvatarOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', fontSize: 13, color: 'var(--text)', textDecoration: 'none' }}>
+                                    {ICONS.profile} Company Profile
+                                </a>
+                                <a href="/api/auth/logout" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', fontSize: 13, color: 'var(--text)', textDecoration: 'none', borderTop: '1px solid var(--border)' }}>
+                                    {ICONS.signout} Sign out
+                                </a>
+                            </div>
+                        )}
+                    </div>
                 </header>
                 <main className="dash-main">
                     {children}
