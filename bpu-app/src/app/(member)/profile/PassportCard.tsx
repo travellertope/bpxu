@@ -2,6 +2,8 @@
 
 import React, { useRef } from 'react';
 import { BPUUser } from '@/lib/auth';
+import QRCode from '@/components/QRCode';
+import { profileCompletion } from '@/lib/profileCompleteness';
 
 interface Props {
   user: BPUUser;
@@ -24,23 +26,6 @@ function derivePassportStatus(user: BPUUser): string {
   return 'VERIFIED MEMBER';
 }
 
-function completionScore(user: BPUUser): { score: number; missing: string[] } {
-  const p = user.profile;
-  const fields: [boolean, string][] = [
-    [!!p.first_name && !!p.last_name,   'Full name'],
-    [!!p.job_title,                      'Job title'],
-    [!!p.current_employer,               'Current employer'],
-    [!!p.location_city,                  'City'],
-    [!!p.industry,                       'Industry'],
-    [!!p.skills_separate,                'Skills'],
-    [!!p.years_of_experience,            'Years of experience'],
-    [!!p.linkedin_url,                   'LinkedIn URL'],
-    [!!p.profile_headline,               'Headline'],
-  ];
-  const missing = fields.filter(([ok]) => !ok).map(([, label]) => label);
-  const score = Math.round(((fields.length - missing.length) / fields.length) * 100);
-  return { score, missing };
-}
 
 export default function PassportCard({ user }: Props) {
   const [theme, setTheme] = React.useState<Theme>('paper');
@@ -50,7 +35,7 @@ export default function PassportCard({ user }: Props) {
   const p = user.profile;
   const t = THEMES[theme];
   const status = derivePassportStatus(user);
-  const { score, missing } = completionScore(user);
+  const { score, missing } = profileCompletion(user);
 
   const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || user.display_name || 'Your Name';
   const title = p.job_title || 'Add your job title';
@@ -68,7 +53,7 @@ export default function PassportCard({ user }: Props) {
     certCount > 0 ? `${certCount} Certification${certCount > 1 ? 's' : ''}` : null,
   ].filter(Boolean).join(' • ') || 'Add experience details';
 
-  const passportNo = `PASSPORT NO. 2026-${String(user.id).padStart(4, '0')}`;
+  const passportNo = `BPU-${String(user.id).slice(-4).padStart(4, '0')}`;
   const profileUrl = `https://web.blackprofessionals.uk/members/${user.username}`;
   const gravatarUrl = user.photo_url || `https://www.gravatar.com/avatar/${encodeURIComponent(user.email)}?s=300&d=mp`;
 
@@ -123,11 +108,9 @@ export default function PassportCard({ user }: Props) {
           style={{ borderBottom: `2px solid ${t.border}` }}
         >
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 flex items-center justify-center font-black text-sm text-white" style={{ background: ACCENT, border: `2px solid ${t.border}` }}>B</div>
-            <div>
-              <span className="font-black text-xs uppercase tracking-tight block leading-none">BLACK PROFESSIONALS UK</span>
-              <span className="text-[10px] font-bold block mt-0.5" style={{ color: t.sub, fontFamily: 'monospace', letterSpacing: '0.1em' }}>VERIFIED DIGITAL PASSPORT</span>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/bpu-logo.png" alt="Black Professionals UK" className="h-8 w-auto" style={{ filter: t.bg === '#111317' || t.bg === '#0A3925' || t.bg === '#C5491F' ? 'brightness(0) invert(1)' : 'none' }} />
+            <span className="text-[10px] font-bold block" style={{ color: t.sub, fontFamily: 'monospace', letterSpacing: '0.1em' }}>VERIFIED DIGITAL PASSPORT</span>
           </div>
           <span className="font-mono font-extrabold text-[11px] px-2.5 py-1 rounded text-white" style={{ background: ACCENT, border: `1px solid ${t.border}` }}>
             {passportNo}
@@ -185,12 +168,10 @@ export default function PassportCard({ user }: Props) {
               </span>
             )}
           </div>
-          {/* QR placeholder — links to profile URL */}
-          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 text-center group">
-            <div className="w-12 h-12 p-1 flex items-center justify-center" style={{ background: '#fff', border: `1px solid ${t.border}` }}>
-              <svg viewBox="0 0 24 24" className="w-full h-full" fill={t.text}>
-                <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm9-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm11-2h2v2h-2v-2zm4 0h2v4h-2v-4zm-4 4h2v4h-2v-4zm4 2h2v2h-2v-2zm-6-2h2v2h-2v-2z"/>
-              </svg>
+          {/* QR code — links to profile URL */}
+          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 text-center">
+            <div className="w-12 h-12 p-0.5 flex items-center justify-center" style={{ background: '#fff', border: `1px solid ${t.border}` }}>
+              <QRCode value={profileUrl} size={44} fgColor={t.text} bgColor="#ffffff" />
             </div>
             <span className="font-mono text-[8px] font-bold uppercase block mt-0.5" style={{ color: t.sub }}>VERIFY</span>
           </a>
@@ -222,8 +203,13 @@ export default function PassportCard({ user }: Props) {
           >
             {copied ? '✓ Copied' : '🔗 Copy link'}
           </button>
-          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-amber btn-sm">
-            View public profile ↗
+          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-amber btn-sm flex items-center gap-1.5">
+            View public profile
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
           </a>
         </div>
       </div>

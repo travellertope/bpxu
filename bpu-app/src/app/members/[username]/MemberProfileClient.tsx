@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import QRCode from '@/components/QRCode';
 import Link from 'next/link';
 import { PublicMemberProfile, PublicTestimonial } from './types';
 import { BPUUser } from '@/lib/auth';
@@ -26,7 +27,7 @@ function deriveStatus(m: PublicMemberProfile): string {
 }
 
 function passportNo(id: number) {
-  return `PASSPORT NO. 2026-${String(id).padStart(4, '0')}`;
+  return `BPU-${String(id).slice(-4).padStart(4, '0')}`;
 }
 
 function avatarUrl(member: PublicMemberProfile | null, username: string) {
@@ -600,7 +601,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 )}
                 <div className="flex items-center justify-between text-xs font-black uppercase border-t pt-2" style={{ borderColor: `${BORDER}30`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   <span className="text-gray-600">Passport:</span>
-                  <span className="font-mono" style={{ color: OCHRE }}>{pNo.replace('PASSPORT NO. ', '')}</span>
+                  <span className="font-mono" style={{ color: OCHRE }}>{pNo}</span>
                 </div>
               </div>
             </div>
@@ -853,10 +854,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
               </div>
 
               <div className="p-4 rounded-xl border space-y-4 text-center" style={{ background: PAPER, color: SLATE, border: `3px solid ${BORDER}` }}>
-                <div className="w-28 h-28 bg-white border-2 border-black mx-auto p-2 flex items-center justify-center">
-                  <svg viewBox="0 0 24 24" className="w-full h-full" fill={SLATE}>
-                    <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm9-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm11-2h2v2h-2v-2zm4 0h2v4h-2v-4zm-4 4h2v4h-2v-4zm4 2h2v2h-2v-2zm-6-2h2v2h-2v-2z"/>
-                  </svg>
+                <div className="w-28 h-28 bg-white border-2 border-black mx-auto p-1 flex items-center justify-center">
+                  <QRCode value={profileUrl} size={100} fgColor={SLATE} bgColor="#ffffff" />
                 </div>
                 <div className="space-y-1">
                   <span className="font-mono font-extrabold text-xs block" style={{ color: OCHRE }}>{pNo}</span>
@@ -978,9 +977,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
         <div className="p-6 space-y-5 text-center">
           <div className="p-6 rounded-xl space-y-4" style={{ background: PAPER, border: `3px solid ${BORDER}` }}>
             <div className="w-36 h-36 bg-white border-2 border-black mx-auto p-2 flex items-center justify-center">
-              <svg viewBox="0 0 24 24" className="w-full h-full" fill={SLATE}>
-                <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm9-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm11-2h2v2h-2v-2zm4 0h2v4h-2v-4zm-4 4h2v4h-2v-4zm4 2h2v2h-2v-2zm-6-2h2v2h-2v-2z"/>
-              </svg>
+              <QRCode value={profileUrl} size={120} fgColor={SLATE} bgColor="#ffffff" />
             </div>
             <div className="space-y-1">
               <h3 className="font-black text-lg uppercase" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{name}</h3>

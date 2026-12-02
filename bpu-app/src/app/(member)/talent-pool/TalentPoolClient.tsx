@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { BPUUser } from '@/lib/auth';
+import { profileCompletion } from '@/lib/profileCompleteness';
 
 interface TalentMember {
     id: number;
@@ -73,7 +74,6 @@ export default function TalentPoolClient({ user }: Props) {
 /* ── Member opt-in panel ─────────────────────────────────────── */
 
 function MemberOptIn({ user }: { user: BPUUser }) {
-    const p = user.profile;
     const [optedIn,  setOptedIn]  = useState<boolean | null>(null);
     const [saving,   setSaving]   = useState(false);
     const [error,    setError]    = useState('');
@@ -107,15 +107,7 @@ function MemberOptIn({ user }: { user: BPUUser }) {
         }
     }
 
-    const profileFields = [
-        { label: 'Name',       value: [p.first_name, p.last_name].filter(Boolean).join(' ') },
-        { label: 'City',       value: p.location_city || p.where_in_the_uk },
-        { label: 'Industry',   value: p.industry || p.industryfield_of_expertise },
-        { label: 'Skills',     value: p.skills_separate },
-        { label: 'Experience', value: p.years_of_experience },
-    ];
-    const filled  = profileFields.filter(f => f.value).length;
-    const pct     = Math.round((filled / profileFields.length) * 100);
+    const { score: pct, fields: profileFields } = profileCompletion(user);
     const complete = pct >= 80;
 
     return (
@@ -181,12 +173,12 @@ function MemberOptIn({ user }: { user: BPUUser }) {
                 <ul className="space-y-2">
                     {profileFields.map(f => (
                         <li key={f.label} className="flex items-center gap-2 text-sm">
-                            <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${f.value ? 'bg-green-100 text-green-600' : 'bg-red-50 text-red-400'}`}>
-                                {f.value ? '✓' : '✗'}
+                            <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${f.done ? 'bg-green-100 text-green-600' : 'bg-red-50 text-red-400'}`}>
+                                {f.done ? '✓' : '✗'}
                             </span>
-                            <span className={f.value ? 'text-text' : 'text-text-3'}>{f.label}</span>
-                            {!f.value && (
-                                <a href="/profile" className="text-xs text-brand hover:underline ml-auto">Add →</a>
+                            <span className={f.done ? 'text-text' : 'text-text-3'}>{f.label}</span>
+                            {!f.done && (
+                                <a href={f.href} className="text-xs text-brand hover:underline ml-auto">Add →</a>
                             )}
                         </li>
                     ))}
