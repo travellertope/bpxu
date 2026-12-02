@@ -241,11 +241,11 @@ export default function HomePageClient() {
               thrive in their careers.
             </p>
 
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3">
               {authUser ? (
                 <a
                   href="/paired/dashboard"
-                  className="bg-hp-accent text-white px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg"
+                  className="bg-hp-accent text-white px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg text-center w-full sm:w-auto"
                 >
                   Go to Dashboard
                 </a>
@@ -253,13 +253,13 @@ export default function HomePageClient() {
                 <>
                   <a
                     href="/register"
-                    className="bg-hp-accent text-white px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg"
+                    className="bg-hp-accent text-white px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg text-center w-full sm:w-auto"
                   >
                     Become a Member
                   </a>
                   <a
                     href="/login"
-                    className="bg-white text-hp-dark px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg"
+                    className="bg-white text-hp-dark px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg text-center w-full sm:w-auto"
                   >
                     Sign In
                   </a>
@@ -267,7 +267,7 @@ export default function HomePageClient() {
               )}
               <a
                 href="/partnership"
-                className="bg-white text-hp-dark px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg flex items-center gap-2"
+                className="bg-white text-hp-dark px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg flex items-center justify-center gap-2 w-full sm:w-auto"
               >
                 Partner With Us <ArrowRight weight="bold" />
               </a>
