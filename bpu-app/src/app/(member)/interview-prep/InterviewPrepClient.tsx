@@ -25,6 +25,50 @@ const INDUSTRIES = [
     'Other',
 ];
 
+const STATUS_STYLES: Record<string, { bg: string; color: string }> = {
+    pending:    { bg: '#fff7ed', color: '#c2410c' },
+    accepted:   { bg: '#eff6ff', color: '#1d4ed8' },
+    matched:    { bg: '#f0f9ff', color: '#0369a1' },
+    in_progress:{ bg: '#faf5ff', color: '#7c3aed' },
+    completed:  { bg: '#f0fdf4', color: '#16a34a' },
+    cancelled:  { bg: '#fef2f2', color: '#dc2626' },
+};
+
+function RequestCard({ req }: { req: { id: number; status: string; data: Record<string, string>; created_at: string; notes?: string } }) {
+    const style = STATUS_STYLES[req.status] ?? STATUS_STYLES.pending;
+    return (
+        <div className="rounded-xl p-4" style={{ background: '#fff', border: '2px solid #111317' }}>
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                    <p className="font-bold text-sm" style={{ color: '#111317' }}>
+                        {req.data?.role || 'Interview Prep Request'}{req.data?.organisation ? ` · ${req.data.organisation}` : ''}
+                    </p>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-3)' }}>
+                        {req.data?.interview_type || ''}{req.data?.interview_date ? ` · ${req.data.interview_date}` : ''}
+                    </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                    <span
+                        className="text-[10px] font-black uppercase px-2 py-0.5 rounded"
+                        style={{ background: style.bg, color: style.color, border: '1px solid currentColor' }}
+                    >
+                        {req.status.replace(/_/g, ' ')}
+                    </span>
+                    <span className="text-xs" style={{ color: 'var(--text-3)' }}>
+                        {new Date(req.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </span>
+                </div>
+            </div>
+            {req.notes && (
+                <div className="mt-3 pt-3 border-t border-border">
+                    <p className="text-xs font-black uppercase tracking-wide mb-1" style={{ color: 'var(--text-3)' }}>Note from team</p>
+                    <p className="text-sm" style={{ color: 'var(--text-2)' }}>{req.notes}</p>
+                </div>
+            )}
+        </div>
+    );
+}
+
 export default function InterviewPrepClient({ user }: { user: BPUUser }) {
     const [form, setForm] = useState({
         organisation: '',
@@ -39,7 +83,7 @@ export default function InterviewPrepClient({ user }: { user: BPUUser }) {
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [error, setError] = useState('');
-    const [pastRequests, setPastRequests] = useState<{ id: number; status: string; data: Record<string, string>; created_at: string }[]>([]);
+    const [pastRequests, setPastRequests] = useState<{ id: number; status: string; data: Record<string, string>; created_at: string; notes?: string }[]>([]);
 
     useEffect(() => {
         fetch('/api/member/interview-prep-submit')
@@ -83,28 +127,46 @@ export default function InterviewPrepClient({ user }: { user: BPUUser }) {
     if (submitted) {
         return (
             <div className="dash-page-wrap">
-                <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center', paddingTop: 40 }}>
-                    <div
-                        style={{
-                            width: 64, height: 64, borderRadius: '50%',
-                            background: 'var(--brand)', border: '2px solid #111317',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            margin: '0 auto 20px',
-                        }}
-                    >
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12"/>
-                        </svg>
+                <div style={{ maxWidth: 720 }}>
+                    <div style={{ textAlign: 'center', paddingTop: 32, paddingBottom: 32 }}>
+                        <div
+                            style={{
+                                width: 64, height: 64, borderRadius: '50%',
+                                background: 'var(--brand)', border: '2px solid #111317',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                margin: '0 auto 20px',
+                            }}
+                        >
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </div>
+                        <h1 className="font-black uppercase tracking-tight text-2xl mb-3" style={{ color: '#111317' }}>
+                            Request Submitted
+                        </h1>
+                        <p className="text-base font-medium mb-6" style={{ color: 'var(--text-2)', maxWidth: '44ch', margin: '0 auto 24px' }}>
+                            We've received your interview prep request. Our team will match you with a suitable coach and be in touch within <strong>48 hours</strong>.
+                        </p>
+                        <div className="flex items-center justify-center gap-3 flex-wrap">
+                            <a href="/dashboard" className="btn btn-amber" style={{ border: '2px solid #111317' }}>
+                                Back to Dashboard
+                            </a>
+                            <button onClick={() => setSubmitted(false)} className="btn btn-ghost" style={{ border: '2px solid #111317' }}>
+                                Submit another request
+                            </button>
+                        </div>
                     </div>
-                    <h1 className="font-black uppercase tracking-tight text-2xl mb-3" style={{ color: '#111317' }}>
-                        Request Submitted
-                    </h1>
-                    <p className="text-base font-medium mb-6" style={{ color: 'var(--text-2)', maxWidth: '44ch', margin: '0 auto 24px' }}>
-                        We've received your interview prep request. Our team will match you with a suitable coach and be in touch within <strong>48 hours</strong>.
-                    </p>
-                    <a href="/dashboard" className="btn btn-amber" style={{ border: '2px solid #111317' }}>
-                        Back to Dashboard
-                    </a>
+
+                    {pastRequests.length > 0 && (
+                        <div className="mt-4">
+                            <h2 className="font-black uppercase tracking-tight text-lg mb-4" style={{ color: '#111317' }}>Your Requests</h2>
+                            <div className="flex flex-col gap-3">
+                                {pastRequests.map(req => (
+                                    <RequestCard key={req.id} req={req} />
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
         );
@@ -275,40 +337,10 @@ export default function InterviewPrepClient({ user }: { user: BPUUser }) {
 
             {pastRequests.length > 0 && (
                 <div className="mt-10" style={{ maxWidth: 720 }}>
-                    <h2 className="font-black uppercase tracking-tight text-lg mb-4" style={{ color: '#111317' }}>Past Requests</h2>
+                    <h2 className="font-black uppercase tracking-tight text-lg mb-4" style={{ color: '#111317' }}>Your Requests</h2>
                     <div className="flex flex-col gap-3">
                         {pastRequests.map(req => (
-                            <div
-                                key={req.id}
-                                className="rounded-xl p-4"
-                                style={{ background: '#fff', border: '2px solid #111317' }}
-                            >
-                                <div className="flex items-start justify-between gap-3 flex-wrap">
-                                    <div>
-                                        <p className="font-bold text-sm" style={{ color: '#111317' }}>
-                                            {req.data?.role || 'Interview Prep Request'}{req.data?.organisation ? ` · ${req.data.organisation}` : ''}
-                                        </p>
-                                        <p className="text-xs mt-0.5" style={{ color: 'var(--text-3)' }}>
-                                            {req.data?.interview_type || ''}{req.data?.interview_date ? ` · ${req.data.interview_date}` : ''}
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <span
-                                            className="text-[10px] font-black uppercase px-2 py-0.5 rounded"
-                                            style={{
-                                                background: req.status === 'completed' ? '#f0fdf4' : req.status === 'accepted' ? '#eff6ff' : '#fff7ed',
-                                                color: req.status === 'completed' ? '#16a34a' : req.status === 'accepted' ? '#1d4ed8' : '#c2410c',
-                                                border: `1px solid currentColor`,
-                                            }}
-                                        >
-                                            {req.status.replace('_', ' ')}
-                                        </span>
-                                        <span className="text-xs" style={{ color: 'var(--text-3)' }}>
-                                            {new Date(req.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
+                            <RequestCard key={req.id} req={req} />
                         ))}
                     </div>
                 </div>
