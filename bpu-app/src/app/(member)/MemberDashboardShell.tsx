@@ -56,6 +56,7 @@ export default function MemberDashboardShell({ currentPath, userName, userEmail,
 
     function isActive(href: string) {
         if (href === '/dashboard') return currentPath === '/dashboard';
+        if (href === '/cv-clinic') return currentPath === '/cv-clinic';
         return currentPath.startsWith(href);
     }
 
@@ -91,9 +92,11 @@ export default function MemberDashboardShell({ currentPath, userName, userEmail,
 
                     <div className="dash-nav-section">
                         <div className="dash-nav-label">Career Tools</div>
-                        <NavLink href="/cv-clinic" icon="apps" label="CV Clinic" active={isActive('/cv-clinic')} onClick={close} />
+                        <NavLink href="/cv-clinic" icon="apps" label="AI Analysis" active={isActive('/cv-clinic')} onClick={close} />
+                        <NavLink href="/cv-clinic/interview-prep" icon="chat" label="Culture-Add Prep" active={isActive('/cv-clinic/interview-prep')} onClick={close} />
+                        <NavLink href="/cv-clinic/review" icon="star" label="Expert Review" active={isActive('/cv-clinic/review')} onClick={close} />
                         <NavLink href="/job-matches" icon="chart" label="Job Matches" active={isActive('/job-matches')} onClick={close} />
-                        <NavLink href="/interview-prep" icon="chat" label="Interview Prep" active={isActive('/interview-prep')} onClick={close} />
+                        <NavLink href="/interview-prep" icon="headset" label="Interview Prep" active={isActive('/interview-prep')} onClick={close} />
                     </div>
 
                     <div className="dash-nav-section">
@@ -113,6 +116,7 @@ export default function MemberDashboardShell({ currentPath, userName, userEmail,
                     <div className="dash-nav-section">
                         <div className="dash-nav-label">Profile</div>
                         <NavLink href="/profile" icon="profile" label="My Profile" active={isActive('/profile')} onClick={close} />
+                        <NavLink href="/cv-clinic/upload" icon="apps" label="Upload CV" active={isActive('/cv-clinic/upload')} onClick={close} />
                         <NavLink href="/change-password" icon="shield" label="Change Password" active={isActive('/change-password')} onClick={close} />
                         <NavLink href="/upgrade" icon="star" label="Upgrade to Pro" active={isActive('/upgrade')} onClick={close} />
                     </div>
