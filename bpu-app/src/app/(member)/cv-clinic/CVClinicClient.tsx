@@ -366,10 +366,10 @@ export default function CVClinicClient({ user, reviews, initialTab, initialAnaly
                 <div className="card" style={{ padding: '6px', display: 'flex', gap: '4px', overflowX: 'auto', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' } as React.CSSProperties}>
                     {(
                         [
-                            { id: 'analyse', label: 'AI Analysis',    badge: 'Free' },
+                            { id: 'analyse', label: 'AI CV Review',   badge: 'Free' },
                             { id: 'prep',    label: 'Mock Interview', badge: 'Free' },
                             { id: 'upload',  label: 'Upload & Parse', badge: isPro ? undefined : 'Pro' },
-                            { id: 'review',  label: 'Expert Review',  badge: isPro ? undefined : 'Pro' },
+                            { id: 'review',  label: 'Expert CV Review', badge: isPro ? undefined : 'Pro' },
                         ] as const
                     ).map(({ id, label, badge }) => (
                         <button

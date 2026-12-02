@@ -92,9 +92,9 @@ export default function MemberDashboardShell({ currentPath, userName, userEmail,
 
                     <div className="dash-nav-section">
                         <div className="dash-nav-label">Career Tools</div>
-                        <NavLink href="/cv-clinic" icon="apps" label="AI Analysis" active={isActive('/cv-clinic')} onClick={close} />
+                        <NavLink href="/cv-clinic" icon="apps" label="AI CV Review" active={isActive('/cv-clinic')} onClick={close} />
                         <NavLink href="/cv-clinic/interview-prep" icon="chat" label="Mock Interview" active={isActive('/cv-clinic/interview-prep')} onClick={close} />
-                        <NavLink href="/cv-clinic/review" icon="star" label="Expert Review" active={isActive('/cv-clinic/review')} onClick={close} />
+                        <NavLink href="/cv-clinic/review" icon="star" label="Expert CV Review" active={isActive('/cv-clinic/review')} onClick={close} />
                         <NavLink href="/job-matches" icon="chart" label="Job Matches" active={isActive('/job-matches')} onClick={close} />
                         <NavLink href="/interview-prep" icon="headset" label="Interview Prep" active={isActive('/interview-prep')} onClick={close} />
                     </div>
