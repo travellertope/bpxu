@@ -10147,6 +10147,8 @@ jQuery(function($){
             'display_name' => $contact_name,
             'username'     => $email,
             'roles'        => array( 'bpu_employer' ),
+            'iat'          => time(),
+            'exp'          => time() + ( 7 * DAY_IN_SECONDS ),
         ) );
 
         return new WP_REST_Response( array(
