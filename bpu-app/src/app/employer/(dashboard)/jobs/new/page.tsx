@@ -59,24 +59,54 @@ export default function NewJobPage() {
                 {error && <div className="alert alert-red text-sm">{error}</div>}
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    {/* Job type toggle */}
+                    {/* Job type selector */}
                     <div className="card card-p space-y-3">
-                        <p className="text-xs font-bold uppercase tracking-wide text-text-3">Job type</p>
-                        <div className="flex gap-3">
-                            {(['inbound', 'outbound'] as const).map(t => (
-                                <button key={t} type="button"
-                                    onClick={() => set('job_type', t)}
-                                    className={`btn btn-sm flex-1 ${form.job_type === t ? 'btn-amber' : 'btn-ghost'}`}
-                                >
-                                    {t === 'inbound' ? '📥 Direct application (in-platform)' : '🔗 External link (partner site)'}
-                                </button>
-                            ))}
+                        <p className="text-xs font-bold uppercase tracking-wide text-text-3">Job type <span className="text-brand">*</span></p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {([
+                                {
+                                    value: 'inbound',
+                                    icon: '📥',
+                                    label: 'Direct application',
+                                    sub: 'In-platform',
+                                    desc: 'Candidates apply directly on BPU. You receive their CV, cover letter and screening answers in your dashboard.',
+                                },
+                                {
+                                    value: 'outbound',
+                                    icon: '🔗',
+                                    label: 'External link',
+                                    sub: 'Partner / career site',
+                                    desc: 'Candidates click through to your website or ATS. We track every click and application.',
+                                },
+                            ] as const).map(opt => {
+                                const selected = form.job_type === opt.value;
+                                return (
+                                    <button
+                                        key={opt.value}
+                                        type="button"
+                                        onClick={() => set('job_type', opt.value)}
+                                        className="text-left rounded-xl p-4 transition-all"
+                                        style={{
+                                            border: selected ? '2px solid var(--brand)' : '2px solid var(--border)',
+                                            background: selected ? 'var(--brand-pale, #fff7ed)' : 'var(--card)',
+                                            boxShadow: selected ? '0 0 0 3px color-mix(in srgb, var(--brand) 15%, transparent)' : 'none',
+                                        }}
+                                    >
+                                        <div className="flex items-start justify-between gap-2 mb-2">
+                                            <span className="text-2xl">{opt.icon}</span>
+                                            {selected && (
+                                                <span className="text-xs font-black uppercase tracking-wide px-2 py-0.5 rounded-full" style={{ background: 'var(--brand)', color: '#fff' }}>
+                                                    Selected
+                                                </span>
+                                            )}
+                                        </div>
+                                        <p className="font-bold text-sm" style={{ color: selected ? 'var(--brand)' : 'var(--text)' }}>{opt.label}</p>
+                                        <p className="text-xs font-semibold mb-2" style={{ color: 'var(--text-3)' }}>{opt.sub}</p>
+                                        <p className="text-xs leading-relaxed" style={{ color: 'var(--text-2)' }}>{opt.desc}</p>
+                                    </button>
+                                );
+                            })}
                         </div>
-                        <p className="text-xs text-text-2">
-                            {form.job_type === 'inbound'
-                                ? 'Candidates apply directly on BPU. You receive CV, cover letter and answers in your dashboard.'
-                                : 'Candidates click through to your website. We track every click.'}
-                        </p>
                     </div>
 
                     {/* Basic info */}

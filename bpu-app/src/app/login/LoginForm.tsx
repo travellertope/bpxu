@@ -191,7 +191,7 @@ export default function LoginForm({ isPaired }: { isPaired?: boolean }) {
             <div className="mt-10 pt-6 border-t border-border">
               <p className="text-center text-xs text-text-3">
                 Are you hiring?{' '}
-                <a href="/employer" className="hover:underline">Employer portal →</a>
+                <a href="/employer/login" className="hover:underline">Employer portal →</a>
               </p>
             </div>
           )}

@@ -201,8 +201,8 @@ export default function EmployerRegisterPage() {
 
                     <p className="mt-6 text-center text-sm text-text-2">
                         Already have an account?{' '}
-                        <a href="/login?returnTo=/employer/jobs" className="font-semibold text-brand hover:underline">
-                            Sign in
+                        <a href="/employer/login" className="font-semibold text-brand hover:underline">
+                            Sign in to employer portal
                         </a>
                     </p>
 
