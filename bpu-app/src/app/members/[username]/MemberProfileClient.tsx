@@ -27,7 +27,7 @@ function deriveStatus(m: PublicMemberProfile): string {
 }
 
 function passportNo(id: number) {
-  return `PASSPORT NO. 2026-${String(id).padStart(4, '0')}`;
+  return `BPU-${String(id).slice(-4).padStart(4, '0')}`;
 }
 
 function avatarUrl(member: PublicMemberProfile | null, username: string) {
@@ -601,7 +601,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 )}
                 <div className="flex items-center justify-between text-xs font-black uppercase border-t pt-2" style={{ borderColor: `${BORDER}30`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   <span className="text-gray-600">Passport:</span>
-                  <span className="font-mono" style={{ color: OCHRE }}>{pNo.replace('PASSPORT NO. ', '')}</span>
+                  <span className="font-mono" style={{ color: OCHRE }}>{pNo}</span>
                 </div>
               </div>
             </div>

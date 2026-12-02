@@ -69,7 +69,7 @@ export default function PassportCard({ user }: Props) {
     certCount > 0 ? `${certCount} Certification${certCount > 1 ? 's' : ''}` : null,
   ].filter(Boolean).join(' • ') || 'Add experience details';
 
-  const passportNo = `PASSPORT NO. 2026-${String(user.id).padStart(4, '0')}`;
+  const passportNo = `BPU-${String(user.id).slice(-4).padStart(4, '0')}`;
   const profileUrl = `https://web.blackprofessionals.uk/members/${user.username}`;
   const gravatarUrl = user.photo_url || `https://www.gravatar.com/avatar/${encodeURIComponent(user.email)}?s=300&d=mp`;
 
@@ -124,11 +124,9 @@ export default function PassportCard({ user }: Props) {
           style={{ borderBottom: `2px solid ${t.border}` }}
         >
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 flex items-center justify-center font-black text-sm text-white" style={{ background: ACCENT, border: `2px solid ${t.border}` }}>B</div>
-            <div>
-              <span className="font-black text-xs uppercase tracking-tight block leading-none">BLACK PROFESSIONALS UK</span>
-              <span className="text-[10px] font-bold block mt-0.5" style={{ color: t.sub, fontFamily: 'monospace', letterSpacing: '0.1em' }}>VERIFIED DIGITAL PASSPORT</span>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/bpu-logo.png" alt="Black Professionals UK" className="h-8 w-auto" style={{ filter: t.bg === '#111317' || t.bg === '#0A3925' || t.bg === '#C5491F' ? 'brightness(0) invert(1)' : 'none' }} />
+            <span className="text-[10px] font-bold block" style={{ color: t.sub, fontFamily: 'monospace', letterSpacing: '0.1em' }}>VERIFIED DIGITAL PASSPORT</span>
           </div>
           <span className="font-mono font-extrabold text-[11px] px-2.5 py-1 rounded text-white" style={{ background: ACCENT, border: `1px solid ${t.border}` }}>
             {passportNo}
