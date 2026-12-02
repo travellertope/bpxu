@@ -7,7 +7,7 @@ export default async function EmployerDashboardLayout({ children }: { children: 
     const session = await getBPUSession();
 
     if (!session.authenticated || !session.user) {
-        redirect('/employer/register');
+        redirect('/employer/login');
     }
 
     const roles: string[] = session.user.roles || [];
