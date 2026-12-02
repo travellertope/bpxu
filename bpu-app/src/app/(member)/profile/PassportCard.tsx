@@ -3,6 +3,7 @@
 import React, { useRef } from 'react';
 import { BPUUser } from '@/lib/auth';
 import QRCode from '@/components/QRCode';
+import { profileCompletion } from '@/lib/profileCompleteness';
 
 interface Props {
   user: BPUUser;
@@ -25,23 +26,6 @@ function derivePassportStatus(user: BPUUser): string {
   return 'VERIFIED MEMBER';
 }
 
-function completionScore(user: BPUUser): { score: number; missing: string[] } {
-  const p = user.profile;
-  const fields: [boolean, string][] = [
-    [!!p.first_name && !!p.last_name,   'Full name'],
-    [!!p.job_title,                      'Job title'],
-    [!!p.current_employer,               'Current employer'],
-    [!!p.location_city,                  'City'],
-    [!!p.industry,                       'Industry'],
-    [!!p.skills_separate,                'Skills'],
-    [!!p.years_of_experience,            'Years of experience'],
-    [!!p.linkedin_url,                   'LinkedIn URL'],
-    [!!p.profile_headline,               'Headline'],
-  ];
-  const missing = fields.filter(([ok]) => !ok).map(([, label]) => label);
-  const score = Math.round(((fields.length - missing.length) / fields.length) * 100);
-  return { score, missing };
-}
 
 export default function PassportCard({ user }: Props) {
   const [theme, setTheme] = React.useState<Theme>('paper');
@@ -51,7 +35,7 @@ export default function PassportCard({ user }: Props) {
   const p = user.profile;
   const t = THEMES[theme];
   const status = derivePassportStatus(user);
-  const { score, missing } = completionScore(user);
+  const { score, missing } = profileCompletion(user);
 
   const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || user.display_name || 'Your Name';
   const title = p.job_title || 'Add your job title';
