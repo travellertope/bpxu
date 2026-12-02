@@ -232,6 +232,15 @@ export default function DashboardShell({ currentPath, userName, userEmail, isMen
                             <line x1="3" y1="18" x2="21" y2="18"/>
                         </svg>
                     </button>
+                    {/* Logo beside hamburger */}
+                    <a href="/dashboard" className="flex items-center gap-2 ml-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src="https://blackprofessionals.uk/wp-content/uploads/2025/03/bpu_logo-.png"
+                            alt="BPU"
+                            style={{ height: 28, width: 'auto' }}
+                        />
+                    </a>
                     <div className="flex-1" />
                     {notificationBell}
                     <span className="text-sm text-text-2 hidden sm:inline">{userName}</span>
