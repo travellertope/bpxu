@@ -10534,6 +10534,10 @@ jQuery(function($){
             '_bpu_programme_notification_email',
             '_bpu_cv_review_notification_email',
             '_bpu_mentor_notification_email',
+            '_bpu_support_ticket_notification_email',
+            '_bpu_interview_prep_notification_email',
+            '_bpu_ambassadorship_notification_email',
+            '_bpu_work_placement_notification_email',
         );
 
         foreach ( $email_options as $opt ) {
@@ -10561,14 +10565,18 @@ jQuery(function($){
         $saved = isset( $_GET['saved'] ) && $_GET['saved'] === '1';
 
         $email_fields = array(
-            '_bpu_job_admin_notification_email' => 'Job posting notifications',
-            '_bpu_form_notification_email'       => 'General form submissions',
-            '_bpu_contact_notification_email'    => 'Contact form',
-            '_bpu_safe_space_notification_email' => 'Safe space reports',
-            '_bpu_partnership_notification_email'=> 'Partnership enquiries',
-            '_bpu_programme_notification_email'  => 'Programme applications',
-            '_bpu_cv_review_notification_email'  => 'CV review requests',
-            '_bpu_mentor_notification_email'     => 'Mentor applications',
+            '_bpu_job_admin_notification_email'        => 'Job posting notifications',
+            '_bpu_form_notification_email'             => 'General form submissions (fallback)',
+            '_bpu_contact_notification_email'          => 'Contact form',
+            '_bpu_safe_space_notification_email'       => 'Safe space reports',
+            '_bpu_partnership_notification_email'      => 'Partnership enquiries',
+            '_bpu_programme_notification_email'        => 'Programme applications',
+            '_bpu_cv_review_notification_email'        => 'CV review requests',
+            '_bpu_mentor_notification_email'           => 'Mentor applications',
+            '_bpu_support_ticket_notification_email'   => 'Support tickets',
+            '_bpu_interview_prep_notification_email'   => 'Interview prep requests',
+            '_bpu_ambassadorship_notification_email'   => 'Ambassadorship applications',
+            '_bpu_work_placement_notification_email'   => 'Work placement requests',
         );
 
         $gemini_set = (bool) get_option( 'bpu_gemini_api_key', '' );
@@ -13461,6 +13469,10 @@ jQuery(function($){
                 'cv_review_notification_email'        => get_option( '_bpu_cv_review_notification_email', '' ),
                 'mentor_notification_email'           => get_option( '_bpu_mentor_notification_email', '' ),
                 'gemini_api_key'                      => get_option( 'bpu_gemini_api_key', '' ) ? '••••••••' : '',
+                'support_ticket_notification_email'   => get_option( '_bpu_support_ticket_notification_email', '' ),
+                'interview_prep_notification_email'   => get_option( '_bpu_interview_prep_notification_email', '' ),
+                'ambassadorship_notification_email'   => get_option( '_bpu_ambassadorship_notification_email', '' ),
+                'work_placement_notification_email'   => get_option( '_bpu_work_placement_notification_email', '' ),
             ),
         ), 200 );
     }
@@ -13485,6 +13497,10 @@ jQuery(function($){
             'programme_notification_email'        => '_bpu_programme_notification_email',
             'cv_review_notification_email'        => '_bpu_cv_review_notification_email',
             'mentor_notification_email'           => '_bpu_mentor_notification_email',
+            'support_ticket_notification_email'   => '_bpu_support_ticket_notification_email',
+            'interview_prep_notification_email'   => '_bpu_interview_prep_notification_email',
+            'ambassadorship_notification_email'   => '_bpu_ambassadorship_notification_email',
+            'work_placement_notification_email'   => '_bpu_work_placement_notification_email',
             'gemini_api_key'                      => 'bpu_gemini_api_key',
         );
 
@@ -13497,6 +13513,10 @@ jQuery(function($){
             'programme_notification_email',
             'cv_review_notification_email',
             'mentor_notification_email',
+            'support_ticket_notification_email',
+            'interview_prep_notification_email',
+            'ambassadorship_notification_email',
+            'work_placement_notification_email',
         );
 
         foreach ( $allowed as $field => $option_key ) {
@@ -13541,6 +13561,10 @@ jQuery(function($){
                 'programme_notification_email'        => get_option( '_bpu_programme_notification_email', '' ),
                 'cv_review_notification_email'        => get_option( '_bpu_cv_review_notification_email', '' ),
                 'mentor_notification_email'           => get_option( '_bpu_mentor_notification_email', '' ),
+                'support_ticket_notification_email'   => get_option( '_bpu_support_ticket_notification_email', '' ),
+                'interview_prep_notification_email'   => get_option( '_bpu_interview_prep_notification_email', '' ),
+                'ambassadorship_notification_email'   => get_option( '_bpu_ambassadorship_notification_email', '' ),
+                'work_placement_notification_email'   => get_option( '_bpu_work_placement_notification_email', '' ),
                 'gemini_api_key'                      => get_option( 'bpu_gemini_api_key', '' ) ? '••••••••' : '',
             ),
         ), 200 );
@@ -17061,10 +17085,25 @@ PROMPT;
             }
         }
 
+        // Admin notification
+        $admin_email = get_option( '_bpu_support_ticket_notification_email' ) ?: get_option( '_bpu_form_notification_email' ) ?: get_option( 'admin_email' );
+        $ref         = get_post_meta( $post_id, '_bpu_ticket_ref', true );
+        wp_mail(
+            $admin_email,
+            sprintf( '[BPU Support] New ticket: %s [%s]', $subject, $ref ),
+            sprintf(
+                "A new support ticket has been submitted.\n\nRef: %s\nCategory: %s\nUrgency: %s\nFrom: %s <%s>\n\n---\n%s",
+                $ref, $category, $urgency,
+                $user->display_name, $user->user_email,
+                $message
+            ),
+            array( 'Content-Type: text/plain; charset=UTF-8' )
+        );
+
         return new WP_REST_Response( array(
             'success' => true,
             'id'      => $post_id,
-            'ref'     => get_post_meta( $post_id, '_bpu_ticket_ref', true ),
+            'ref'     => $ref,
         ), 201 );
     }
 
@@ -17429,6 +17468,21 @@ PROMPT;
             }
         }
 
+        // Admin notification
+        $admin_email = get_option( '_bpu_work_placement_notification_email' ) ?: get_option( '_bpu_programme_notification_email' ) ?: get_option( '_bpu_form_notification_email' ) ?: get_option( 'admin_email' );
+        wp_mail(
+            $admin_email,
+            sprintf( '[BPU] New work placement request — %s', $user ? $user->display_name : 'Unknown' ),
+            sprintf(
+                "A new work placement request has been submitted.\n\nFrom: %s <%s>\nLevel: %s\nAreas: %s\n\nCareer Goals:\n%s",
+                $user ? $user->display_name : '', $user ? $user->user_email : '',
+                $data['current_level'],
+                implode( ', ', $data['areas_of_interest'] ),
+                $data['career_goals']
+            ),
+            array( 'Content-Type: text/plain; charset=UTF-8' )
+        );
+
         return new WP_REST_Response( array( 'success' => true, 'id' => $post_id ), 201 );
     }
 
@@ -17479,6 +17533,21 @@ PROMPT;
             }
         }
 
+        // Admin notification
+        $admin_email = get_option( '_bpu_interview_prep_notification_email' ) ?: get_option( '_bpu_form_notification_email' ) ?: get_option( 'admin_email' );
+        wp_mail(
+            $admin_email,
+            sprintf( '[BPU] New interview prep request — %s', $user ? $user->display_name : 'Unknown' ),
+            sprintf(
+                "A new interview prep request has been submitted.\n\nFrom: %s <%s>\nRole: %s\nOrganisation: %s\nInterview Type: %s\nInterview Date: %s\n\nSpecific Help Needed:\n%s",
+                $user ? $user->display_name : '', $user ? $user->user_email : '',
+                $data['role'], $data['organisation'],
+                $data['interview_type'], $data['interview_date'],
+                $data['specific_help']
+            ),
+            array( 'Content-Type: text/plain; charset=UTF-8' )
+        );
+
         return new WP_REST_Response( array( 'success' => true, 'id' => $post_id ), 201 );
     }
 
@@ -17520,6 +17589,20 @@ PROMPT;
         update_post_meta( $post_id, '_bpu_sr_type', 'ambassadorship' );
         update_post_meta( $post_id, '_bpu_sr_status', 'pending' );
         update_post_meta( $post_id, '_bpu_sr_data', wp_json_encode( $data ) );
+
+        // Admin notification
+        $admin_email = get_option( '_bpu_ambassadorship_notification_email' ) ?: get_option( '_bpu_form_notification_email' ) ?: get_option( 'admin_email' );
+        wp_mail(
+            $admin_email,
+            sprintf( '[BPU] New ambassadorship application — %s', $user ? $user->display_name : 'Unknown' ),
+            sprintf(
+                "A new ambassadorship application has been submitted.\n\nFrom: %s <%s>\nRegion: %s\nSector: %s\nLinkedIn: %s\n\nMotivation:\n%s\n\nHow They Will Represent BPU:\n%s",
+                $user ? $user->display_name : '', $user ? $user->user_email : '',
+                $data['region'], $data['sector'], $data['linkedin_url'],
+                $data['motivation'], $data['representation']
+            ),
+            array( 'Content-Type: text/plain; charset=UTF-8' )
+        );
 
         return new WP_REST_Response( array( 'success' => true, 'id' => $post_id ), 201 );
     }

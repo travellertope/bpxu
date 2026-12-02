@@ -15,6 +15,10 @@ interface Settings {
     programme_notification_email: string;
     cv_review_notification_email: string;
     mentor_notification_email: string;
+    support_ticket_notification_email: string;
+    interview_prep_notification_email: string;
+    ambassadorship_notification_email: string;
+    work_placement_notification_email: string;
     gemini_api_key: string;
 }
 
@@ -34,6 +38,10 @@ export default function PlatformSettingsForm() {
         programme_notification_email: '',
         cv_review_notification_email: '',
         mentor_notification_email: '',
+        support_ticket_notification_email: '',
+        interview_prep_notification_email: '',
+        ambassadorship_notification_email: '',
+        work_placement_notification_email: '',
         gemini_api_key: '',
     });
     const [loading, setLoading] = useState(true);
@@ -61,6 +69,10 @@ export default function PlatformSettingsForm() {
                     programme_notification_email: s.programme_notification_email || '',
                     cv_review_notification_email: s.cv_review_notification_email || '',
                     mentor_notification_email: s.mentor_notification_email || '',
+                    support_ticket_notification_email: s.support_ticket_notification_email || '',
+                    interview_prep_notification_email: s.interview_prep_notification_email || '',
+                    ambassadorship_notification_email: s.ambassadorship_notification_email || '',
+                    work_placement_notification_email: s.work_placement_notification_email || '',
                     gemini_api_key: s.gemini_api_key || '',
                 });
             } catch (e) {
@@ -245,6 +257,58 @@ export default function PlatformSettingsForm() {
                         onChange={e => setSettings(prev => ({ ...prev, mentor_notification_email: e.target.value }))}
                     />
                     <p className="text-xs text-text-3 mt-1">New Paired mentorship applications.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="support-ticket-notification-email" className="field-label mb-1 block">Support Tickets</label>
+                    <input
+                        id="support-ticket-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="support@blackprofessionals.uk"
+                        value={settings.support_ticket_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, support_ticket_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">New member support tickets.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="interview-prep-notification-email" className="field-label mb-1 block">Interview Prep Requests</label>
+                    <input
+                        id="interview-prep-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="interviewprep@blackprofessionals.uk"
+                        value={settings.interview_prep_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, interview_prep_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">Member interview coaching requests.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="ambassadorship-notification-email" className="field-label mb-1 block">Ambassadorship Applications</label>
+                    <input
+                        id="ambassadorship-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="ambassadors@blackprofessionals.uk"
+                        value={settings.ambassadorship_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, ambassadorship_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">BPU ambassador programme applications.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="work-placement-notification-email" className="field-label mb-1 block">Work Placement Requests</label>
+                    <input
+                        id="work-placement-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="placements@blackprofessionals.uk"
+                        value={settings.work_placement_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, work_placement_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">Member work placement programme requests.</p>
                 </div>
 
                 <div className="pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
