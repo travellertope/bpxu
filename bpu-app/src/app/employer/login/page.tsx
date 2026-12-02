@@ -100,6 +100,12 @@ export default function EmployerLoginPage() {
                             Forgot your password?
                         </a>
                     </p>
+                    <p className="text-xs text-center" style={{ color: 'var(--text-3)' }}>
+                        BPU member?{' '}
+                        <a href="/login" style={{ color: 'var(--brand)' }} className="font-bold">
+                            Sign in to member portal
+                        </a>
+                    </p>
                 </div>
             </div>
         </main>
