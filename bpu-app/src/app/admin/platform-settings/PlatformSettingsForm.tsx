@@ -15,6 +15,7 @@ interface Settings {
     programme_notification_email: string;
     cv_review_notification_email: string;
     mentor_notification_email: string;
+    gemini_api_key: string;
 }
 
 const CURRENCIES = ['GBP', 'USD', 'EUR', 'NGN', 'ZAR', 'KES', 'GHS'];
@@ -33,6 +34,7 @@ export default function PlatformSettingsForm() {
         programme_notification_email: '',
         cv_review_notification_email: '',
         mentor_notification_email: '',
+        gemini_api_key: '',
     });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -59,6 +61,7 @@ export default function PlatformSettingsForm() {
                     programme_notification_email: s.programme_notification_email || '',
                     cv_review_notification_email: s.cv_review_notification_email || '',
                     mentor_notification_email: s.mentor_notification_email || '',
+                    gemini_api_key: s.gemini_api_key || '',
                 });
             } catch (e) {
                 setError(e instanceof Error ? e.message : 'Failed to load settings.');
@@ -274,6 +277,27 @@ export default function PlatformSettingsForm() {
                     <p className="text-xs text-text-3 mt-1">
                         For jobs posted by an administrator, new-application emails go here instead of the posting admin&apos;s own inbox. Leave blank to notify the posting admin directly.
                     </p>
+                </div>
+            </div>
+
+            <div className="card card-p space-y-5">
+                <div>
+                    <h2 className="text-base font-bold">AI Integrations</h2>
+                    <p className="text-xs text-text-3 mt-0.5">Keys are stored securely in the WordPress database and never exposed in full after saving.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="gemini-api-key" className="field-label mb-1 block">Gemini API Key</label>
+                    <input
+                        id="gemini-api-key"
+                        type="password"
+                        className="field-input font-mono"
+                        placeholder="AIza…"
+                        value={settings.gemini_api_key}
+                        onChange={e => setSettings(prev => ({ ...prev, gemini_api_key: e.target.value }))}
+                        autoComplete="off"
+                    />
+                    <p className="text-xs text-text-3 mt-1">Used by the AI CV Clinic and Interview Prep features. Get a key from Google AI Studio. Leave unchanged (shows ••••••••) to keep the existing key.</p>
                 </div>
             </div>
 

@@ -13327,6 +13327,7 @@ jQuery(function($){
                 'programme_notification_email'        => get_option( '_bpu_programme_notification_email', '' ),
                 'cv_review_notification_email'        => get_option( '_bpu_cv_review_notification_email', '' ),
                 'mentor_notification_email'           => get_option( '_bpu_mentor_notification_email', '' ),
+                'gemini_api_key'                      => get_option( 'bpu_gemini_api_key', '' ) ? '••••••••' : '',
             ),
         ), 200 );
     }
@@ -13351,6 +13352,7 @@ jQuery(function($){
             'programme_notification_email'        => '_bpu_programme_notification_email',
             'cv_review_notification_email'        => '_bpu_cv_review_notification_email',
             'mentor_notification_email'           => '_bpu_mentor_notification_email',
+            'gemini_api_key'                      => 'bpu_gemini_api_key',
         );
 
         $email_fields = array(
@@ -13377,6 +13379,10 @@ jQuery(function($){
                 $value = max( 0, (int) $value );
             } elseif ( $field === 'max_bookings_per_day' ) {
                 $value = max( 1, (int) $value );
+            } elseif ( $field === 'gemini_api_key' ) {
+                // Sentinel value means "keep existing key" — client sends this when it has never seen the real value.
+                if ( $value === '••••••••' || $value === '' ) continue;
+                $value = sanitize_text_field( $value );
             } elseif ( in_array( $field, $email_fields, true ) ) {
                 $value = sanitize_email( $value );
                 if ( '' !== $value && ! is_email( $value ) ) {
@@ -13402,6 +13408,7 @@ jQuery(function($){
                 'programme_notification_email'        => get_option( '_bpu_programme_notification_email', '' ),
                 'cv_review_notification_email'        => get_option( '_bpu_cv_review_notification_email', '' ),
                 'mentor_notification_email'           => get_option( '_bpu_mentor_notification_email', '' ),
+                'gemini_api_key'                      => get_option( 'bpu_gemini_api_key', '' ) ? '••••••••' : '',
             ),
         ), 200 );
     }
