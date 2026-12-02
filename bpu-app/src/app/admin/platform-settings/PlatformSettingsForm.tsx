@@ -15,7 +15,12 @@ interface Settings {
     programme_notification_email: string;
     cv_review_notification_email: string;
     mentor_notification_email: string;
+    support_ticket_notification_email: string;
+    interview_prep_notification_email: string;
+    ambassadorship_notification_email: string;
+    work_placement_notification_email: string;
     gemini_api_key: string;
+    gemini_api_key_source: 'wp-config' | 'database';
 }
 
 const CURRENCIES = ['GBP', 'USD', 'EUR', 'NGN', 'ZAR', 'KES', 'GHS'];
@@ -34,7 +39,12 @@ export default function PlatformSettingsForm() {
         programme_notification_email: '',
         cv_review_notification_email: '',
         mentor_notification_email: '',
+        support_ticket_notification_email: '',
+        interview_prep_notification_email: '',
+        ambassadorship_notification_email: '',
+        work_placement_notification_email: '',
         gemini_api_key: '',
+        gemini_api_key_source: 'database' as const,
     });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -61,7 +71,12 @@ export default function PlatformSettingsForm() {
                     programme_notification_email: s.programme_notification_email || '',
                     cv_review_notification_email: s.cv_review_notification_email || '',
                     mentor_notification_email: s.mentor_notification_email || '',
+                    support_ticket_notification_email: s.support_ticket_notification_email || '',
+                    interview_prep_notification_email: s.interview_prep_notification_email || '',
+                    ambassadorship_notification_email: s.ambassadorship_notification_email || '',
+                    work_placement_notification_email: s.work_placement_notification_email || '',
                     gemini_api_key: s.gemini_api_key || '',
+                    gemini_api_key_source: s.gemini_api_key_source || 'database',
                 });
             } catch (e) {
                 setError(e instanceof Error ? e.message : 'Failed to load settings.');
@@ -247,6 +262,58 @@ export default function PlatformSettingsForm() {
                     <p className="text-xs text-text-3 mt-1">New Paired mentorship applications.</p>
                 </div>
 
+                <div>
+                    <label htmlFor="support-ticket-notification-email" className="field-label mb-1 block">Support Tickets</label>
+                    <input
+                        id="support-ticket-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="support@blackprofessionals.uk"
+                        value={settings.support_ticket_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, support_ticket_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">New member support tickets.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="interview-prep-notification-email" className="field-label mb-1 block">Interview Prep Requests</label>
+                    <input
+                        id="interview-prep-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="interviewprep@blackprofessionals.uk"
+                        value={settings.interview_prep_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, interview_prep_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">Member interview coaching requests.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="ambassadorship-notification-email" className="field-label mb-1 block">Ambassadorship Applications</label>
+                    <input
+                        id="ambassadorship-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="ambassadors@blackprofessionals.uk"
+                        value={settings.ambassadorship_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, ambassadorship_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">BPU ambassador programme applications.</p>
+                </div>
+
+                <div>
+                    <label htmlFor="work-placement-notification-email" className="field-label mb-1 block">Work Placement Requests</label>
+                    <input
+                        id="work-placement-notification-email"
+                        type="email"
+                        className="field-input"
+                        placeholder="placements@blackprofessionals.uk"
+                        value={settings.work_placement_notification_email}
+                        onChange={e => setSettings(prev => ({ ...prev, work_placement_notification_email: e.target.value }))}
+                    />
+                    <p className="text-xs text-text-3 mt-1">Member work placement programme requests.</p>
+                </div>
+
                 <div className="pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
                     <label htmlFor="form-notification-email" className="field-label mb-1 block">Default Fallback Email</label>
                     <input
@@ -288,16 +355,36 @@ export default function PlatformSettingsForm() {
 
                 <div>
                     <label htmlFor="gemini-api-key" className="field-label mb-1 block">Gemini API Key</label>
-                    <input
-                        id="gemini-api-key"
-                        type="password"
-                        className="field-input font-mono"
-                        placeholder="AIza…"
-                        value={settings.gemini_api_key}
-                        onChange={e => setSettings(prev => ({ ...prev, gemini_api_key: e.target.value }))}
-                        autoComplete="off"
-                    />
-                    <p className="text-xs text-text-3 mt-1">Used by the AI CV Clinic and Interview Prep features. Get a key from Google AI Studio. Leave unchanged (shows ••••••••) to keep the existing key.</p>
+                    {settings.gemini_api_key_source === 'wp-config' ? (
+                        <>
+                            <input
+                                type="password"
+                                className="field-input font-mono"
+                                value="••••••••"
+                                disabled
+                            />
+                            <p className="text-xs mt-1" style={{ color: 'var(--success, #16a34a)' }}>
+                                ✓ Key is set via <code>GEMINI_API_KEY</code> in <code>wp-config.php</code> and is active.
+                                To manage it here instead, remove that constant from <code>wp-config.php</code>.
+                            </p>
+                        </>
+                    ) : (
+                        <>
+                            <input
+                                id="gemini-api-key"
+                                type="password"
+                                className="field-input font-mono"
+                                placeholder="AIza…"
+                                value={settings.gemini_api_key}
+                                onChange={e => setSettings(prev => ({ ...prev, gemini_api_key: e.target.value }))}
+                                autoComplete="off"
+                            />
+                            <p className="text-xs text-text-3 mt-1">
+                                Used by the AI CV Clinic and Interview Prep features. Get a key from Google AI Studio.
+                                Leave unchanged (shows ••••••••) to keep the existing key.
+                            </p>
+                        </>
+                    )}
                 </div>
             </div>
 

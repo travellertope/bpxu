@@ -1,7 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+    getRecaptchaToken,
+    loadRecaptchaScript,
+    RecaptchaUnavailableError,
+    RECAPTCHA_BLOCKED_MESSAGE,
+} from '@/lib/recaptcha-client';
 
 export default function EmployerLoginPage() {
     const router = useRouter();
@@ -10,15 +16,28 @@ export default function EmployerLoginPage() {
     const [loading, setLoading]   = useState(false);
     const [error, setError]       = useState('');
 
+    useEffect(() => { loadRecaptchaScript(); }, []);
+
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setError('');
         setLoading(true);
         try {
+            let recaptcha_token: string;
+            try {
+                recaptcha_token = await getRecaptchaToken('login');
+            } catch (err) {
+                if (err instanceof RecaptchaUnavailableError) {
+                    setError(RECAPTCHA_BLOCKED_MESSAGE);
+                    setLoading(false);
+                    return;
+                }
+                throw err;
+            }
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username: email, password }),
+                body: JSON.stringify({ username: email, password, recaptcha_token }),
             });
             const data = await res.json();
             if (!res.ok) {
