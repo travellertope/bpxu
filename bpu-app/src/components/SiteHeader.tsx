@@ -132,12 +132,20 @@ export default function SiteHeader() {
               </div>
             ) : (
               /* Logged-out */
-              <a
-                href="/register"
-                className="bg-hp-dark text-white px-6 py-3 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-sm"
-              >
-                Become a Member
-              </a>
+              <div className="flex items-center gap-2">
+                <a
+                  href="/login"
+                  className="px-5 py-3 rounded-xl border-brutal shadow-brutal-sm bg-white hover:shadow-brutal transition-shadow uppercase font-black text-sm"
+                >
+                  Sign In
+                </a>
+                <a
+                  href="/register"
+                  className="bg-hp-dark text-white px-6 py-3 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-sm"
+                >
+                  Become a Member
+                </a>
+              </div>
             )}
           </div>
 
@@ -192,7 +200,13 @@ export default function SiteHeader() {
               </div>
             </div>
           ) : (
-            <div className="p-4">
+            <div className="flex flex-col gap-2 p-4">
+              <a
+                href="/login"
+                className="block w-full bg-white text-hp-dark px-6 py-4 rounded-xl border-brutal shadow-brutal uppercase font-black text-sm text-center"
+              >
+                Sign In
+              </a>
               <a
                 href="/register"
                 className="block w-full bg-hp-dark text-white px-6 py-4 rounded-xl border-brutal shadow-brutal uppercase font-black text-sm text-center"

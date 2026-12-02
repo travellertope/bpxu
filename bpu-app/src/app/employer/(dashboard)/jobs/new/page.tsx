@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface Question { id: string; question: string; required: boolean; }
@@ -8,13 +8,31 @@ interface Question { id: string; question: string; required: boolean; }
 export default function NewJobPage() {
     const router = useRouter();
     const [form, setForm] = useState({
-        title: '', company: '', location: '', employment_type: '', industry: '',
+        title: '', location: '', employment_type: '', industry: '',
         job_type: 'outbound' as 'inbound' | 'outbound', description: '',
         apply_url: '', salary_min: '', salary_max: '', expires_date: '',
     });
+    const [companyName, setCompanyName] = useState('');
+    const [profileLoading, setProfileLoading] = useState(true);
+    const [profileIncomplete, setProfileIncomplete] = useState(false);
     const [questions, setQuestions] = useState<Question[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        fetch('/api/employer/profile')
+            .then(r => r.json())
+            .then(data => {
+                const name = data.profile?.name ?? data.name ?? '';
+                if (!name) {
+                    setProfileIncomplete(true);
+                } else {
+                    setCompanyName(name);
+                }
+            })
+            .catch(() => setProfileIncomplete(true))
+            .finally(() => setProfileLoading(false));
+    }, []);
 
     const addQuestion = () => setQuestions(qs => [...qs, { id: crypto.randomUUID(), question: '', required: false }]);
     const removeQuestion = (id: string) => setQuestions(qs => qs.filter(q => q.id !== id));
@@ -28,6 +46,7 @@ export default function NewJobPage() {
         try {
             const payload = {
                 ...form,
+                company: companyName,
                 salary_min: form.salary_min ? parseInt(form.salary_min) : undefined,
                 salary_max: form.salary_max ? parseInt(form.salary_max) : undefined,
                 screening_questions: questions.filter(q => q.question.trim()),
@@ -38,16 +57,41 @@ export default function NewJobPage() {
                 body: JSON.stringify(payload),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Failed to post job.');
+            if (!res.ok) {
+                setError(data.error || 'Failed to post job.');
+                setLoading(false);
+                return;
+            }
+            // Keep spinner running through the redirect
             router.push('/employer/jobs');
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : 'Failed to post job.');
-        } finally {
             setLoading(false);
         }
     };
 
     const set = (key: string, val: string) => setForm(f => ({ ...f, [key]: val }));
+
+    if (profileLoading) {
+        return <div className="text-sm text-text-2 py-12 text-center">Loading…</div>;
+    }
+
+    if (profileIncomplete) {
+        return (
+            <div className="fade-up space-y-6">
+                <div>
+                    <h1 className="text-2xl font-bold">Post a new job</h1>
+                </div>
+                <div className="card card-p space-y-4">
+                    <div className="alert alert-red text-sm">
+                        You need to complete your company profile before you can post a job.
+                        Please add your company name and save your profile first.
+                    </div>
+                    <a href="/employer/profile" className="btn btn-amber">Complete company profile →</a>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="fade-up space-y-6">
@@ -117,9 +161,13 @@ export default function NewJobPage() {
                                 <label className="field-label">Job title *</label>
                                 <input className="field-input" required placeholder="e.g. Senior Software Engineer" value={form.title} onChange={e => set('title', e.target.value)} />
                             </div>
-                            <div>
-                                <label className="field-label">Company name *</label>
-                                <input className="field-input" required value={form.company} onChange={e => set('company', e.target.value)} />
+                            <div className="sm:col-span-2">
+                                <label className="field-label">Company</label>
+                                <div className="field-input flex items-center gap-2" style={{ background: 'var(--surface)', color: 'var(--text-2)', cursor: 'default' }}>
+                                    <span className="font-medium" style={{ color: 'var(--text)' }}>{companyName}</span>
+                                    <a href="/employer/profile" className="text-xs ml-auto" style={{ color: 'var(--brand)' }}>Edit profile</a>
+                                </div>
+                                <p className="text-xs text-text-3 mt-1">Auto-filled from your company profile.</p>
                             </div>
                             <div>
                                 <label className="field-label">Location *</label>

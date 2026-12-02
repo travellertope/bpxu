@@ -1,13 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Job } from '@/app/jobs/types';
 
 interface Props { initialJobs: Job[]; companyName: string; }
 
 export default function EmployerDashboard({ initialJobs, companyName }: Props) {
-    const [jobs] = useState<Job[]>(initialJobs);
+    const [jobs, setJobs] = useState<Job[]>(initialJobs);
+
+    useEffect(() => {
+        fetch('/api/employer/jobs', { cache: 'no-store' })
+            .then(r => r.json())
+            .then(data => { if (Array.isArray(data.jobs)) setJobs(data.jobs); })
+            .catch(() => {/* keep initialJobs */});
+    }, []);
 
     const statusBadge = (s?: string) => {
         if (s === 'publish') return <span className="badge badge-green">Live</span>;

@@ -42,12 +42,13 @@ export default function EmployerLoginPage() {
             const data = await res.json();
             if (!res.ok) {
                 setError(data.error || 'Invalid email or password.');
+                setLoading(false);
                 return;
             }
+            // Keep spinner running through the redirect so the button stays disabled.
             router.push('/employer/jobs');
         } catch {
             setError('Something went wrong. Please try again.');
-        } finally {
             setLoading(false);
         }
     }
