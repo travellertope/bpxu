@@ -185,7 +185,7 @@ export default function InterviewPrepTab({ cvUrl, prepHistory, onSaveSession }: 
         } catch (err: unknown) {
             if (err instanceof Error && err.name === 'AbortError') {
                 if (timedOutRef.current) {
-                    setError('The AI took too long to respond. Gemini may be under heavy load — please try again.');
+                    setError('The AI took too long to respond. Please try again in a moment.');
                 }
             } else {
                 setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
@@ -387,7 +387,7 @@ export default function InterviewPrepTab({ cvUrl, prepHistory, onSaveSession }: 
                             }} />
                         </div>
                         <p className="text-sm text-text-2 text-center">
-                            Analysing your CV against the role — Gemini typically takes 30–60 seconds…
+                            Analysing your CV against the role — this typically takes 30–60 seconds…
                         </p>
                     </div>
                 )}
