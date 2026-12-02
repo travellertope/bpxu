@@ -392,7 +392,8 @@ export class BPUApi {
                 headers: { Authorization: `Bearer ${jwt}`, 'Cache-Control': 'no-store' },
             });
             if (!res.ok) return null;
-            return await res.json();
+            const data = await res.json();
+            return data.ticket ?? null;
         } catch {
             return null;
         }
