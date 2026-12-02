@@ -20,6 +20,7 @@ interface Settings {
     ambassadorship_notification_email: string;
     work_placement_notification_email: string;
     gemini_api_key: string;
+    gemini_api_key_source: 'wp-config' | 'database';
 }
 
 const CURRENCIES = ['GBP', 'USD', 'EUR', 'NGN', 'ZAR', 'KES', 'GHS'];
@@ -43,6 +44,7 @@ export default function PlatformSettingsForm() {
         ambassadorship_notification_email: '',
         work_placement_notification_email: '',
         gemini_api_key: '',
+        gemini_api_key_source: 'database' as const,
     });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -74,6 +76,7 @@ export default function PlatformSettingsForm() {
                     ambassadorship_notification_email: s.ambassadorship_notification_email || '',
                     work_placement_notification_email: s.work_placement_notification_email || '',
                     gemini_api_key: s.gemini_api_key || '',
+                    gemini_api_key_source: s.gemini_api_key_source || 'database',
                 });
             } catch (e) {
                 setError(e instanceof Error ? e.message : 'Failed to load settings.');
@@ -352,16 +355,36 @@ export default function PlatformSettingsForm() {
 
                 <div>
                     <label htmlFor="gemini-api-key" className="field-label mb-1 block">Gemini API Key</label>
-                    <input
-                        id="gemini-api-key"
-                        type="password"
-                        className="field-input font-mono"
-                        placeholder="AIza…"
-                        value={settings.gemini_api_key}
-                        onChange={e => setSettings(prev => ({ ...prev, gemini_api_key: e.target.value }))}
-                        autoComplete="off"
-                    />
-                    <p className="text-xs text-text-3 mt-1">Used by the AI CV Clinic and Interview Prep features. Get a key from Google AI Studio. Leave unchanged (shows ••••••••) to keep the existing key.</p>
+                    {settings.gemini_api_key_source === 'wp-config' ? (
+                        <>
+                            <input
+                                type="password"
+                                className="field-input font-mono"
+                                value="••••••••"
+                                disabled
+                            />
+                            <p className="text-xs mt-1" style={{ color: 'var(--success, #16a34a)' }}>
+                                ✓ Key is set via <code>GEMINI_API_KEY</code> in <code>wp-config.php</code> and is active.
+                                To manage it here instead, remove that constant from <code>wp-config.php</code>.
+                            </p>
+                        </>
+                    ) : (
+                        <>
+                            <input
+                                id="gemini-api-key"
+                                type="password"
+                                className="field-input font-mono"
+                                placeholder="AIza…"
+                                value={settings.gemini_api_key}
+                                onChange={e => setSettings(prev => ({ ...prev, gemini_api_key: e.target.value }))}
+                                autoComplete="off"
+                            />
+                            <p className="text-xs text-text-3 mt-1">
+                                Used by the AI CV Clinic and Interview Prep features. Get a key from Google AI Studio.
+                                Leave unchanged (shows ••••••••) to keep the existing key.
+                            </p>
+                        </>
+                    )}
                 </div>
             </div>
 

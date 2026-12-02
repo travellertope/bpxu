@@ -10579,7 +10579,8 @@ jQuery(function($){
             '_bpu_work_placement_notification_email'   => 'Work placement requests',
         );
 
-        $gemini_set = (bool) get_option( 'bpu_gemini_api_key', '' );
+        $gemini_via_config = defined( 'GEMINI_API_KEY' );
+        $gemini_in_db      = (bool) get_option( 'bpu_gemini_api_key', '' );
         ?>
         <div class="wrap">
             <h1>BPU Settings</h1>
@@ -10592,24 +10593,29 @@ jQuery(function($){
                 <?php wp_nonce_field( 'bpu_save_settings' ); ?>
 
                 <h2 class="title">AI — Gemini API Key</h2>
-                <p>Used for CV parsing and interview question generation. Get a key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>. If <code>GEMINI_API_KEY</code> is defined in <code>wp-config.php</code> that takes precedence and this field is ignored.</p>
+                <p>Used for CV parsing and interview question generation. Get a key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>.</p>
                 <table class="form-table" role="presentation">
                     <tr>
                         <th scope="row"><label for="bpu_gemini_api_key">Gemini API Key</label></th>
                         <td>
-                            <input
-                                type="password"
-                                id="bpu_gemini_api_key"
-                                name="bpu_gemini_api_key"
-                                class="regular-text"
-                                value=""
-                                placeholder="<?php echo $gemini_set ? 'Already saved — paste a new key to replace' : 'Paste your API key here'; ?>"
-                                autocomplete="off"
-                            />
-                            <?php if ( $gemini_set ) : ?>
-                                <p class="description" style="color:#2ea84f;">&#10003; A key is currently saved.</p>
+                            <?php if ( $gemini_via_config ) : ?>
+                                <input type="password" class="regular-text" value="••••••••" disabled />
+                                <p class="description" style="color:#2ea84f;">&#10003; Key is set via <code>GEMINI_API_KEY</code> in <code>wp-config.php</code> and is active. To manage it here instead, remove that constant from <code>wp-config.php</code>.</p>
                             <?php else : ?>
-                                <p class="description" style="color:#d63638;">&#9888; No key saved — CV parsing and interview question generation will not work.</p>
+                                <input
+                                    type="password"
+                                    id="bpu_gemini_api_key"
+                                    name="bpu_gemini_api_key"
+                                    class="regular-text"
+                                    value=""
+                                    placeholder="<?php echo $gemini_in_db ? 'Already saved — paste a new key to replace' : 'Paste your API key here'; ?>"
+                                    autocomplete="off"
+                                />
+                                <?php if ( $gemini_in_db ) : ?>
+                                    <p class="description" style="color:#2ea84f;">&#10003; A key is saved in the database.</p>
+                                <?php else : ?>
+                                    <p class="description" style="color:#d63638;">&#9888; No key saved — CV parsing and interview question generation will not work.</p>
+                                <?php endif; ?>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -13468,7 +13474,8 @@ jQuery(function($){
                 'programme_notification_email'        => get_option( '_bpu_programme_notification_email', '' ),
                 'cv_review_notification_email'        => get_option( '_bpu_cv_review_notification_email', '' ),
                 'mentor_notification_email'           => get_option( '_bpu_mentor_notification_email', '' ),
-                'gemini_api_key'                      => get_option( 'bpu_gemini_api_key', '' ) ? '••••••••' : '',
+                'gemini_api_key'                      => defined( 'GEMINI_API_KEY' ) ? '••••••••' : ( get_option( 'bpu_gemini_api_key', '' ) ? '••••••••' : '' ),
+                'gemini_api_key_source'               => defined( 'GEMINI_API_KEY' ) ? 'wp-config' : 'database',
                 'support_ticket_notification_email'   => get_option( '_bpu_support_ticket_notification_email', '' ),
                 'interview_prep_notification_email'   => get_option( '_bpu_interview_prep_notification_email', '' ),
                 'ambassadorship_notification_email'   => get_option( '_bpu_ambassadorship_notification_email', '' ),
@@ -13533,7 +13540,9 @@ jQuery(function($){
             } elseif ( $field === 'max_bookings_per_day' ) {
                 $value = max( 1, (int) $value );
             } elseif ( $field === 'gemini_api_key' ) {
-                // Sentinel value means "keep existing key" — client sends this when it has never seen the real value.
+                // Constant in wp-config takes precedence — refuse DB write.
+                if ( defined( 'GEMINI_API_KEY' ) ) continue;
+                // Sentinel value means "keep existing key".
                 if ( $value === '••••••••' || $value === '' ) continue;
                 $value = sanitize_text_field( $value );
             } elseif ( in_array( $field, $email_fields, true ) ) {
@@ -13565,7 +13574,8 @@ jQuery(function($){
                 'interview_prep_notification_email'   => get_option( '_bpu_interview_prep_notification_email', '' ),
                 'ambassadorship_notification_email'   => get_option( '_bpu_ambassadorship_notification_email', '' ),
                 'work_placement_notification_email'   => get_option( '_bpu_work_placement_notification_email', '' ),
-                'gemini_api_key'                      => get_option( 'bpu_gemini_api_key', '' ) ? '••••••••' : '',
+                'gemini_api_key'                      => defined( 'GEMINI_API_KEY' ) ? '••••••••' : ( get_option( 'bpu_gemini_api_key', '' ) ? '••••••••' : '' ),
+                'gemini_api_key_source'               => defined( 'GEMINI_API_KEY' ) ? 'wp-config' : 'database',
             ),
         ), 200 );
     }
