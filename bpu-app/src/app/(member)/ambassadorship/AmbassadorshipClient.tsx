@@ -65,7 +65,14 @@ export default function AmbassadorshipClient({ user }: { user: BPUUser }) {
             const res = await fetch('/api/member/ambassadorship', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(form),
+                body: JSON.stringify({
+                    region: form.region,
+                    sector: form.sector,
+                    motivation: form.motivation,
+                    community_connection: form.communityConnection,
+                    representation: form.howRepresent,
+                    linkedin_url: form.linkedin,
+                }),
             });
             if (!res.ok) throw new Error('Request failed');
             setSubmitted(true);
