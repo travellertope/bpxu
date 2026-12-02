@@ -250,12 +250,20 @@ export default function HomePageClient() {
                   Go to Dashboard
                 </a>
               ) : (
-                <a
-                  href="/register"
-                  className="bg-hp-accent text-white px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg"
-                >
-                  Become a Member
-                </a>
+                <>
+                  <a
+                    href="/register"
+                    className="bg-hp-accent text-white px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg"
+                  >
+                    Become a Member
+                  </a>
+                  <a
+                    href="/login"
+                    className="bg-white text-hp-dark px-8 py-4 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-lg"
+                  >
+                    Sign In
+                  </a>
+                </>
               )}
               <a
                 href="/partnership"
