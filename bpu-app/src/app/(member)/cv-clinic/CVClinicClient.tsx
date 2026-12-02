@@ -367,7 +367,7 @@ export default function CVClinicClient({ user, reviews, initialTab, initialAnaly
                     {(
                         [
                             { id: 'analyse', label: 'AI CV Review',   badge: 'Free' },
-                            { id: 'prep',    label: 'Mock Interview', badge: 'Free' },
+                            { id: 'prep',    label: 'Mock Interview Prep', badge: 'Free' },
                             { id: 'upload',  label: 'Upload & Parse', badge: isPro ? undefined : 'Pro' },
                             { id: 'review',  label: 'Expert CV Review', badge: isPro ? undefined : 'Pro' },
                         ] as const
