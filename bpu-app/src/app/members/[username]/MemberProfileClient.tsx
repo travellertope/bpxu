@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import QRCode from '@/components/QRCode';
 import Link from 'next/link';
 import { PublicMemberProfile, PublicTestimonial } from './types';
 import { BPUUser } from '@/lib/auth';
@@ -853,10 +854,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
               </div>
 
               <div className="p-4 rounded-xl border space-y-4 text-center" style={{ background: PAPER, color: SLATE, border: `3px solid ${BORDER}` }}>
-                <div className="w-28 h-28 bg-white border-2 border-black mx-auto p-2 flex items-center justify-center">
-                  <svg viewBox="0 0 24 24" className="w-full h-full" fill={SLATE}>
-                    <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm9-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm11-2h2v2h-2v-2zm4 0h2v4h-2v-4zm-4 4h2v4h-2v-4zm4 2h2v2h-2v-2zm-6-2h2v2h-2v-2z"/>
-                  </svg>
+                <div className="w-28 h-28 bg-white border-2 border-black mx-auto p-1 flex items-center justify-center">
+                  <QRCode value={profileUrl} size={100} fgColor={SLATE} bgColor="#ffffff" />
                 </div>
                 <div className="space-y-1">
                   <span className="font-mono font-extrabold text-xs block" style={{ color: OCHRE }}>{pNo}</span>

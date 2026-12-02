@@ -2,6 +2,7 @@
 
 import React, { useRef } from 'react';
 import { BPUUser } from '@/lib/auth';
+import QRCode from '@/components/QRCode';
 
 interface Props {
   user: BPUUser;
@@ -185,12 +186,10 @@ export default function PassportCard({ user }: Props) {
               </span>
             )}
           </div>
-          {/* QR placeholder — links to profile URL */}
-          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 text-center group">
-            <div className="w-12 h-12 p-1 flex items-center justify-center" style={{ background: '#fff', border: `1px solid ${t.border}` }}>
-              <svg viewBox="0 0 24 24" className="w-full h-full" fill={t.text}>
-                <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm9-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm11-2h2v2h-2v-2zm4 0h2v4h-2v-4zm-4 4h2v4h-2v-4zm4 2h2v2h-2v-2zm-6-2h2v2h-2v-2z"/>
-              </svg>
+          {/* QR code — links to profile URL */}
+          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 text-center">
+            <div className="w-12 h-12 p-0.5 flex items-center justify-center" style={{ background: '#fff', border: `1px solid ${t.border}` }}>
+              <QRCode value={profileUrl} size={44} fgColor={t.text} bgColor="#ffffff" />
             </div>
             <span className="font-mono text-[8px] font-bold uppercase block mt-0.5" style={{ color: t.sub }}>VERIFY</span>
           </a>
