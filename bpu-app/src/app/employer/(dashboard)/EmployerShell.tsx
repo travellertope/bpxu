@@ -94,8 +94,8 @@ export default function EmployerShell({ currentPath, companyName, userEmail, chi
                         </svg>
                     </button>
 
-                    {/* Centre logo */}
-                    <a href="/employer" className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2">
+                    {/* Logo beside hamburger */}
+                    <a href="/employer" className="flex items-center gap-2 ml-2">
                         <img
                             src="https://blackprofessionals.uk/wp-content/uploads/2025/03/bpu_logo-.png"
                             alt="BPU"
@@ -124,8 +124,8 @@ export default function EmployerShell({ currentPath, companyName, userEmail, chi
                         {avatarOpen && (
                             <div style={{
                                 position: 'absolute', right: 0, top: 'calc(100% + 8px)',
-                                background: 'var(--card)', border: '1px solid var(--border)',
-                                borderRadius: 10, boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
+                                background: 'var(--surface, #ffffff)', border: '1px solid var(--border)',
+                                borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
                                 minWidth: 180, zIndex: 100, overflow: 'hidden',
                             }}>
                                 <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>

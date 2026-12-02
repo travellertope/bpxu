@@ -9358,12 +9358,18 @@ jQuery(function($){
             update_post_meta( $post_id, $key, $value );
         }
 
-        // Link employer taxonomy term if provided
+        // Link employer taxonomy term — prefer the value from the request body,
+        // but always fall back to the user's own stored term so get_employer_jobs
+        // (which filters by this taxonomy) can find the post.
+        $term_id_to_link = 0;
         if ( ! empty( $body['employer_term_id'] ) ) {
-            $term_id = intval( $body['employer_term_id'] );
-            if ( term_exists( $term_id, 'bpu_employer' ) ) {
-                wp_set_post_terms( $post_id, array( $term_id ), 'bpu_employer' );
-            }
+            $term_id_to_link = intval( $body['employer_term_id'] );
+        }
+        if ( ! $term_id_to_link ) {
+            $term_id_to_link = intval( get_user_meta( $user_id, '_bpu_employer_term_id', true ) );
+        }
+        if ( $term_id_to_link && term_exists( $term_id_to_link, 'bpu_employer' ) ) {
+            wp_set_post_terms( $post_id, array( $term_id_to_link ), 'bpu_employer' );
         }
 
         // Notify admin of a new job awaiting review, so the moderation queue
