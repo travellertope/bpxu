@@ -93,10 +93,12 @@ class BPU_Headless_Connector {
         add_action( 'init', array( $this, 'register_employer_taxonomy' ) );
         add_action( 'add_meta_boxes', array( $this, 'register_job_meta_boxes' ) );
         add_action( 'save_post_bpu_job', array( $this, 'save_job_meta_boxes' ), 10, 2 );
+        add_action( 'admin_menu', array( $this, 'register_bpu_settings_admin_page' ) );
         add_action( 'admin_menu', array( $this, 'register_employer_link_admin_page' ) );
         add_action( 'admin_menu', array( $this, 'register_job_reports_admin_page' ) );
         add_action( 'admin_menu', array( $this, 'register_spam_cleanup_admin_page' ) );
         add_action( 'admin_menu', array( $this, 'register_import_members_admin_page' ) );
+        add_action( 'admin_post_bpu_save_settings', array( $this, 'handle_bpu_save_settings' ) );
         add_filter( 'manage_bpu_job_posts_columns',       array( $this, 'job_list_columns' ) );
         add_action( 'manage_bpu_job_posts_custom_column', array( $this, 'job_list_column_content' ), 10, 2 );
         add_action( 'wp_ajax_bpu_reports_export_csv', array( $this, 'ajax_reports_export_csv' ) );
@@ -10503,6 +10505,135 @@ jQuery(function($){
             'applications' => $applications,
             'total'        => $user_query->get_total(),
         ), 200 );
+    }
+
+    // ── BPU Settings ──────────────────────────────────────────────
+
+    public function register_bpu_settings_admin_page() {
+        add_menu_page(
+            'BPU Settings',
+            'BPU Settings',
+            'manage_options',
+            'bpu-settings',
+            array( $this, 'render_bpu_settings_page' ),
+            'dashicons-admin-settings',
+            58
+        );
+    }
+
+    public function handle_bpu_save_settings() {
+        if ( ! current_user_can( 'manage_options' ) ) wp_die( 'Not allowed.' );
+        check_admin_referer( 'bpu_save_settings' );
+
+        $email_options = array(
+            '_bpu_job_admin_notification_email',
+            '_bpu_form_notification_email',
+            '_bpu_contact_notification_email',
+            '_bpu_safe_space_notification_email',
+            '_bpu_partnership_notification_email',
+            '_bpu_programme_notification_email',
+            '_bpu_cv_review_notification_email',
+            '_bpu_mentor_notification_email',
+        );
+
+        foreach ( $email_options as $opt ) {
+            $key = ltrim( $opt, '_' );
+            if ( isset( $_POST[ $key ] ) ) {
+                update_option( $opt, sanitize_email( wp_unslash( $_POST[ $key ] ) ) );
+            }
+        }
+
+        // Gemini API key — only update if a non-masked value was submitted.
+        if ( isset( $_POST['bpu_gemini_api_key'] ) ) {
+            $submitted = sanitize_text_field( wp_unslash( $_POST['bpu_gemini_api_key'] ) );
+            if ( $submitted !== '' && strpos( $submitted, '•' ) === false ) {
+                update_option( 'bpu_gemini_api_key', $submitted );
+            }
+        }
+
+        wp_redirect( admin_url( 'admin.php?page=bpu-settings&saved=1' ) );
+        exit;
+    }
+
+    public function render_bpu_settings_page() {
+        if ( ! current_user_can( 'manage_options' ) ) wp_die( 'Not allowed.' );
+
+        $saved = isset( $_GET['saved'] ) && $_GET['saved'] === '1';
+
+        $email_fields = array(
+            '_bpu_job_admin_notification_email' => 'Job posting notifications',
+            '_bpu_form_notification_email'       => 'General form submissions',
+            '_bpu_contact_notification_email'    => 'Contact form',
+            '_bpu_safe_space_notification_email' => 'Safe space reports',
+            '_bpu_partnership_notification_email'=> 'Partnership enquiries',
+            '_bpu_programme_notification_email'  => 'Programme applications',
+            '_bpu_cv_review_notification_email'  => 'CV review requests',
+            '_bpu_mentor_notification_email'     => 'Mentor applications',
+        );
+
+        $gemini_set = (bool) get_option( 'bpu_gemini_api_key', '' );
+        ?>
+        <div class="wrap">
+            <h1>BPU Settings</h1>
+            <?php if ( $saved ) : ?>
+                <div class="notice notice-success is-dismissible"><p>Settings saved.</p></div>
+            <?php endif; ?>
+
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+                <input type="hidden" name="action" value="bpu_save_settings">
+                <?php wp_nonce_field( 'bpu_save_settings' ); ?>
+
+                <h2 class="title">AI — Gemini API Key</h2>
+                <p>Used for CV parsing and interview question generation. Get a key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>. If <code>GEMINI_API_KEY</code> is defined in <code>wp-config.php</code> that takes precedence and this field is ignored.</p>
+                <table class="form-table" role="presentation">
+                    <tr>
+                        <th scope="row"><label for="bpu_gemini_api_key">Gemini API Key</label></th>
+                        <td>
+                            <input
+                                type="password"
+                                id="bpu_gemini_api_key"
+                                name="bpu_gemini_api_key"
+                                class="regular-text"
+                                value=""
+                                placeholder="<?php echo $gemini_set ? 'Already saved — paste a new key to replace' : 'Paste your API key here'; ?>"
+                                autocomplete="off"
+                            />
+                            <?php if ( $gemini_set ) : ?>
+                                <p class="description" style="color:#2ea84f;">&#10003; A key is currently saved.</p>
+                            <?php else : ?>
+                                <p class="description" style="color:#d63638;">&#9888; No key saved — CV parsing and interview question generation will not work.</p>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                </table>
+
+                <h2 class="title">Notification Emails</h2>
+                <p>Where admin notification emails are sent for each form type. Leave blank to disable notifications for that form.</p>
+                <table class="form-table" role="presentation">
+                    <?php foreach ( $email_fields as $opt => $label ) :
+                        $key = ltrim( $opt, '_' );
+                        $val = get_option( $opt, '' );
+                    ?>
+                    <tr>
+                        <th scope="row"><label for="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
+                        <td>
+                            <input
+                                type="email"
+                                id="<?php echo esc_attr( $key ); ?>"
+                                name="<?php echo esc_attr( $key ); ?>"
+                                class="regular-text"
+                                value="<?php echo esc_attr( $val ); ?>"
+                                placeholder="admin@example.com"
+                            />
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </table>
+
+                <?php submit_button( 'Save Settings' ); ?>
+            </form>
+        </div>
+        <?php
     }
 
     // ── Spam User Cleanup ─────────────────────────────────────────
