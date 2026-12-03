@@ -233,18 +233,22 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
       {/* Grid */}
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 24px' }}>
         {loading ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 24 }}>
-            {Array.from({ length: 6 }).map((_, i) => (
+          <div className="members-grid">
+            {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} style={{
                 background: '#fff',
-                border: '3px solid #1E2229',
-                borderRadius: 12,
-                padding: 24,
-                boxShadow: '5px 5px 0 #1E2229',
-                height: 220,
+                border: '2px solid #1E2229',
+                borderRadius: 10,
+                overflow: 'hidden',
                 opacity: 0.5,
                 animation: 'pulse 1.5s ease-in-out infinite',
-              }} />
+              }}>
+                <div style={{ aspectRatio: '1', background: '#E5E7EB' }} />
+                <div style={{ padding: '10px 12px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ height: 10, background: '#E5E7EB', borderRadius: 4, width: '70%' }} />
+                  <div style={{ height: 8, background: '#E5E7EB', borderRadius: 4, width: '50%' }} />
+                </div>
+              </div>
             ))}
           </div>
         ) : members.length === 0 ? (
@@ -262,7 +266,7 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
           </div>
         ) : (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 24 }}>
+            <div className="members-grid">
               {members.map(m => (
                 <MemberCard key={m.id} member={m} />
               ))}
@@ -339,6 +343,22 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
 
       <style>{`
         @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:.25} }
+        .members-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+        @media (min-width: 480px) {
+          .members-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        }
+        @media (min-width: 768px) {
+          .members-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        }
+        @media (min-width: 1100px) {
+          .members-grid { grid-template-columns: repeat(5, 1fr); gap: 18px; }
+        }
+        .member-card { transition: transform 0.15s, box-shadow 0.15s; }
+        .member-card:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 #1E2229 !important; }
       `}</style>
     </div>
   );
@@ -346,130 +366,79 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
 
 function MemberCard({ member: m }: { member: PublicMemberProfile }) {
   const photo = m.photo_url || gravatarUrl(m.username);
-  const skills = topSkills(m, 3);
   const status = deriveStatus(m);
-  const location = m.location_city || m.where_in_the_uk || m.country_location || '';
+  const location = m.location_city || m.where_in_the_uk || '';
   const cleanIndustry = (v?: string | null) => (!v || /^others?$/i.test(v.trim()) || /others?\s*\(input below\)/i.test(v) ? '' : v);
   const industry =
     (/others?\s*\(input below\)/i.test(m.industryfield_of_expertise || '') && m.expertise_not_listed)
       ? m.expertise_not_listed
       : cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
-  const title = m.job_title
-    ? m.current_employer ? `${m.job_title} @ ${m.current_employer}` : m.job_title
-    : industry || '';
+  const subtitle = m.job_title || industry || '';
+  const statusShort = status === 'VERIFIED MEMBER' ? 'VERIFIED' : status === 'PRO MEMBER' ? 'PRO' : 'MENTOR';
+  const statusBg = status === 'PRO MEMBER' ? '#001478' : status === 'ALUMNI MENTOR' ? '#C5491F' : '#F3ECE0';
+  const statusColor = status === 'VERIFIED MEMBER' ? '#111317' : '#fff';
 
   return (
-    <a
-      href={`/members/${m.username}`}
-      style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-    >
-      <div style={{
-        background: '#fff',
-        border: '3px solid #1E2229',
-        borderRadius: 12,
-        padding: 24,
-        boxShadow: '5px 5px 0 #1E2229',
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        transition: 'transform 0.15s, box-shadow 0.15s',
-        cursor: 'pointer',
-      }}
-        onMouseEnter={e => {
-          (e.currentTarget as HTMLElement).style.transform = 'translate(-3px,-3px)';
-          (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0 #1E2229';
-        }}
-        onMouseLeave={e => {
-          (e.currentTarget as HTMLElement).style.transform = 'none';
-          (e.currentTarget as HTMLElement).style.boxShadow = '5px 5px 0 #1E2229';
+    <a href={`/members/${m.username}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+      <div
+        className="member-card"
+        style={{
+          background: '#fff',
+          border: '2px solid #1E2229',
+          borderRadius: 10,
+          overflow: 'hidden',
+          boxShadow: '3px 3px 0 #1E2229',
+          cursor: 'pointer',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
-        {/* Card header: passport no + status */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #E5E7EB', paddingBottom: 10, marginBottom: 16 }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, fontWeight: 700, color: '#C5491F', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-            {passportNo(m.id)}
-          </span>
+        {/* Square photo */}
+        <div style={{ position: 'relative', aspectRatio: '1', background: '#111317', flexShrink: 0 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo} alt={m.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          {/* Status pill overlay */}
           <span style={{
+            position: 'absolute', bottom: 6, left: 6,
             fontFamily: 'JetBrains Mono, monospace',
-            fontSize: 9,
-            fontWeight: 700,
-            padding: '3px 8px',
-            border: '1px solid #1E2229',
-            borderRadius: 4,
-            background: status === 'PRO MEMBER' ? '#001478' : status === 'ALUMNI MENTOR' ? '#C5491F' : '#F3ECE0',
-            color: status === 'VERIFIED MEMBER' ? '#111317' : '#fff',
+            fontSize: 7, fontWeight: 700,
+            padding: '2px 5px',
+            borderRadius: 3,
+            background: statusBg,
+            color: statusColor,
             textTransform: 'uppercase',
             letterSpacing: '0.08em',
+            border: '1px solid rgba(255,255,255,0.3)',
           }}>
-            {status}
+            {statusShort}
           </span>
         </div>
 
-        {/* Profile row */}
-        <div style={{ display: 'flex', gap: 14, marginBottom: 16, alignItems: 'flex-start' }}>
-          <div style={{ width: 60, height: 60, borderRadius: 8, border: '2px solid #1E2229', overflow: 'hidden', flexShrink: 0, background: '#111317' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt={m.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <h3 style={{ fontWeight: 900, fontSize: 17, lineHeight: 1.2, margin: 0, color: '#111317' }}>
-              {m.display_name}
-            </h3>
-            {title && (
-              <p style={{ fontSize: 11, fontWeight: 700, color: '#6B7280', margin: '4px 0 0', lineHeight: 1.4 }}>
-                {title}
-              </p>
-            )}
-            {location && (
-              <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#9CA3AF', margin: '3px 0 0' }}>
-                📍 {location}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Skill badges */}
-        {skills.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16, flexGrow: 1 }}>
-            {skills.map(sk => (
-              <span key={sk} style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 10,
-                fontWeight: 700,
-                padding: '3px 8px',
-                border: '1px solid #D1D5DB',
-                borderRadius: 4,
-                background: '#ffffff',
-                color: '#374151',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}>
-                {sk}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Footer: sector + CTA */}
-        <div style={{ borderTop: '2px solid #E5E7EB', paddingTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 9, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            {industry || 'Professional'}
+        {/* Info */}
+        <div style={{ padding: '10px 10px 12px', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 8, fontWeight: 700, color: '#C5491F', letterSpacing: '0.08em' }}>
+            {passportNo(m.id)}
           </span>
-          <span style={{
-            padding: '8px 16px',
-            background: '#111317',
-            color: '#F3ECE0',
-            border: '2px solid #1E2229',
-            borderRadius: 6,
-            fontWeight: 900,
-            fontSize: 11,
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
-            boxShadow: '3px 3px 0 #1E2229',
+          <h3 style={{
+            fontWeight: 900, fontSize: 13, lineHeight: 1.25, margin: 0, color: '#111317',
+            overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
           }}>
-            View Profile
-            <svg style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle' }} width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </span>
+            {m.display_name}
+          </h3>
+          {subtitle && (
+            <p style={{
+              fontSize: 10, fontWeight: 600, color: '#6B7280', margin: 0, lineHeight: 1.3,
+              overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
+            }}>
+              {subtitle}
+            </p>
+          )}
+          {location && (
+            <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 9, color: '#9CA3AF', margin: 0, marginTop: 2 }}>
+              📍 {location}
+            </p>
+          )}
         </div>
       </div>
     </a>
