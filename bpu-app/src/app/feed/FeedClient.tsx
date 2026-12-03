@@ -857,9 +857,10 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
                 <p className="text-xs font-bold text-gray-500 truncate">{viewer.email}</p>
               </div>
             </div>
-            <Link href="/profile" className="block w-full text-center py-2 rounded-xl font-black text-xs uppercase text-white"
+            <Link href="/profile" className="flex items-center justify-center gap-1.5 w-full text-center py-2 rounded-xl font-black text-xs uppercase text-white"
               style={{ background: SLATE, border: `3px solid ${BORDER}`, boxShadow: `3px 3px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              View My Profile ↗
+              View My Profile
+              <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             </Link>
           </div>
 
@@ -1100,9 +1101,10 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
             </div>
             <p className="text-xs font-medium text-gray-400">Discover and connect with 7,000+ verified Black professionals across the UK.</p>
             <Link href="/members"
-              className="block w-full text-center py-2.5 rounded-xl font-black text-xs uppercase text-white"
+              className="flex items-center justify-center gap-1.5 w-full text-center py-2.5 rounded-xl font-black text-xs uppercase text-white"
               style={{ background: OCHRE, border: `3px solid ${BORDER}`, boxShadow: `3px 3px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Browse Directory ↗
+              Browse Directory
+              <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             </Link>
           </div>
 
@@ -1114,9 +1116,10 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
             </div>
             <p className="text-xs font-medium text-gray-600 leading-relaxed">Connecting mid-career Black professionals across Scotland with senior UK placement vacancies.</p>
             <Link href="/jobs"
-              className="block w-full text-center py-2.5 rounded-xl font-black text-xs uppercase text-white"
+              className="flex items-center justify-center gap-1.5 w-full text-center py-2.5 rounded-xl font-black text-xs uppercase text-white"
               style={{ background: SLATE, border: `3px solid ${BORDER}`, boxShadow: `3px 3px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Explore Placements ↗
+              Explore Placements
+              <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             </Link>
           </div>
 
@@ -1197,7 +1200,7 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
                 <button type="submit" disabled={postSubmitting}
                   className="px-6 py-2 rounded-xl font-black text-xs uppercase text-white"
                   style={{ background: OCHRE, border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', opacity: postSubmitting ? 0.7 : 1 }}>
-                  {postSubmitting ? 'Posting…' : 'Post to Network ↗'}
+                  {postSubmitting ? 'Posting…' : 'Post to Network'}
                 </button>
               </div>
             </form>
