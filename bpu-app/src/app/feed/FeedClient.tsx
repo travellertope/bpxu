@@ -639,7 +639,7 @@ function FeedTopbar({
 /* ════════════════════════════════════════════════════════════ */
 export default function FeedClient({ viewer, initialPosts }: Props) {
   const [posts, setPosts] = useState<FeedPost[]>(initialPosts);
-  const [filter, setFilter] = useState<FeedFilter>('connections');
+  const [filter, setFilter] = useState<FeedFilter>('all');
   const [category, setCategory] = useState<CategoryFilter>('ALL');
   const [sort, setSort] = useState<SortOption>('recent');
   const [search, setSearch] = useState('');
