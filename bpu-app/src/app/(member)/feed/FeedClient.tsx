@@ -155,17 +155,17 @@ function PostCard({
 
       {/* Author header */}
       <div className="flex items-start justify-between gap-3 pb-3 border-b-2" style={{ borderColor: `${BORDER}30` }}>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link href={`/members/${post.author_username}`}
-            className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 block"
-            style={{ border: `2px solid ${BORDER}` }}>
+            className="w-9 h-9 rounded-lg overflow-hidden flex-shrink-0 block"
+            style={{ border: `1.5px solid ${BORDER}` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={avatar(post.author_photo, post.author_name)} alt={post.author_name} className="w-full h-full object-cover" />
           </Link>
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <Link href={`/members/${post.author_username}`}
-                className="font-black text-base uppercase hover:underline"
+                className="font-black text-sm uppercase hover:underline leading-tight"
                 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: SLATE }}>
                 {post.author_name}
               </Link>
@@ -173,8 +173,7 @@ function PostCard({
                 <span className="font-mono text-[9px] px-1.5 py-0.5 rounded uppercase" style={{ background: SLATE, color: PAPER }}>You</span>
               )}
             </div>
-            <p className="font-bold text-xs text-gray-600 leading-tight">{post.author_title}</p>
-            <span className="font-mono text-[10px] font-bold uppercase block mt-0.5" style={{ color: OCHRE }}>
+            <span className="font-mono text-[9px] font-bold uppercase" style={{ color: OCHRE }}>
               {post.timestamp}
             </span>
           </div>
