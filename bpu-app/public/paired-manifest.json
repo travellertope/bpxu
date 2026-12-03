@@ -1,0 +1,23 @@
+{
+  "name": "PAIRED by BPU",
+  "short_name": "PAIRED",
+  "description": "Mentorship that moves careers — connect with experienced Black professionals across the UK.",
+  "start_url": "/paired/dashboard",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0e17",
+  "theme_color": "#7c3aed",
+  "categories": ["business", "education", "social"],
+  "lang": "en-GB",
+  "icons": [
+    { "src": "/icons/paired-192.png",          "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/paired-512.png",          "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/paired-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/paired-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    { "name": "Dashboard", "url": "/paired/dashboard", "icons": [{ "src": "/icons/paired-192.png", "sizes": "192x192" }] },
+    { "name": "Mentors",   "url": "/paired/mentors",   "icons": [{ "src": "/icons/paired-192.png", "sizes": "192x192" }] }
+  ]
+}

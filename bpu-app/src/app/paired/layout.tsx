@@ -1,7 +1,19 @@
+import type { Metadata, Viewport } from 'next';
 import { getBPUSession } from '@/lib/auth';
 import { headers } from 'next/headers';
 import DashboardShell from './DashboardShell';
 import NotificationBell from './NotificationBell';
+import InstallNudge from '@/components/InstallNudge';
+
+export const viewport: Viewport = {
+  themeColor: '#7c3aed',
+};
+
+export const metadata: Metadata = {
+  title: { template: '%s | PAIRED by BPU', default: 'PAIRED by Black Professionals United' },
+  manifest: '/paired-manifest.json',
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'PAIRED' },
+};
 
 export default async function PairedLayout({ children }: { children: React.ReactNode }) {
   const session = await getBPUSession();
@@ -50,6 +62,7 @@ export default async function PairedLayout({ children }: { children: React.React
           <p className="font-semibold text-text-2">PAIRED by Black Professionals United</p>
           <p className="mt-1">Empowering careers through mentorship across the UK.</p>
         </footer>
+        <InstallNudge platform="paired" />
       </div>
     );
   }
@@ -60,17 +73,20 @@ export default async function PairedLayout({ children }: { children: React.React
   const isAdmin = roles.includes('administrator') || roles.includes('bpu_editor') || roles.includes('bpu_moderator');
 
   return (
-    <DashboardShell
-      currentPath={pathname}
-      userName={user.display_name || 'User'}
-      userEmail={user.email || ''}
-      isMentor={isMentor}
-      isAdmin={isAdmin}
-      userRoles={roles as string[]}
-      platform={platform}
-      notificationBell={<NotificationBell />}
-    >
-      {children}
-    </DashboardShell>
+    <>
+      <DashboardShell
+        currentPath={pathname}
+        userName={user.display_name || 'User'}
+        userEmail={user.email || ''}
+        isMentor={isMentor}
+        isAdmin={isAdmin}
+        userRoles={roles as string[]}
+        platform={platform}
+        notificationBell={<NotificationBell />}
+      >
+        {children}
+      </DashboardShell>
+      <InstallNudge platform="paired" />
+    </>
   );
 }
