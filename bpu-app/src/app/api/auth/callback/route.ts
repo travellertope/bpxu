@@ -39,12 +39,18 @@ export async function GET(request: NextRequest) {
             maxAge: 60 * 60 * 24, // 24 hours
         });
 
-        // Redirect based on 'from' param
+        // Redirect based on 'from' param or role
         if (from === 'paired') {
             return NextResponse.redirect(new URL('/paired', request.url));
         }
 
-        return NextResponse.redirect(new URL('/', request.url));
+        // Employers go to their dashboard; everyone else goes to the feed
+        const roles: string[] = data.roles || [];
+        if (roles.includes('bpu_employer')) {
+            return NextResponse.redirect(new URL('/employer/dashboard', request.url));
+        }
+
+        return NextResponse.redirect(new URL('/feed', request.url));
     } catch (error) {
         console.error('SSO Callback Error:', error);
         return NextResponse.redirect(new URL('/?auth_error=server_error', request.url));

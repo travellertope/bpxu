@@ -7,7 +7,7 @@ export default async function MemberLayout({ children }: { children: React.React
   const session = await getBPUSession();
 
   if (!session.authenticated || !session.user) {
-    redirect('/login?returnTo=/dashboard');
+    redirect('/login?returnTo=/feed');
   }
 
   const user = session.user;
