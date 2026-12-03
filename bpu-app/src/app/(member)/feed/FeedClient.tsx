@@ -173,9 +173,10 @@ function PostCard({
                 <span className="font-mono text-[9px] px-1.5 py-0.5 rounded uppercase" style={{ background: SLATE, color: PAPER }}>You</span>
               )}
             </div>
-            <span className="font-mono text-[9px] font-bold" style={{ color: '#9CA3AF' }}>
-              @{post.author_username} · <span style={{ color: OCHRE }}>{post.timestamp}</span>
-            </span>
+            <div className="flex flex-col leading-tight" style={{ gap: 1 }}>
+              <span className="font-mono text-[9px] font-bold" style={{ color: '#9CA3AF' }}>@{post.author_username}</span>
+              <span className="font-mono text-[9px] font-bold" style={{ color: OCHRE }}>{post.timestamp}</span>
+            </div>
           </div>
         </div>
         <span className="font-black text-[9px] uppercase px-1.5 py-0.5 rounded flex-shrink-0"
