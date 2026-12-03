@@ -195,27 +195,6 @@ export default function DashboardOverview({ user, jobs, courses, reviews, events
           }
         </div>
 
-        {/* CV status */}
-        <div className="card card-p space-y-4">
-          <p className="section-title">CV Clinic</p>
-          {cvUrl
-            ? <div className="alert alert-green text-sm flex items-center justify-between gap-3">
-                <span>CV on file</span>
-                <div className="flex items-center gap-2">
-                  <a href={cvUrl} target="_blank" rel="noopener noreferrer" className="underline font-semibold">Download</a>
-                  <span className="text-text-3">·</span>
-                  <a href="/cv-clinic" className="underline font-semibold">Replace</a>
-                </div>
-              </div>
-            : <div className="alert alert-amber text-sm">No CV uploaded yet. Upload a PDF to auto-fill your profile.</div>
-          }
-          <a href="/cv-clinic" className="btn btn-outline btn-sm">
-            Go to CV Clinic
-          </a>
-          {reviews.length > 0 && (
-            <p className="text-sm text-text-2">You have <span className="font-bold text-text">{reviews.length}</span> professional review{reviews.length !== 1 ? 's' : ''}.</p>
-          )}
-        </div>
       </div>
     </div>
   );
