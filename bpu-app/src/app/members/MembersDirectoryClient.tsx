@@ -140,8 +140,7 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
 
           {/* Title */}
           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, fontWeight: 900, letterSpacing: '0.12em', color: '#fff', textTransform: 'uppercase', whiteSpace: 'nowrap', flexShrink: 0 }}>
-            The Network
-            {totalCount ? <span style={{ color: '#6B7280', fontWeight: 600, marginLeft: 8, fontSize: 11 }}>{totalCount.toLocaleString()}</span> : null}
+            Browse
           </span>
 
           {/* Spacer */}
@@ -350,7 +349,7 @@ function MemberCard({ member: m }: { member: PublicMemberProfile }) {
   const skills = topSkills(m, 3);
   const status = deriveStatus(m);
   const location = m.location_city || m.where_in_the_uk || m.country_location || '';
-  const cleanIndustry = (v?: string | null) => (!v || /others?\s*\(input below\)/i.test(v) ? '' : v);
+  const cleanIndustry = (v?: string | null) => (!v || /^others?$/i.test(v.trim()) || /others?\s*\(input below\)/i.test(v) ? '' : v);
   const industry =
     (/others?\s*\(input below\)/i.test(m.industryfield_of_expertise || '') && m.expertise_not_listed)
       ? m.expertise_not_listed
