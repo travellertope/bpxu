@@ -188,6 +188,25 @@ export default function ProfileClient({ user }: Props) {
 
       <div className="divider" />
 
+      {/* ── CV Upload & Parse ── */}
+      <div className="card card-p space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wide text-text-3">My CV</p>
+          {user.cv_url && <a href={user.cv_url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold underline" style={{ color: 'var(--brand)' }}>Download current CV</a>}
+        </div>
+        {cvParsedAt ? (
+          <div className="alert alert-green text-sm">CV parsed on {cvParsedAt} — profile fields auto-filled.</div>
+        ) : (
+          <p className="text-sm text-text-2">Upload your CV to auto-fill your profile and unlock AI job matching.</p>
+        )}
+        <a href="/cv-clinic/upload" className="btn btn-outline btn-sm inline-flex items-center gap-2">
+          <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          {user.cv_url ? 'Replace CV' : 'Upload & Parse CV'}
+        </a>
+      </div>
+
+      <div className="divider" />
+
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold">My Profile</h2>
