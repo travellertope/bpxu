@@ -428,7 +428,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                         className="flex-1 md:flex-initial px-6 py-3 text-xs font-black uppercase rounded-xl text-white flex items-center justify-center gap-2"
                         style={{ background: SLATE, border: `3px solid ${BORDER}`, boxShadow: `4px 4px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
                       >
-                        + Connect on BPU
+                        Connect
                       </button>
                     )}
                     {connectionState === 'pending' && (
