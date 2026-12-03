@@ -931,18 +931,16 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
         <div className="order-1 lg:order-2 lg:col-span-6 space-y-5">
 
           {/* Quick composer */}
-          <div className="rounded-2xl p-5 space-y-4" style={{ background: '#fff', border: `4px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0" style={{ border: `2px solid ${BORDER}` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={avatar(null, viewer.display_name || 'User')} alt="" className="w-full h-full object-cover" />
-              </div>
-              <button onClick={() => setShowComposer(true)}
-                className="flex-grow text-left p-3 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-50 transition-colors"
-                style={{ border: `2px solid ${BORDER}`, background: `${PAPER}60` }}>
-                Share a milestone, placement update, or insight…
-              </button>
+          <div className="flex items-center gap-2" style={{ background: '#fff', border: `2px solid ${BORDER}`, borderRadius: 12, padding: '7px 10px', boxShadow: `3px 3px 0 ${BORDER}` }}>
+            <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0" style={{ border: `1.5px solid ${BORDER}` }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={avatar(null, viewer.display_name || 'User')} alt="" className="w-full h-full object-cover" />
             </div>
+            <button onClick={() => setShowComposer(true)}
+              className="flex-grow text-left rounded-lg text-xs font-semibold transition-colors"
+              style={{ padding: '6px 10px', color: '#888', border: `1.5px solid ${BORDER}`, background: '#f9f9f9' }}>
+              Share a milestone, update or insight…
+            </button>
           </div>
 
           {/* Filter bar — single row */}
