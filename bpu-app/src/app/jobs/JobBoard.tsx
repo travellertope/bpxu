@@ -364,30 +364,32 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
                         </div>
                     </div>
 
-                    {/* Row 2: employment type pills + remote toggle */}
+                    {/* Row 2: type select + remote toggle */}
                     <div
-                        className="flex flex-wrap items-center justify-between gap-4 pt-4 mt-4"
+                        className="flex items-center justify-between gap-4 pt-4 mt-4"
                         style={{ borderTop: '1.5px solid var(--border)' }}
                     >
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-2">
                             <span className="text-xs font-extrabold uppercase tracking-wide" style={{ color: 'var(--text-2)' }}>Type:</span>
-                            {EMP_TYPE_PILLS.map(t => (
-                                <button
-                                    key={t}
-                                    type="button"
-                                    onClick={() => setEmpType(t)}
-                                    className="text-xs font-bold uppercase px-3 py-1.5 rounded-lg"
-                                    style={{
-                                        border: '2px solid #111317',
-                                        background: empType === t ? '#111317' : '#fff',
-                                        color: empType === t ? '#fff' : 'var(--text)',
-                                        transition: 'background 0.12s, color 0.12s',
-                                        cursor: 'pointer',
-                                    }}
-                                >
-                                    {t}
-                                </button>
-                            ))}
+                            <select
+                                value={empType}
+                                onChange={e => setEmpType(e.target.value)}
+                                className="text-xs font-bold rounded-lg px-3 py-1.5"
+                                style={{
+                                    border: '1.5px solid var(--border)',
+                                    background: '#fff',
+                                    color: 'var(--text)',
+                                    cursor: 'pointer',
+                                    outline: 'none',
+                                    appearance: 'none',
+                                    WebkitAppearance: 'none',
+                                    paddingRight: 24,
+                                }}
+                            >
+                                {EMP_TYPE_PILLS.map(t => (
+                                    <option key={t} value={t}>{t}</option>
+                                ))}
+                            </select>
                         </div>
                         <label className="flex items-center gap-2 cursor-pointer select-none">
                             <input
@@ -404,17 +406,10 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
             </section>
 
             {/* Results header */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-between">
-                <div>
-                    <h2 className="font-black uppercase tracking-tight text-xl" style={{ color: '#111317' }}>Available Openings</h2>
-                    <p className="text-sm mt-0.5" style={{ color: 'var(--text-2)' }}>
-                        {loading ? 'Loading…' : total === 0 ? 'No roles match your filters' : `${total.toLocaleString()} role${total === 1 ? '' : 's'} found`}
-                    </p>
-                </div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--text-3)' }}>
-                    <span>Sorted by:</span>
-                    <span className="px-2 py-1 rounded" style={{ background: 'var(--bg)', border: '1px solid var(--border)' }}>Most Recent</span>
-                </div>
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+                <h2 className="font-black uppercase tracking-tight text-sm" style={{ color: '#111317' }}>
+                    {loading ? 'Loading…' : total === 0 ? 'No roles match your filters' : `${total.toLocaleString()} available role${total === 1 ? '' : 's'}`}
+                </h2>
             </section>
 
             {/* Grid */}
