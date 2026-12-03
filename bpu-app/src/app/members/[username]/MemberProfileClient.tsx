@@ -390,7 +390,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
               </div>
               <div className="text-left hidden sm:block">
                 <span className="font-mono font-extrabold text-[11px] block leading-none" style={{ color: SLATE }}>{pNo}</span>
-                <span className="font-mono text-[9px] font-bold uppercase block mt-1" style={{ color: OCHRE }}>CLICK TO SCAN & VERIFY ↗</span>
+                <span className="font-mono text-[9px] font-bold uppercase block mt-1" style={{ color: OCHRE }}>CLICK TO SCAN &amp; VERIFY</span>
               </div>
             </button>
           </div>
@@ -497,7 +497,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
                         className="px-5 py-3 text-xs font-bold uppercase rounded-xl flex items-center gap-2"
                         style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `4px 4px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', color: OCHRE }}
                       >
-                        🤝 Book Mentorship ↗
+                        Book Mentorship
+                        <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                       </Link>
                     )}
                   </>
@@ -800,7 +801,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                       className="font-black text-xs uppercase px-4 py-2 rounded text-white mt-2"
                       style={{ background: OCHRE, border: `3px solid ${BORDER}`, boxShadow: `3px 3px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
                     >
-                      Be the first to recommend {name.split(' ')[0]} ↗
+                      Be the first to recommend {name.split(' ')[0]}
                     </button>
                   )}
                   {viewer && !isOwner && connectionState !== 'connected' && (
@@ -809,7 +810,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                       className="font-black text-xs uppercase px-4 py-2 rounded mt-2"
                       style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `3px 3px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', color: SLATE }}
                     >
-                      Connect to write a recommendation ↗
+                      Connect to write a recommendation
                     </button>
                   )}
                 </div>
@@ -868,7 +869,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 className="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider text-white"
                 style={{ background: OCHRE, border: `3px solid ${BORDER}`, boxShadow: `4px 4px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
               >
-                Expand Official Passport Card ↗
+                Expand Official Passport Card
               </button>
 
               {isOwner && (
@@ -897,7 +898,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
                   style={{ background: PAPER, border: `2px solid ${BORDER}` }}
                 >
                   <span className="w-8 h-8 flex items-center justify-center rounded text-white font-black text-xs" style={{ background: '#0077B5' }}>in</span>
-                  LinkedIn Profile ↗
+                  LinkedIn Profile
+                  <svg style={{ marginLeft: 'auto' }} width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                 </a>
               </div>
             )}
@@ -965,7 +967,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => { setShowMessage(false); setMsgError(null); }} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Cancel</button>
             <button type="submit" disabled={msgSending} className="px-6 py-2 rounded font-black text-xs uppercase text-white" style={{ background: OCHRE, border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', opacity: msgSending ? 0.7 : 1 }}>
-              {msgSending ? 'Sending…' : 'Send ↗'}
+              {msgSending ? 'Sending…' : 'Send'}
             </button>
           </div>
         </form>
@@ -1093,7 +1095,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setShowConnect(false)} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Cancel</button>
             <button type="submit" disabled={connectSubmitting} className="px-6 py-2 rounded font-black text-xs uppercase text-white" style={{ background: SLATE, border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', opacity: connectSubmitting ? 0.7 : 1 }}>
-              {connectSubmitting ? 'Sending…' : 'Send Invitation ↗'}
+              {connectSubmitting ? 'Sending…' : 'Send Invitation'}
             </button>
           </div>
         </form>
@@ -1159,7 +1161,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => { setShowRecommendation(false); setRecError(null); }} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Cancel</button>
             <button type="submit" disabled={recSubmitting || recText.length < 50} className="px-6 py-2 rounded font-black text-xs uppercase text-white" style={{ background: OCHRE, border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', opacity: (recSubmitting || recText.length < 50) ? 0.6 : 1 }}>
-              {recSubmitting ? 'Publishing…' : 'Publish Recommendation ↗'}
+              {recSubmitting ? 'Publishing…' : 'Publish Recommendation'}
             </button>
           </div>
         </form>
