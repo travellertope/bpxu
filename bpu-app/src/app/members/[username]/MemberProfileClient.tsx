@@ -372,10 +372,18 @@ export default function MemberProfileClient({ member: initialMember, username, i
             className="h-28 sm:h-36 relative flex items-center justify-between p-6 sm:p-10 border-b-4"
             style={{ background: SLATE, borderColor: BORDER }}
           >
-            <div
-              className="absolute inset-0 opacity-20"
-              style={{ backgroundImage: 'radial-gradient(#F3ECE0 1px, transparent 1px)', backgroundSize: '16px 16px' }}
-            />
+            {m.cover_photo_url ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.cover_photo_url} alt="Cover" className="absolute inset-0 w-full h-full object-cover" />
+                <div className="absolute inset-0" style={{ background: 'rgba(17,19,23,0.55)' }} />
+              </>
+            ) : (
+              <div
+                className="absolute inset-0 opacity-20"
+                style={{ backgroundImage: 'radial-gradient(#F3ECE0 1px, transparent 1px)', backgroundSize: '16px 16px' }}
+              />
+            )}
             <div className="relative z-10 hidden sm:block space-y-2">
               <span className="inline-block text-white font-bold text-[10px] px-2.5 py-1 uppercase rounded" style={{ background: OCHRE, border: '1px solid #fff', fontFamily: 'monospace' }}>
                 OFFICIAL BPU UK PROFILE
