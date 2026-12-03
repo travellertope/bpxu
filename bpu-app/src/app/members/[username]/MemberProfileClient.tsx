@@ -413,13 +413,6 @@ export default function MemberProfileClient({ member: initialMember, username, i
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={avatarUrl(member, username)} alt={name} className="w-full h-full object-cover" />
                 </div>
-                <span
-                  className="absolute -bottom-2 -right-2 p-2 rounded-lg text-white"
-                  style={{ background: OCHRE, border: `2px solid ${SLATE}`, boxShadow: `3px 3px 0 ${BORDER}` }}
-                  title="Verified BPU Member"
-                >
-                  ✓
-                </span>
               </div>
 
               {/* Action buttons */}
