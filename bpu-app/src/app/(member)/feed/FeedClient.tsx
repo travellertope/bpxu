@@ -179,9 +179,9 @@ function PostCard({
             </span>
           </div>
         </div>
-        <span className="font-black text-[10px] uppercase px-2.5 py-1 rounded flex-shrink-0"
-          style={{ border: `1px solid ${SLATE}`, background: PAPER, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-          {post.category}
+        <span className="font-black text-[9px] uppercase px-1.5 py-0.5 rounded flex-shrink-0"
+          style={{ border: `1px solid ${SLATE}80`, color: SLATE, background: '#F3F4F6', letterSpacing: '0.03em', fontFamily: 'Plus Jakarta Sans, sans-serif', lineHeight: '1.4', maxWidth: 72, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+          {post.category === 'Interactive Poll' ? 'Poll' : post.category === 'Placement News' ? 'Career' : post.category === 'Technical Insight' ? 'Tech' : post.category}
         </span>
       </div>
 
