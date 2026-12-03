@@ -385,8 +385,12 @@ export default function MemberProfileClient({ member: initialMember, username, i
               className="relative z-10 p-3 rounded-xl flex items-center gap-3 hover:scale-105 transition-transform cursor-pointer"
               style={{ background: PAPER, border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
             >
-              <div className="w-10 h-10 flex items-center justify-center text-white rounded" style={{ background: OCHRE, border: '1px solid #000', fontSize: '1.2rem' }}>
-                ⬛
+              <div className="w-10 h-10 flex items-center justify-center text-white rounded" style={{ background: OCHRE, border: '1px solid #000' }}>
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/>
+                  <path d="M9 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/>
+                  <path d="M6 20v-1a6 6 0 0 1 12 0v1"/>
+                </svg>
               </div>
               <div className="text-left hidden sm:block">
                 <span className="font-mono font-extrabold text-[11px] block leading-none" style={{ color: SLATE }}>{pNo}</span>
@@ -521,14 +525,6 @@ export default function MemberProfileClient({ member: initialMember, username, i
                     </Link>
                   </>
                 )}
-                <button
-                  onClick={() => setShowPassport(true)}
-                  className="p-3 rounded-xl"
-                  style={{ background: PAPER, border: `3px solid ${BORDER}`, boxShadow: `4px 4px 0 ${BORDER}` }}
-                  title="View Official Passport"
-                >
-                  🪪
-                </button>
               </div>
             </div>
 
