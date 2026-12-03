@@ -228,12 +228,14 @@ export default function ProfileClient({ user }: Props) {
   const liveUser: BPUUser = { ...user, profile: { ...user.profile, ...editForm }, photo_url: photoUrl ?? undefined };
 
   return (
-    <div className="wrap-sm fade-up" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div className="wrap-sm fade-up" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
       {/* ── Digital Passport preview ── */}
       <div>
-        <h2 className="text-xl font-bold mb-1">My Digital Passport</h2>
-        <p className="section-sub mb-4">Your shareable professional identity card. Complete your profile below to unlock it.</p>
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-black">My Digital Passport</h2>
+          <span className="text-[11px] text-text-3">Shareable identity card</span>
+        </div>
         <PassportCard user={liveUser} />
       </div>
 
