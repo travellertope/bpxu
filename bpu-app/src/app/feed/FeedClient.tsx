@@ -566,7 +566,7 @@ function FeedTopbar({
                   {viewer.display_name}
                 </p>
                 <p style={{ margin: 0, fontSize: 11, color: '#888' }}>
-                  {viewer.is_pro ? '⭐ Pro Member' : 'Verified Member'}
+                  {viewer.is_pro ? 'Pro Member' : 'Verified Member'}
                 </p>
               </div>
               <button onClick={() => setDrawerOpen(false)}
@@ -579,15 +579,15 @@ function FeedTopbar({
 
             {/* Nav links */}
             <nav style={{ flex: 1 }}>
-              {[
-                { href: '/dashboard',  label: 'Dashboard',        icon: '🏠' },
-                { href: '/feed',       label: 'Community Feed',    icon: '📣' },
-                { href: '/members',    label: 'Directory',         icon: '👥' },
-                { href: '/passport',   label: 'Passports',         icon: '🪪' },
-                { href: '/jobs',       label: 'Jobs',              icon: '💼' },
-                { href: '/events',     label: 'Events',            icon: '📅' },
-                { href: '/cv-clinic',  label: 'AI CV Review',      icon: '✨' },
-              ].map(item => (
+              {([
+                { href: '/dashboard', label: 'Dashboard', svg: <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> },
+                { href: '/feed',      label: 'Community Feed', svg: <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> },
+                { href: '/members',   label: 'Directory', svg: <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> },
+                { href: '/passport',  label: 'Passports', svg: <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/></svg> },
+                { href: '/jobs',      label: 'Jobs', svg: <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="9" y1="14.5" x2="15" y2="14.5"/></svg> },
+                { href: '/events',    label: 'Events', svg: <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> },
+                { href: '/cv-clinic', label: 'AI CV Review', svg: <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> },
+              ] as { href: string; label: string; svg: React.ReactNode }[]).map(item => (
                 <a key={item.href} href={item.href}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12,
@@ -599,7 +599,7 @@ function FeedTopbar({
                   onMouseEnter={e => (e.currentTarget.style.background = '#f4f4f4')}
                   onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                 >
-                  <span style={{ fontSize: 18 }}>{item.icon}</span>
+                  <span style={{ display: 'flex', alignItems: 'center', opacity: 0.75 }}>{item.svg}</span>
                   {item.label}
                 </a>
               ))}
@@ -807,11 +807,23 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
 
   const CATEGORIES: CategoryFilter[] = ['ALL', 'Placement News', 'Milestone', 'Technical Insight', 'Mentorship', 'Interactive Poll'];
 
-  const FILTER_TABS: { key: FeedFilter; label: string; icon: string }[] = [
-    { key: 'connections', label: 'Connections', icon: '👥' },
-    { key: 'all', label: 'All Community', icon: '🌍' },
-    { key: 'mine', label: 'My Updates', icon: '✏️' },
-    { key: 'saved', label: 'Saved', icon: '🔖' },
+  const FILTER_TABS: { key: FeedFilter; label: string; svg: React.ReactNode }[] = [
+    {
+      key: 'connections', label: 'Connections',
+      svg: <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+    },
+    {
+      key: 'all', label: 'All Community',
+      svg: <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>,
+    },
+    {
+      key: 'mine', label: 'My Updates',
+      svg: <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+    },
+    {
+      key: 'saved', label: 'Saved',
+      svg: <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>,
+    },
   ];
 
   const TRENDING = ['#ScotlandTech2026', '#ExperiencedTalent', '#BPUInternSpotlight', '#CloudArchitecture', '#DEIStrategy'];
@@ -863,7 +875,7 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
                   color: filter === t.key ? PAPER : SLATE,
                   fontFamily: 'Plus Jakarta Sans, sans-serif',
                 }}>
-                <span>{t.icon}</span> {t.label}
+                <span style={{ display: 'flex', alignItems: 'center' }}>{t.svg}</span> {t.label}
               </button>
             ))}
           </div>
@@ -939,7 +951,7 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  <span style={{ fontSize: 14, lineHeight: 1 }}>{t.icon}</span>
+                  <span style={{ display: 'flex', alignItems: 'center' }}>{t.svg}</span>
                   <span className="hidden sm:inline">{t.label}</span>
                 </button>
               );
