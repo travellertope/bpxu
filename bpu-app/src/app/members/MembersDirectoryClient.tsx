@@ -351,7 +351,10 @@ function MemberCard({ member: m }: { member: PublicMemberProfile }) {
   const status = deriveStatus(m);
   const location = m.location_city || m.where_in_the_uk || m.country_location || '';
   const cleanIndustry = (v?: string | null) => (!v || /others?\s*\(input below\)/i.test(v) ? '' : v);
-  const industry = cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
+  const industry =
+    (/others?\s*\(input below\)/i.test(m.industryfield_of_expertise || '') && m.expertise_not_listed)
+      ? m.expertise_not_listed
+      : cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
   const title = m.job_title
     ? m.current_employer ? `${m.job_title} @ ${m.current_employer}` : m.job_title
     : industry || '';

@@ -349,9 +349,12 @@ export default function MemberProfileClient({ member: initialMember, username, i
   const location = [m.location_city, m.where_in_the_uk, m.country_location !== 'United Kingdom' ? m.country_location : undefined].filter(Boolean).join(', ');
   const skills = (m.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean);
   const topSkills = skills.slice(0, 5);
-  // Strip WordPress "Others (Input below)" form artifact from industry fields
+  // When WordPress stores "Others (Input below)", use the custom free-text field instead
   const cleanIndustry = (v?: string | null) => (!v || /others?\s*\(input below\)/i.test(v) ? '' : v);
-  const industry = cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
+  const industry =
+    (/others?\s*\(input below\)/i.test(m.industryfield_of_expertise || '') && m.expertise_not_listed)
+      ? m.expertise_not_listed
+      : cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
   const headline = m.profile_headline || [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ') || industry || '';
 
   return (
