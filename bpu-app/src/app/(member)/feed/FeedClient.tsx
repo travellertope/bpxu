@@ -982,9 +982,9 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
             {/* Divider */}
             <span style={{ width: 1, height: 20, background: '#E5E7EB', flexShrink: 0 }} />
 
-            {/* Category select — icon + compact label */}
-            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
-              <svg style={{ position: 'absolute', left: 8, pointerEvents: 'none', color: category !== 'ALL' ? OCHRE : '#9CA3AF' }}
+            {/* Category select — icon only */}
+            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }} title="Filter by category">
+              <svg style={{ position: 'absolute', left: 6, pointerEvents: 'none', color: category !== 'ALL' ? OCHRE : '#9CA3AF' }}
                 width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M4 6h16M4 12h8M4 18h4"/>
               </svg>
@@ -994,28 +994,30 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
                 style={{
                   appearance: 'none', WebkitAppearance: 'none',
                   border: `1.5px solid ${category !== 'ALL' ? OCHRE : '#E5E7EB'}`,
-                  borderRadius: 8, padding: '5px 24px 5px 26px',
-                  fontSize: 12, fontWeight: 700,
-                  color: category !== 'ALL' ? OCHRE : SLATE,
+                  borderRadius: 8, padding: '5px 18px 5px 22px',
+                  fontSize: 11, fontWeight: 700,
+                  color: category !== 'ALL' ? OCHRE : '#9CA3AF',
                   background: category !== 'ALL' ? '#fff7f0' : '#fff',
                   cursor: 'pointer', outline: 'none',
-                  maxWidth: 130,
+                  width: 68,
                 }}
               >
-                <option value="ALL">Category</option>
-                {CATEGORIES.filter(c => c !== 'ALL').map(c => (
-                  <option key={c} value={c}>{c === 'Interactive Poll' ? 'Polls' : c}</option>
-                ))}
+                <option value="ALL">Type</option>
+                <option value="Placement News">Career</option>
+                <option value="Milestone">Win</option>
+                <option value="Technical Insight">Tech</option>
+                <option value="Mentorship">Mentor</option>
+                <option value="Interactive Poll">Poll</option>
               </select>
-              <svg style={{ position: 'absolute', right: 6, pointerEvents: 'none', color: '#9CA3AF' }}
-                width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+              <svg style={{ position: 'absolute', right: 4, pointerEvents: 'none', color: '#9CA3AF' }}
+                width={9} height={9} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
             </div>
 
-            {/* Sort select */}
-            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
-              <svg style={{ position: 'absolute', left: 8, pointerEvents: 'none', color: '#9CA3AF' }}
+            {/* Sort select — icon only */}
+            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }} title="Sort order">
+              <svg style={{ position: 'absolute', left: 6, pointerEvents: 'none', color: '#9CA3AF' }}
                 width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M3 6h18M6 12h12M9 18h6"/>
               </svg>
@@ -1025,18 +1027,18 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
                 style={{
                   appearance: 'none', WebkitAppearance: 'none',
                   border: `1.5px solid #E5E7EB`,
-                  borderRadius: 8, padding: '5px 24px 5px 26px',
-                  fontSize: 12, fontWeight: 700, color: SLATE,
+                  borderRadius: 8, padding: '5px 18px 5px 22px',
+                  fontSize: 11, fontWeight: 700, color: SLATE,
                   background: '#fff',
                   cursor: 'pointer', outline: 'none',
-                  maxWidth: 110,
+                  width: 60,
                 }}
               >
-                <option value="recent">Recent</option>
+                <option value="recent">New</option>
                 <option value="top">Top</option>
               </select>
-              <svg style={{ position: 'absolute', right: 6, pointerEvents: 'none', color: '#9CA3AF' }}
-                width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+              <svg style={{ position: 'absolute', right: 4, pointerEvents: 'none', color: '#9CA3AF' }}
+                width={9} height={9} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
             </div>
