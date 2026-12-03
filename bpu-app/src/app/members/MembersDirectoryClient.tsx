@@ -135,39 +135,22 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
         zIndex: 40,
         boxShadow: '0 4px 0 #1E2229',
       }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', minHeight: 56 }}>
+        {/* Single non-wrapping row */}
+        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 8, minHeight: 52, overflowX: 'auto' }}>
 
           {/* Title */}
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 13, fontWeight: 900, letterSpacing: '0.12em', color: '#fff', textTransform: 'uppercase', marginRight: 8 }}>
+          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, fontWeight: 900, letterSpacing: '0.12em', color: '#fff', textTransform: 'uppercase', whiteSpace: 'nowrap', flexShrink: 0 }}>
             The Network
-            {totalCount ? <span style={{ color: '#6B7280', fontWeight: 600, marginLeft: 10, fontSize: 11 }}>{totalCount.toLocaleString()}</span> : null}
+            {totalCount ? <span style={{ color: '#6B7280', fontWeight: 600, marginLeft: 8, fontSize: 11 }}>{totalCount.toLocaleString()}</span> : null}
           </span>
 
           {/* Spacer */}
-          <div style={{ flex: 1 }} />
+          <div style={{ flex: 1, minWidth: 8 }} />
 
-          {/* Filter icon + active count */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 4 }}>
-            <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" strokeWidth={2}>
-              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
-            </svg>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', color: '#9CA3AF', textTransform: 'uppercase' }}>
-              Filter
-              {(sector || city) && (
-                <span style={{
-                  marginLeft: 5, background: '#C5491F', color: '#fff',
-                  borderRadius: '50%', width: 16, height: 16,
-                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 9, fontWeight: 900,
-                }}>{[sector, city].filter(Boolean).length}</span>
-              )}
-            </span>
-          </div>
-
-          {/* Sector dropdown */}
-          <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-            <span style={{ position: 'absolute', left: 10, pointerEvents: 'none', display: 'flex', color: sector ? '#C5491F' : '#6B7280' }}>
-              <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+          {/* Industry select */}
+          <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+            <span style={{ position: 'absolute', left: 8, pointerEvents: 'none', display: 'flex', color: sector ? '#C5491F' : '#6B7280' }}>
+              <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="3" width="6" height="6"/><rect x="9" y="3" width="6" height="6"/><rect x="16" y="3" width="6" height="6"/>
                 <rect x="2" y="10" width="6" height="6"/><rect x="9" y="10" width="6" height="6"/>
               </svg>
@@ -177,27 +160,29 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
               onChange={e => setSector(e.target.value)}
               style={{
                 appearance: 'none', WebkitAppearance: 'none',
-                border: `2px solid ${sector ? '#C5491F' : '#1E2229'}`,
-                borderRadius: 6, padding: '7px 32px 7px 32px',
-                fontSize: 11, fontWeight: 700, color: '#111317',
-                background: '#ffffff', cursor: 'pointer', outline: 'none',
-                letterSpacing: '0.04em', minWidth: 160,
+                border: `2px solid ${sector ? '#C5491F' : '#374151'}`,
+                borderRadius: 8, padding: '6px 28px 6px 26px',
+                fontSize: 11, fontWeight: 700,
+                color: sector ? '#fff' : '#D1D5DB',
+                background: sector ? 'rgba(197,73,31,0.18)' : 'rgba(255,255,255,0.07)',
+                cursor: 'pointer', outline: 'none',
+                letterSpacing: '0.04em',
                 fontFamily: 'JetBrains Mono, monospace',
-                boxShadow: sector ? '2px 2px 0 #C5491F' : '2px 2px 0 #1E2229',
+                maxWidth: 140,
               }}
             >
-              <option value="">All Industries</option>
+              <option value="">Industry</option>
               {SECTORS.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
-            <span style={{ position: 'absolute', right: 10, pointerEvents: 'none', display: 'flex', color: '#6B7280' }}>
-              <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><polyline points="6 9 12 15 18 9"/></svg>
+            <span style={{ position: 'absolute', right: 7, pointerEvents: 'none', display: 'flex', color: '#6B7280' }}>
+              <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><polyline points="6 9 12 15 18 9"/></svg>
             </span>
           </div>
 
-          {/* City dropdown */}
-          <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-            <span style={{ position: 'absolute', left: 10, pointerEvents: 'none', display: 'flex', color: city ? '#C5491F' : '#6B7280' }}>
-              <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+          {/* City select */}
+          <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+            <span style={{ position: 'absolute', left: 8, pointerEvents: 'none', display: 'flex', color: city ? '#C5491F' : '#6B7280' }}>
+              <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
               </svg>
             </span>
@@ -206,37 +191,40 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
               onChange={e => setCity(e.target.value)}
               style={{
                 appearance: 'none', WebkitAppearance: 'none',
-                border: `2px solid ${city ? '#C5491F' : '#1E2229'}`,
-                borderRadius: 6, padding: '7px 32px 7px 32px',
-                fontSize: 11, fontWeight: 700, color: '#111317',
-                background: '#ffffff', cursor: 'pointer', outline: 'none',
-                letterSpacing: '0.04em', minWidth: 140,
+                border: `2px solid ${city ? '#C5491F' : '#374151'}`,
+                borderRadius: 8, padding: '6px 28px 6px 26px',
+                fontSize: 11, fontWeight: 700,
+                color: city ? '#fff' : '#D1D5DB',
+                background: city ? 'rgba(197,73,31,0.18)' : 'rgba(255,255,255,0.07)',
+                cursor: 'pointer', outline: 'none',
+                letterSpacing: '0.04em',
                 fontFamily: 'JetBrains Mono, monospace',
-                boxShadow: city ? '2px 2px 0 #C5491F' : '2px 2px 0 #1E2229',
+                maxWidth: 120,
               }}
             >
-              <option value="">All Cities</option>
+              <option value="">City</option>
               {UK_CITIES.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <span style={{ position: 'absolute', right: 10, pointerEvents: 'none', display: 'flex', color: '#6B7280' }}>
-              <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><polyline points="6 9 12 15 18 9"/></svg>
+            <span style={{ position: 'absolute', right: 7, pointerEvents: 'none', display: 'flex', color: '#6B7280' }}>
+              <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><polyline points="6 9 12 15 18 9"/></svg>
             </span>
           </div>
 
-          {/* Clear filters */}
+          {/* Clear × */}
           {(sector || city) && (
             <button
               onClick={() => { setSector(''); setCity(''); }}
+              aria-label="Clear filters"
               style={{
-                border: '2px solid #374151', borderRadius: 6, padding: '7px 12px',
+                flexShrink: 0,
+                width: 28, height: 28,
+                border: '2px solid #374151', borderRadius: 6,
                 fontSize: 11, fontWeight: 700, cursor: 'pointer',
                 background: 'transparent', color: '#9CA3AF',
-                display: 'flex', alignItems: 'center', gap: 4,
-                fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.04em',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}
             >
               <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              Clear
             </button>
           )}
 
