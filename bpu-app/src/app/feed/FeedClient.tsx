@@ -909,129 +909,120 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
             </div>
           </div>
 
-          {/* Category + sort — dropdown bar */}
-          <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-2xl"
-            style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `3px 3px 0 ${BORDER}` }}>
+          {/* Filter bar — single row */}
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 6,
+            background: '#fff', border: `2px solid ${BORDER}`,
+            borderRadius: 14, padding: '5px 8px',
+            boxShadow: `3px 3px 0 ${BORDER}`,
+            overflowX: 'auto', scrollbarWidth: 'none',
+          }}>
+            {/* Scope pills */}
+            {FILTER_TABS.map(t => {
+              const active = filter === t.key;
+              return (
+                <button
+                  key={t.key}
+                  onClick={() => setFilter(t.key)}
+                  title={t.label}
+                  style={{
+                    flexShrink: 0,
+                    display: 'flex', alignItems: 'center', gap: 5,
+                    padding: '5px 10px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: active ? SLATE : 'transparent',
+                    color: active ? '#fff' : '#6B7280',
+                    fontWeight: 700, fontSize: 12,
+                    cursor: 'pointer',
+                    transition: 'background 0.12s, color 0.12s',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <span style={{ fontSize: 14, lineHeight: 1 }}>{t.icon}</span>
+                  <span className="hidden sm:inline">{t.label}</span>
+                </button>
+              );
+            })}
 
-            {/* Filter label */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 2 }}>
-              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={BORDER} strokeWidth={2}>
-                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+            {/* Divider */}
+            <span style={{ width: 1, height: 20, background: '#E5E7EB', flexShrink: 0 }} />
+
+            {/* Category select — icon + compact label */}
+            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+              <svg style={{ position: 'absolute', left: 8, pointerEvents: 'none', color: category !== 'ALL' ? OCHRE : '#9CA3AF' }}
+                width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path d="M4 6h16M4 12h8M4 18h4"/>
               </svg>
-              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', color: SLATE, textTransform: 'uppercase' }}>
-                Filter
-                {(category !== 'ALL' || filter !== 'connections') && (
-                  <span style={{ marginLeft: 5, background: OCHRE, color: '#fff', borderRadius: '50%', width: 16, height: 16, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 900 }}>
-                    {[category !== 'ALL', filter !== 'connections'].filter(Boolean).length}
-                  </span>
-                )}
-              </span>
-            </div>
-
-            {/* Feed view dropdown */}
-            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-              <span style={{ position: 'absolute', left: 10, pointerEvents: 'none', display: 'flex', color: filter !== 'connections' ? OCHRE : '#6B7280' }}>
-                <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-              </span>
-              <select
-                value={filter}
-                onChange={e => setFilter(e.target.value as FeedFilter)}
-                style={{
-                  appearance: 'none', WebkitAppearance: 'none',
-                  border: `2px solid ${filter !== 'connections' ? OCHRE : BORDER}`,
-                  borderRadius: 6, padding: '7px 32px 7px 32px',
-                  fontSize: 11, fontWeight: 700, color: SLATE,
-                  background: '#ffffff', cursor: 'pointer', outline: 'none',
-                  letterSpacing: '0.04em', minWidth: 150,
-                  fontFamily: 'JetBrains Mono, monospace',
-                  boxShadow: filter !== 'connections' ? `2px 2px 0 ${OCHRE}` : `2px 2px 0 ${BORDER}`,
-                }}
-              >
-                {FILTER_TABS.map(t => (
-                  <option key={t.key} value={t.key}>{t.label}</option>
-                ))}
-              </select>
-              <span style={{ position: 'absolute', right: 10, pointerEvents: 'none', display: 'flex', color: '#6B7280' }}>
-                <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><polyline points="6 9 12 15 18 9"/></svg>
-              </span>
-            </div>
-
-            {/* Category dropdown */}
-            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-              <span style={{ position: 'absolute', left: 10, pointerEvents: 'none', display: 'flex', color: category !== 'ALL' ? OCHRE : '#6B7280' }}>
-                <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path d="M4 6h16M4 12h8M4 18h4"/>
-                </svg>
-              </span>
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value as CategoryFilter)}
                 style={{
                   appearance: 'none', WebkitAppearance: 'none',
-                  border: `2px solid ${category !== 'ALL' ? OCHRE : BORDER}`,
-                  borderRadius: 6, padding: '7px 32px 7px 32px',
-                  fontSize: 11, fontWeight: 700, color: SLATE,
-                  background: '#ffffff', cursor: 'pointer', outline: 'none',
-                  letterSpacing: '0.04em', minWidth: 160,
-                  fontFamily: 'JetBrains Mono, monospace',
-                  boxShadow: category !== 'ALL' ? `2px 2px 0 ${OCHRE}` : `2px 2px 0 ${BORDER}`,
+                  border: `1.5px solid ${category !== 'ALL' ? OCHRE : '#E5E7EB'}`,
+                  borderRadius: 8, padding: '5px 24px 5px 26px',
+                  fontSize: 12, fontWeight: 700,
+                  color: category !== 'ALL' ? OCHRE : SLATE,
+                  background: category !== 'ALL' ? '#fff7f0' : '#fff',
+                  cursor: 'pointer', outline: 'none',
+                  maxWidth: 130,
                 }}
               >
-                <option value="ALL">All Categories</option>
+                <option value="ALL">Category</option>
                 {CATEGORIES.filter(c => c !== 'ALL').map(c => (
                   <option key={c} value={c}>{c === 'Interactive Poll' ? 'Polls' : c}</option>
                 ))}
               </select>
-              <span style={{ position: 'absolute', right: 10, pointerEvents: 'none', display: 'flex', color: '#6B7280' }}>
-                <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><polyline points="6 9 12 15 18 9"/></svg>
-              </span>
+              <svg style={{ position: 'absolute', right: 6, pointerEvents: 'none', color: '#9CA3AF' }}
+                width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
             </div>
 
-            {/* Sort dropdown */}
-            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-              <span style={{ position: 'absolute', left: 10, pointerEvents: 'none', display: 'flex', color: '#6B7280' }}>
-                <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path d="M3 6h18M6 12h12M9 18h6"/>
-                </svg>
-              </span>
+            {/* Sort select */}
+            <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+              <svg style={{ position: 'absolute', left: 8, pointerEvents: 'none', color: '#9CA3AF' }}
+                width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path d="M3 6h18M6 12h12M9 18h6"/>
+              </svg>
               <select
                 value={sort}
                 onChange={e => setSort(e.target.value as SortOption)}
                 style={{
                   appearance: 'none', WebkitAppearance: 'none',
-                  border: `2px solid ${BORDER}`,
-                  borderRadius: 6, padding: '7px 32px 7px 32px',
-                  fontSize: 11, fontWeight: 700, color: SLATE,
-                  background: '#ffffff', cursor: 'pointer', outline: 'none',
-                  letterSpacing: '0.04em', minWidth: 150,
-                  fontFamily: 'JetBrains Mono, monospace',
-                  boxShadow: `2px 2px 0 ${BORDER}`,
+                  border: `1.5px solid #E5E7EB`,
+                  borderRadius: 8, padding: '5px 24px 5px 26px',
+                  fontSize: 12, fontWeight: 700, color: SLATE,
+                  background: '#fff',
+                  cursor: 'pointer', outline: 'none',
+                  maxWidth: 110,
                 }}
               >
-                <option value="recent">Most Recent</option>
-                <option value="top">Top Engagement</option>
+                <option value="recent">Recent</option>
+                <option value="top">Top</option>
               </select>
-              <span style={{ position: 'absolute', right: 10, pointerEvents: 'none', display: 'flex', color: '#6B7280' }}>
-                <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><polyline points="6 9 12 15 18 9"/></svg>
-              </span>
+              <svg style={{ position: 'absolute', right: 6, pointerEvents: 'none', color: '#9CA3AF' }}
+                width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
             </div>
 
-            {/* Clear */}
+            {/* Clear active filters */}
             {(category !== 'ALL' || filter !== 'connections') && (
               <button
                 onClick={() => { setCategory('ALL'); setFilter('connections'); }}
+                title="Clear filters"
                 style={{
-                  border: `2px solid #D1D5DB`, borderRadius: 6, padding: '7px 12px',
-                  fontSize: 11, fontWeight: 700, cursor: 'pointer',
-                  background: 'transparent', color: '#6B7280',
-                  display: 'flex', alignItems: 'center', gap: 4,
-                  fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.04em',
+                  flexShrink: 0,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  width: 28, height: 28, borderRadius: 7,
+                  border: `1.5px solid #E5E7EB`,
+                  background: 'transparent', cursor: 'pointer', color: '#9CA3AF',
                 }}
               >
-                <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                Clear
+                <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
               </button>
             )}
           </div>
