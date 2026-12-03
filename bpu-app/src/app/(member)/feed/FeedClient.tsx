@@ -268,8 +268,9 @@ function PostCard({
   );
 }
 
-/* ── Feed Topbar ──────────────────────────────────────────── */
-function FeedTopbar({
+/* ── Feed Topbar (removed — now handled by AppNav in layout) ── */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function _FeedTopbar_DELETED({
   viewer,
   search,
   onSearch,
@@ -856,10 +857,6 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
 
   return (
     <div className="min-h-screen" style={{ background: PAPER, fontFamily: '"DM Sans", sans-serif', color: SLATE }}>
-
-      {/* ── Topbar ── */}
-      <FeedTopbar viewer={viewer} search={search} onSearch={handleSearch} />
-
 
       {/* ── Main content ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

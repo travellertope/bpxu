@@ -1,6 +1,6 @@
 import { getBPUSession } from '@/lib/auth';
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import AppNav from '@/components/AppNav';
 import MemberDashboardShell from './MemberDashboardShell';
 
 export default async function MemberLayout({ children }: { children: React.ReactNode }) {
@@ -11,26 +11,22 @@ export default async function MemberLayout({ children }: { children: React.React
   }
 
   const user = session.user;
-  const isAdmin = user.roles.includes('administrator');
 
-  if (!isAdmin && user.roles.includes('bpu_employer')) {
+  if (!user.roles.includes('administrator') && user.roles.includes('bpu_employer')) {
     redirect('/employer/jobs');
   }
 
-  const headerList = await headers();
-  const pathname = headerList.get('x-next-pathname') || headerList.get('x-invoke-path') || '';
-
-  const isPro = user.is_pro || false;
-
   return (
-    <MemberDashboardShell
-      currentPath={pathname}
-      userName={user.display_name || 'User'}
-      userEmail={user.email || ''}
-      isPro={isPro}
-      isAdmin={isAdmin}
-    >
-      {children}
-    </MemberDashboardShell>
+    <>
+      <AppNav user={{
+        display_name: user.display_name,
+        username:     user.username,
+        photo_url:    user.photo_url,
+        is_pro:       user.is_pro,
+      }} />
+      <MemberDashboardShell>
+        {children}
+      </MemberDashboardShell>
+    </>
   );
 }
