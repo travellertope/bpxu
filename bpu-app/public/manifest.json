@@ -2,7 +2,7 @@
   "name": "Black Professionals UK",
   "short_name": "BPU",
   "description": "The UK's home for Black professional growth — jobs, mentorship, CV tools and community.",
-  "start_url": "/dashboard",
+  "start_url": "/feed",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#111317",

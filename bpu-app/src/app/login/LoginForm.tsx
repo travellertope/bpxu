@@ -17,7 +17,7 @@ const STATS = [
 
 export default function LoginForm({ isPaired }: { isPaired?: boolean }) {
   const searchParams = useSearchParams();
-  const returnTo  = searchParams.get('returnTo') || '/dashboard';
+  const returnTo  = searchParams.get('returnTo') || '/feed';
   const loggedOut = searchParams.get('logged_out') === '1';
 
   const [username, setUsername] = useState('');

@@ -268,8 +268,9 @@ function PostCard({
   );
 }
 
-/* ── Feed Topbar ──────────────────────────────────────────── */
-function FeedTopbar({
+/* ── Feed Topbar (removed — now handled by AppNav in layout) ── */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function _FeedTopbar_DELETED({
   viewer,
   search,
   onSearch,
@@ -278,9 +279,11 @@ function FeedTopbar({
   search: string;
   onSearch: (v: string) => void;
 }) {
-  const [drawerOpen, setDrawerOpen] = React.useState(false);
-  const [dropOpen,   setDropOpen]   = React.useState(false);
-  const dropRef                     = useRef<HTMLDivElement>(null);
+  const [drawerOpen,   setDrawerOpen]   = React.useState(false);
+  const [dropOpen,     setDropOpen]     = React.useState(false);
+  const [searchOpen,   setSearchOpen]   = React.useState(false);
+  const dropRef                         = useRef<HTMLDivElement>(null);
+  const mobileSearchRef                 = useRef<HTMLInputElement>(null);
 
   // Close avatar dropdown on outside click
   useEffect(() => {
@@ -480,6 +483,27 @@ function FeedTopbar({
             )}
           </div>
 
+          {/* Mobile search icon */}
+          <button
+            className="md:hidden"
+            onClick={() => {
+              setSearchOpen(o => !o);
+              if (!searchOpen) setTimeout(() => mobileSearchRef.current?.focus(), 50);
+            }}
+            aria-label="Search"
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              width: 40, height: 40, borderRadius: 10,
+              border: `2px solid ${searchOpen ? SLATE : BORDER}`,
+              background: searchOpen ? SLATE : '#fff',
+              cursor: 'pointer', flexShrink: 0,
+            }}
+          >
+            <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={searchOpen ? '#fff' : SLATE} strokeWidth={2.5} strokeLinecap="round">
+              <circle cx={11} cy={11} r={8}/><path d="m21 21-4.35-4.35"/>
+            </svg>
+          </button>
+
           {/* Mobile hamburger */}
           <button
             className="md:hidden"
@@ -506,25 +530,28 @@ function FeedTopbar({
           </button>
         </div>
 
-        {/* Mobile search row */}
-        <div className="md:hidden" style={{ padding: '0 16px 10px', display: drawerOpen ? 'none' : 'block' }}>
-          <div style={{ position: 'relative' }}>
-            <svg style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#888' }}
-              width={13} height={13} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <circle cx={11} cy={11} r={8}/><path d="m21 21-4.35-4.35"/>
-            </svg>
-            <input
-              value={search} onChange={e => onSearch(e.target.value)}
-              placeholder="Search posts, tags…"
-              style={{
-                width: '100%', paddingLeft: 32, paddingRight: 12, paddingTop: 8, paddingBottom: 8,
-                borderRadius: 8, fontSize: 13, fontWeight: 500,
-                border: `2px solid ${BORDER}`, background: '#f9f9f9',
-                outline: 'none', boxSizing: 'border-box',
-              }}
-            />
+        {/* Mobile search expand row */}
+        {searchOpen && (
+          <div className="md:hidden" style={{ padding: '0 16px 10px' }}>
+            <div style={{ position: 'relative' }}>
+              <svg style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#888' }}
+                width={13} height={13} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <circle cx={11} cy={11} r={8}/><path d="m21 21-4.35-4.35"/>
+              </svg>
+              <input
+                ref={mobileSearchRef}
+                value={search} onChange={e => onSearch(e.target.value)}
+                placeholder="Search posts, tags…"
+                style={{
+                  width: '100%', paddingLeft: 32, paddingRight: 12, paddingTop: 8, paddingBottom: 8,
+                  borderRadius: 8, fontSize: 13, fontWeight: 500,
+                  border: `2px solid ${BORDER}`, background: '#f9f9f9',
+                  outline: 'none', boxSizing: 'border-box',
+                }}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </header>
 
       {/* Mobile drawer */}
@@ -830,10 +857,6 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
 
   return (
     <div className="min-h-screen" style={{ background: PAPER, fontFamily: '"DM Sans", sans-serif', color: SLATE }}>
-
-      {/* ── Topbar ── */}
-      <FeedTopbar viewer={viewer} search={search} onSearch={handleSearch} />
-
 
       {/* ── Main content ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

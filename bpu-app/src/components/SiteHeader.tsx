@@ -71,6 +71,7 @@ export default function SiteHeader() {
       className={`fixed w-full top-0 z-50 bg-hp-bg border-brutal-b transition-transform duration-300 ${
         navUp ? '-translate-y-full' : 'translate-y-0'
       }`}
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-20 items-center">
@@ -113,11 +114,6 @@ export default function SiteHeader() {
               <>
                 <span className="w-px h-5 bg-hp-dark/30 flex-shrink-0" aria-hidden="true" />
                 <div className="flex items-center gap-1.5">
-                  <NavIcon href="/dashboard" label="Dashboard">
-                    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-                    </svg>
-                  </NavIcon>
                   <NavIcon href="/feed" label="Feed">
                     <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
@@ -198,11 +194,6 @@ export default function SiteHeader() {
           <div className="lg:hidden flex items-center gap-2">
             {authUser && (
               <>
-                <a href="/dashboard" aria-label="Dashboard" className="flex items-center justify-center w-9 h-9 rounded-lg border-2 border-hp-dark/20 bg-white hover:bg-hp-dark hover:text-white hover:border-hp-dark transition-colors">
-                  <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-                  </svg>
-                </a>
                 <a href="/feed" aria-label="Feed" className="flex items-center justify-center w-9 h-9 rounded-lg border-2 border-hp-dark/20 bg-white hover:bg-hp-dark hover:text-white hover:border-hp-dark transition-colors">
                   <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
