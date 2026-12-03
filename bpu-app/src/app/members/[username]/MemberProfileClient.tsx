@@ -603,11 +603,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 className="rounded-2xl p-6 sm:p-8 space-y-4"
                 style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
               >
-                <div className="flex justify-between items-center pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                  <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    <span style={{ color: OCHRE }}>◆</span> About & Executive Summary
-                  </h2>
-                  <span className="font-mono text-[10px] font-bold text-gray-500 uppercase">VERIFIED BIO</span>
+                <div className="pb-3 border-b-2" style={{ borderColor: BORDER }}>
+                  <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">About & Executive Summary</h3>
                 </div>
                 <div className="text-sm font-medium text-gray-800 leading-relaxed whitespace-pre-wrap">{m.user_bio}</div>
 
@@ -639,10 +636,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 className="rounded-2xl p-6 sm:p-8 space-y-5"
                 style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
               >
-                <div className="flex justify-between items-center pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                  <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    <span style={{ color: OCHRE }}>◆</span> Verified Badges & Skills
-                  </h2>
+                <div className="pb-3 border-b-2" style={{ borderColor: BORDER }}>
+                  <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">Verified Badges & Skills</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {skills.map(s => (
@@ -684,11 +679,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 className="rounded-2xl p-6 sm:p-8 space-y-6"
                 style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
               >
-                <div className="flex justify-between items-center pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                  <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    <span style={{ color: OCHRE }}>◆</span> Work Experience
-                  </h2>
-                  <span className="font-mono text-[10px] font-bold text-gray-500 uppercase">VERIFIED TIMELINE</span>
+                <div className="pb-3 border-b-2" style={{ borderColor: BORDER }}>
+                  <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">Work Experience</h3>
                 </div>
                 <div className="space-y-8 relative" style={{ paddingLeft: '2rem' }}>
                   <div className="absolute left-3.5 top-0 bottom-0 w-1" style={{ background: BORDER }} />
@@ -719,9 +711,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
               >
                 <div className="pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                  <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    <span style={{ color: OCHRE }}>◆</span> Education & BPU Accredited Training
-                  </h2>
+                  <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">Education & BPU Accredited Training</h3>
                 </div>
                 <div className="space-y-4">
                   {m.educations!.map((edu, i) => (
@@ -760,9 +750,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
               style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
             >
               <div className="flex justify-between items-center pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                  <span style={{ color: OCHRE, fontSize: '1.25rem', lineHeight: 1 }}>&ldquo;&rdquo;</span> Recommendations &amp; Testimonials
-                </h2>
+                <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">Recommendations &amp; Testimonials</h3>
                 {viewer && !isOwner && connectionState === 'connected' && (
                   <button
                     onClick={() => setShowRecommendation(true)}
