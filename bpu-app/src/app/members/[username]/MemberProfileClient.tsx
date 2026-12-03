@@ -612,23 +612,23 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 <div className="text-sm font-medium text-gray-800 leading-relaxed whitespace-pre-wrap">{m.user_bio}</div>
 
                 {/* Stats strip */}
-                <div className="grid grid-cols-3 gap-3 pt-4 border-t-2" style={{ borderColor: `${BORDER}30` }}>
-                  <div className="p-3 text-center rounded-lg" style={{ background: `${PAPER}60`, border: `1px solid ${BORDER}` }}>
-                    <span className="font-black text-xl block" style={{ color: OCHRE, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                      {m.years_of_experience ? `${m.years_of_experience}yr` : '—'}
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t" style={{ borderColor: `${BORDER}30` }}>
+                  {m.years_of_experience && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase" style={{ background: `${OCHRE}18`, border: `1px solid ${OCHRE}44`, color: OCHRE }}>
+                      <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      {m.years_of_experience} yr{Number(m.years_of_experience) !== 1 ? 's' : ''} exp
                     </span>
-                    <span className="font-mono text-[10px] font-bold text-gray-600 uppercase">Experience</span>
-                  </div>
-                  <div className="p-3 text-center rounded-lg" style={{ background: `${PAPER}60`, border: `1px solid ${BORDER}` }}>
-                    <span className="font-black text-xl block" style={{ color: SLATE, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                      {m.certifications?.length ?? 0}
+                  )}
+                  {(m.certifications?.length ?? 0) > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase" style={{ background: `${SLATE}12`, border: `1px solid ${BORDER}`, color: SLATE }}>
+                      <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                      {m.certifications?.length} cert{(m.certifications?.length ?? 0) !== 1 ? 's' : ''}
                     </span>
-                    <span className="font-mono text-[10px] font-bold text-gray-600 uppercase">Certifications</span>
-                  </div>
-                  <div className="p-3 text-center rounded-lg" style={{ background: `${PAPER}60`, border: `1px solid ${BORDER}` }}>
-                    <span className="font-black text-xl block" style={{ color: '#166534', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>100%</span>
-                    <span className="font-mono text-[10px] font-bold text-gray-600 uppercase">BPU Verified</span>
-                  </div>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase" style={{ background: '#dcfce7', border: '1px solid #86efac', color: '#166534' }}>
+                    <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><polyline points="20 6 9 17 4 12"/></svg>
+                    BPU Verified
+                  </span>
                 </div>
               </section>
             )}
