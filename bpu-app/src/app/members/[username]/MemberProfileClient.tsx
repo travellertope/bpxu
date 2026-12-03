@@ -385,24 +385,6 @@ export default function MemberProfileClient({ member: initialMember, username, i
               </h2>
             </div>
 
-            {/* Passport stamp */}
-            <button
-              onClick={() => setShowPassport(true)}
-              className="relative z-10 p-3 rounded-xl flex items-center gap-3 hover:scale-105 transition-transform cursor-pointer"
-              style={{ background: PAPER, border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
-            >
-              <div className="w-10 h-10 flex items-center justify-center text-white rounded" style={{ background: OCHRE, border: '1px solid #000' }}>
-                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="4" width="18" height="16" rx="2"/>
-                  <path d="M9 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/>
-                  <path d="M6 20v-1a6 6 0 0 1 12 0v1"/>
-                </svg>
-              </div>
-              <div className="text-left hidden sm:block">
-                <span className="font-mono font-extrabold text-[11px] block leading-none" style={{ color: SLATE }}>{pNo}</span>
-                <span className="font-mono text-[9px] font-bold uppercase block mt-1" style={{ color: OCHRE }}>CLICK TO SCAN &amp; VERIFY</span>
-              </div>
-            </button>
           </div>
 
           {/* Profile content */}
@@ -591,7 +573,17 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 )}
                 <div className="flex items-center justify-between text-xs font-black uppercase border-t pt-2" style={{ borderColor: `${BORDER}30`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   <span className="text-gray-600">Passport:</span>
-                  <span className="font-mono" style={{ color: OCHRE }}>{pNo}</span>
+                  <button
+                    onClick={() => setShowPassport(true)}
+                    className="flex items-center gap-1.5 font-mono font-extrabold"
+                    style={{ color: OCHRE, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                    title="View & verify passport"
+                  >
+                    {pNo}
+                    <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                  </button>
                 </div>
               </div>
             </div>
