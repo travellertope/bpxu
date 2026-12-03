@@ -271,12 +271,7 @@ export default function ProfileClient({ user }: Props) {
       <InlineCVUpload cvUrl={user.cv_url} cvParsedAt={cvParsedAt} onParsed={() => window.location.reload()} />
 
       {/* ── My Profile accordion group ── */}
-      <div className="flex items-center justify-between mt-2">
-        <p className="section-title">My Profile</p>
-        <button onClick={handleProfileSave} disabled={saving} className="btn btn-amber btn-sm">
-          {saving ? 'Saving…' : 'Save changes'}
-        </button>
-      </div>
+      <p className="section-title mt-2">My Profile</p>
       {saveMsg && <div className={`alert ${saveMsg.type === 'ok' ? 'alert-green' : 'alert-red'} text-sm`}>{saveMsg.text}</div>}
 
       <Accordion label="Account" hint={user.display_name}>
@@ -323,6 +318,9 @@ export default function ProfileClient({ user }: Props) {
             </select>
           </div>
         </div>
+        <div className="flex justify-end pt-3 mt-1 border-t border-border">
+          <button onClick={handleProfileSave} disabled={saving} className="btn btn-amber btn-sm">{saving ? 'Saving…' : 'Save changes'}</button>
+        </div>
       </Accordion>
 
       <Accordion label="Location" hint={[profile.location_city, profile.country_location].filter(Boolean).join(', ') || undefined}>
@@ -350,6 +348,9 @@ export default function ProfileClient({ user }: Props) {
             <label className="field-label">City</label>
             <input className="field-input" value={(editForm.location_city as string) || ''} onChange={e => setEditForm(f => ({ ...f, location_city: e.target.value }))} />
           </div>
+        </div>
+        <div className="flex justify-end pt-3 mt-1 border-t border-border">
+          <button onClick={handleProfileSave} disabled={saving} className="btn btn-amber btn-sm">{saving ? 'Saving…' : 'Save changes'}</button>
         </div>
       </Accordion>
 
@@ -390,6 +391,9 @@ export default function ProfileClient({ user }: Props) {
               <input className="field-input" placeholder="Describe your disability…" value={(editForm.other_disability as string) || ''} onChange={e => setEditForm(f => ({ ...f, other_disability: e.target.value }))} />
             </div>
           )}
+        </div>
+        <div className="flex justify-end pt-3 mt-1 border-t border-border">
+          <button onClick={handleProfileSave} disabled={saving} className="btn btn-amber btn-sm">{saving ? 'Saving…' : 'Save changes'}</button>
         </div>
       </Accordion>
 
@@ -526,6 +530,9 @@ export default function ProfileClient({ user }: Props) {
             </div>
           </div>
         </div>
+        <div className="flex justify-end pt-3 mt-1 border-t border-border">
+          <button onClick={handleProfileSave} disabled={saving} className="btn btn-amber btn-sm">{saving ? 'Saving…' : 'Save changes'}</button>
+        </div>
       </Accordion>
 
       <Accordion label="Career" hint={profile.industryfield_of_expertise || undefined}>
@@ -569,22 +576,23 @@ export default function ProfileClient({ user }: Props) {
             <input className="field-input" placeholder="e.g. React, Product Strategy, SQL" value={(editForm.skills_separate as string) || ''} onChange={e => setEditForm(f => ({ ...f, skills_separate: e.target.value }))} />
           </div>
         </div>
+        <div className="flex justify-end pt-3 mt-1 border-t border-border">
+          <button onClick={handleProfileSave} disabled={saving} className="btn btn-amber btn-sm">{saving ? 'Saving…' : 'Save changes'}</button>
+        </div>
       </Accordion>
 
       <Accordion label="Bio" hint={profile.user_bio ? 'Added' : undefined}>
         <div>
           <label className="field-label">Professional biography</label>
           <textarea className="field-input field-textarea" placeholder="Write a short professional bio…" value={(editForm.user_bio as string) || ''} onChange={e => setEditForm(f => ({ ...f, user_bio: e.target.value }))} />
+        <div className="flex justify-end pt-3 mt-1 border-t border-border">
+          <button onClick={handleProfileSave} disabled={saving} className="btn btn-amber btn-sm">{saving ? 'Saving…' : 'Save changes'}</button>
+        </div>
         </div>
       </Accordion>
 
       {/* ── Work History accordion group ── */}
-      <div className="flex items-center justify-between mt-2">
-        <p className="section-title">Work History &amp; Credentials</p>
-        <button onClick={handleHistorySave} disabled={historySaving} className="btn btn-amber btn-sm">
-          {historySaving ? 'Saving…' : 'Save history'}
-        </button>
-      </div>
+      <p className="section-title mt-2">Work History &amp; Credentials</p>
       {historyMsg && <div className={`alert ${historyMsg.type === 'ok' ? 'alert-green' : 'alert-red'} text-sm`}>{historyMsg.text}</div>}
       {cvParsedAt && <p className="text-xs text-text-3">Populated from your CV on {cvParsedAt}. Edit freely below.</p>}
 
@@ -612,6 +620,9 @@ export default function ProfileClient({ user }: Props) {
               </div>
             ))}
           </div>
+          <div className="flex justify-end pt-3 mt-1 border-t border-border">
+            <button onClick={handleHistorySave} disabled={historySaving} className="btn btn-amber btn-sm">{historySaving ? 'Saving…' : 'Save changes'}</button>
+          </div>
         </div>
       </Accordion>
 
@@ -635,6 +646,9 @@ export default function ProfileClient({ user }: Props) {
               </div>
             ))}
           </div>
+          <div className="flex justify-end pt-3 mt-1 border-t border-border">
+            <button onClick={handleHistorySave} disabled={historySaving} className="btn btn-amber btn-sm">{historySaving ? 'Saving…' : 'Save changes'}</button>
+          </div>
         </div>
       </Accordion>
 
@@ -655,6 +669,9 @@ export default function ProfileClient({ user }: Props) {
                 </div>
               </div>
             ))}
+          </div>
+          <div className="flex justify-end pt-3 mt-1 border-t border-border">
+            <button onClick={handleHistorySave} disabled={historySaving} className="btn btn-amber btn-sm">{historySaving ? 'Saving…' : 'Save changes'}</button>
           </div>
         </div>
       </Accordion>
