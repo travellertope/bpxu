@@ -9,6 +9,57 @@ interface Props {
   user: BPUUser;
 }
 
+function InlineCVUpload({ cvUrl, cvParsedAt, onParsed }: { cvUrl?: string; cvParsedAt: string; onParsed: () => void }) {
+  const [uploading, setUploading] = useState(false);
+  const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleFile = async (file: File) => {
+    if (!file) return;
+    setUploading(true);
+    setMsg(null);
+    try {
+      const form = new FormData();
+      form.append('cv', file);
+      const res = await fetch('/api/member/cv-upload', { method: 'POST', body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed.');
+      setMsg({ type: 'ok', text: 'CV uploaded — profile fields updated.' });
+      setTimeout(onParsed, 1200);
+    } catch (err) {
+      setMsg({ type: 'err', text: err instanceof Error ? err.message : 'Upload failed.' });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="card card-p space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wide text-text-3">CV / Résumé</p>
+        {cvUrl && <a href={cvUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold underline" style={{ color: 'var(--brand)' }}>View current CV</a>}
+      </div>
+      {cvParsedAt
+        ? <p className="text-xs text-text-2">Last parsed {cvParsedAt}. Upload a new PDF to refresh your profile.</p>
+        : <p className="text-xs text-text-2">Upload a PDF CV to auto-fill the fields below.</p>
+      }
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className="btn btn-outline btn-sm inline-flex items-center gap-1.5"
+        >
+          <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          {uploading ? 'Parsing…' : cvUrl ? 'Replace & re-parse' : 'Upload & parse CV'}
+        </button>
+        <input ref={inputRef} type="file" accept=".pdf" className="sr-only"
+          onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ''; }} />
+      </div>
+      {msg && <div className={`alert ${msg.type === 'ok' ? 'alert-green' : 'alert-red'} text-sm`}>{msg.text}</div>}
+    </div>
+  );
+}
+
 export default function ProfileClient({ user }: Props) {
   const isPro = user.is_pro;
 
@@ -188,22 +239,8 @@ export default function ProfileClient({ user }: Props) {
 
       <div className="divider" />
 
-      {/* ── CV Upload & Parse ── */}
-      <div className="card card-p space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-text-3">My CV</p>
-          {user.cv_url && <a href={user.cv_url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold underline" style={{ color: 'var(--brand)' }}>Download current CV</a>}
-        </div>
-        {cvParsedAt ? (
-          <div className="alert alert-green text-sm">CV parsed on {cvParsedAt} — profile fields auto-filled.</div>
-        ) : (
-          <p className="text-sm text-text-2">Upload your CV to auto-fill your profile and unlock AI job matching.</p>
-        )}
-        <a href="/cv-clinic/upload" className="btn btn-outline btn-sm inline-flex items-center gap-2">
-          <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          {user.cv_url ? 'Replace CV' : 'Upload & Parse CV'}
-        </a>
-      </div>
+      {/* ── Inline CV upload & parse ── */}
+      <InlineCVUpload cvUrl={user.cv_url} cvParsedAt={cvParsedAt} onParsed={() => window.location.reload()} />
 
       <div className="divider" />
 
