@@ -349,7 +349,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
   const location = [m.location_city, m.where_in_the_uk, m.country_location !== 'United Kingdom' ? m.country_location : undefined].filter(Boolean).join(', ');
   const skills = (m.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean);
   const topSkills = skills.slice(0, 5);
-  const headline = m.profile_headline || [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ') || `${m.industryfield_of_expertise || m.industry || 'Professional'} • BPU Verified Member`;
+  const headline = m.profile_headline || [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ') || m.industryfield_of_expertise || m.industry || '';
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: PAPER, fontFamily: '"DM Sans", sans-serif', color: SLATE }}>
