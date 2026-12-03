@@ -110,7 +110,7 @@ export default function PassportCard({ user }: Props) {
           <div className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/bpu-logo.png" alt="Black Professionals UK" className="h-8 w-auto" style={{ filter: t.bg === '#111317' || t.bg === '#0A3925' || t.bg === '#C5491F' ? 'brightness(0) invert(1)' : 'none' }} />
-            <span className="text-[10px] font-bold block" style={{ color: t.sub, fontFamily: 'monospace', letterSpacing: '0.1em' }}>VERIFIED DIGITAL PASSPORT</span>
+            <span className="text-[10px] font-bold block" style={{ color: t.sub, fontFamily: 'monospace', letterSpacing: '0.1em' }}>DIGITAL PASSPORT</span>
           </div>
           <span className="font-mono font-extrabold text-[11px] px-2.5 py-1 rounded text-white whitespace-nowrap" style={{ background: ACCENT, border: `1px solid ${t.border}` }}>
             {passportNo}
