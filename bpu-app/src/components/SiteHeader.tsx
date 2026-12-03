@@ -3,6 +3,22 @@
 import { useState, useEffect, useRef } from 'react';
 import { List, CaretDown, User } from '@phosphor-icons/react';
 
+function NavIcon({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      title={label}
+      aria-label={label}
+      className="relative flex items-center justify-center w-9 h-9 rounded-lg border-2 border-hp-dark/20 bg-white hover:border-hp-dark hover:bg-hp-dark hover:text-white transition-colors group"
+    >
+      {children}
+      <span className="pointer-events-none absolute top-full mt-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-bold uppercase tracking-wide bg-hp-dark text-white px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity z-50">
+        {label}
+      </span>
+    </a>
+  );
+}
+
 interface AuthUser {
   id: number;
   display_name: string;
@@ -92,6 +108,35 @@ export default function SiteHeader() {
               Safe Space
             </a>
 
+            {/* Quick-access icons for logged-in users */}
+            {authUser && (
+              <>
+                <span className="w-px h-5 bg-hp-dark/30 flex-shrink-0" aria-hidden="true" />
+                <div className="flex items-center gap-1.5">
+                  <NavIcon href="/dashboard" label="Dashboard">
+                    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                  </NavIcon>
+                  <NavIcon href="/feed" label="Feed">
+                    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                    </svg>
+                  </NavIcon>
+                  <NavIcon href="/members" label="Members">
+                    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+                    </svg>
+                  </NavIcon>
+                  <NavIcon href="/profile" label="My Profile">
+                    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </NavIcon>
+                </div>
+              </>
+            )}
+
             {/* Auth CTA */}
             {authUser === undefined ? (
               /* loading — invisible placeholder keeps layout stable */
@@ -149,8 +194,27 @@ export default function SiteHeader() {
             )}
           </div>
 
-          {/* Mobile hamburger */}
-          <div className="lg:hidden flex items-center">
+          {/* Mobile: quick icons + hamburger */}
+          <div className="lg:hidden flex items-center gap-2">
+            {authUser && (
+              <>
+                <a href="/dashboard" aria-label="Dashboard" className="flex items-center justify-center w-9 h-9 rounded-lg border-2 border-hp-dark/20 bg-white hover:bg-hp-dark hover:text-white hover:border-hp-dark transition-colors">
+                  <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                  </svg>
+                </a>
+                <a href="/feed" aria-label="Feed" className="flex items-center justify-center w-9 h-9 rounded-lg border-2 border-hp-dark/20 bg-white hover:bg-hp-dark hover:text-white hover:border-hp-dark transition-colors">
+                  <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                  </svg>
+                </a>
+                <a href="/members" aria-label="Members" className="flex items-center justify-center w-9 h-9 rounded-lg border-2 border-hp-dark/20 bg-white hover:bg-hp-dark hover:text-white hover:border-hp-dark transition-colors">
+                  <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+                  </svg>
+                </a>
+              </>
+            )}
             <button
               onClick={() => setMenuOpen(o => !o)}
               className="p-2 border-brutal rounded-xl shadow-brutal-sm bg-white"
