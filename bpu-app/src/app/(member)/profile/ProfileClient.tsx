@@ -19,6 +19,11 @@ export default function ProfileClient({ user }: Props) {
   const [photoMsg, setPhotoMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [photoDragOver, setPhotoDragOver] = useState(false);
   const photoInputRef = React.useRef<HTMLInputElement>(null);
+  const [coverUrl, setCoverUrl] = useState<string | null>(user.cover_photo_url ?? null);
+  const [coverUploading, setCoverUploading] = useState(false);
+  const [coverMsg, setCoverMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [coverDragOver, setCoverDragOver] = useState(false);
+  const coverInputRef = React.useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -134,6 +139,36 @@ export default function ProfileClient({ user }: Props) {
       setPhotoMsg({ type: 'err', text: err instanceof Error ? err.message : 'Could not upload photo.' });
     } finally {
       setPhotoUploading(false);
+      URL.revokeObjectURL(localPreview);
+    }
+  };
+
+  const handleCoverUpload = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      setCoverMsg({ type: 'err', text: 'Please select an image file (JPEG, PNG, WebP).' });
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setCoverMsg({ type: 'err', text: 'Cover photo must be under 8 MB.' });
+      return;
+    }
+    const localPreview = URL.createObjectURL(file);
+    setCoverUrl(localPreview);
+    setCoverUploading(true);
+    setCoverMsg(null);
+    try {
+      const fd = new FormData();
+      fd.append('cover_photo', file);
+      const res = await fetch('/api/member/cover-photo', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed.');
+      setCoverUrl(data.cover_photo_url);
+      setCoverMsg({ type: 'ok', text: 'Cover photo updated.' });
+    } catch (err: unknown) {
+      setCoverUrl(user.cover_photo_url ?? null);
+      setCoverMsg({ type: 'err', text: err instanceof Error ? err.message : 'Could not upload cover photo.' });
+    } finally {
+      setCoverUploading(false);
       URL.revokeObjectURL(localPreview);
     }
   };
@@ -416,6 +451,64 @@ export default function ProfileClient({ user }: Props) {
           {photoMsg && (
             <div className={`mt-2 text-xs font-bold ${photoMsg.type === 'ok' ? 'text-green-700' : 'text-red-600'}`}>
               {photoMsg.text}
+            </div>
+          )}
+        </div>
+
+        {/* ── Cover photo uploader ── */}
+        <div>
+          <label className="field-label mb-2">Cover photo</label>
+          <div
+            className={`relative w-full rounded-xl overflow-hidden border-2 border-dashed cursor-pointer transition-colors ${
+              coverDragOver ? 'border-hp-accent bg-amber-50' : 'border-gray-300 hover:border-hp-dark'
+            }`}
+            style={{ aspectRatio: '4/1', minHeight: 80 }}
+            onClick={() => coverInputRef.current?.click()}
+            onDragOver={e => { e.preventDefault(); setCoverDragOver(true); }}
+            onDragLeave={() => setCoverDragOver(false)}
+            onDrop={e => {
+              e.preventDefault();
+              setCoverDragOver(false);
+              const f = e.dataTransfer.files[0];
+              if (f) handleCoverUpload(f);
+            }}
+          >
+            {coverUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={coverUrl} alt="Cover" className="w-full h-full object-cover" />
+            ) : (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center p-4" style={{ background: '#111317' }}>
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#F3ECE0" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <p className="text-xs font-bold text-gray-400">Drop cover photo or click to browse</p>
+                <p className="text-[11px] text-gray-500">JPEG, PNG or WebP · max 8 MB · recommended 1200×300</p>
+              </div>
+            )}
+            {coverUrl && (
+              <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                <span className="text-white text-xs font-bold">Change Cover Photo</span>
+              </div>
+            )}
+            {coverUploading && (
+              <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                <svg className="animate-spin w-6 h-6 text-white" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                </svg>
+              </div>
+            )}
+          </div>
+          <input
+            ref={coverInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            onChange={e => { const f = e.target.files?.[0]; if (f) handleCoverUpload(f); e.target.value = ''; }}
+          />
+          {coverMsg && (
+            <div className={`mt-2 text-xs font-bold ${coverMsg.type === 'ok' ? 'text-green-700' : 'text-red-600'}`}>
+              {coverMsg.text}
             </div>
           )}
         </div>

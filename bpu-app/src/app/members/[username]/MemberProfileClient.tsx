@@ -350,7 +350,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
   const skills = (m.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean);
   const topSkills = skills.slice(0, 5);
   // When WordPress stores "Others (Input below)", use the custom free-text field instead
-  const cleanIndustry = (v?: string | null) => (!v || /others?\s*\(input below\)/i.test(v) ? '' : v);
+  const cleanIndustry = (v?: string | null) => (!v || /^others?$/i.test(v.trim()) || /others?\s*\(input below\)/i.test(v) ? '' : v);
   const industry =
     (/others?\s*\(input below\)/i.test(m.industryfield_of_expertise || '') && m.expertise_not_listed)
       ? m.expertise_not_listed
@@ -369,13 +369,21 @@ export default function MemberProfileClient({ member: initialMember, username, i
         >
           {/* Cover banner */}
           <div
-            className="h-48 sm:h-64 relative flex items-center justify-between p-6 sm:p-10 border-b-4"
+            className="h-28 sm:h-36 relative flex items-center justify-between p-6 sm:p-10 border-b-4"
             style={{ background: SLATE, borderColor: BORDER }}
           >
-            <div
-              className="absolute inset-0 opacity-20"
-              style={{ backgroundImage: 'radial-gradient(#F3ECE0 1px, transparent 1px)', backgroundSize: '16px 16px' }}
-            />
+            {m.cover_photo_url ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.cover_photo_url} alt="Cover" className="absolute inset-0 w-full h-full object-cover" />
+                <div className="absolute inset-0" style={{ background: 'rgba(17,19,23,0.55)' }} />
+              </>
+            ) : (
+              <div
+                className="absolute inset-0 opacity-20"
+                style={{ backgroundImage: 'radial-gradient(#F3ECE0 1px, transparent 1px)', backgroundSize: '16px 16px' }}
+              />
+            )}
             <div className="relative z-10 hidden sm:block space-y-2">
               <span className="inline-block text-white font-bold text-[10px] px-2.5 py-1 uppercase rounded" style={{ background: OCHRE, border: '1px solid #fff', fontFamily: 'monospace' }}>
                 OFFICIAL BPU UK PROFILE
@@ -391,11 +399,11 @@ export default function MemberProfileClient({ member: initialMember, username, i
           <div className="px-6 sm:px-10 pb-8 pt-0 relative">
 
             {/* Avatar + actions row */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 -mt-16 sm:-mt-20 mb-6">
+            <div className="flex flex-row items-end gap-4 -mt-14 sm:-mt-16 mb-6 flex-wrap">
               {/* Avatar */}
-              <div className="relative">
+              <div className="relative flex-shrink-0">
                 <div
-                  className="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl overflow-hidden bg-white"
+                  className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden bg-white"
                   style={{ border: `4px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -404,7 +412,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
               </div>
 
               {/* Action buttons */}
-              <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+              <div className="flex flex-wrap items-center gap-3 pb-1">
                 {viewer && !isOwner && (
                   <>
                     {connectionState === 'not_connected' && (
