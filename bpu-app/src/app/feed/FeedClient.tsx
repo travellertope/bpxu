@@ -268,6 +268,374 @@ function PostCard({
   );
 }
 
+/* ── Feed Topbar ──────────────────────────────────────────── */
+function FeedTopbar({
+  viewer,
+  search,
+  onSearch,
+}: {
+  viewer: BPUUser;
+  search: string;
+  onSearch: (v: string) => void;
+}) {
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [dropOpen,   setDropOpen]   = React.useState(false);
+  const dropRef                     = useRef<HTMLDivElement>(null);
+
+  // Close avatar dropdown on outside click
+  useEffect(() => {
+    function handler(e: MouseEvent) {
+      if (dropRef.current && !dropRef.current.contains(e.target as Node)) setDropOpen(false);
+    }
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  // Close drawer on resize to desktop
+  useEffect(() => {
+    function onResize() { if (window.innerWidth >= 768) setDrawerOpen(false); }
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const initials = viewer.display_name
+    ? viewer.display_name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
+    : viewer.username?.[0]?.toUpperCase() || '?';
+
+  const avatarUrl = viewer.photo_url;
+
+  const NAV_LINKS = [
+    { href: '/dashboard', label: 'Dashboard' },
+    { href: '/members',   label: 'Directory' },
+    { href: '/passport',  label: 'Passports' },
+    { href: '/jobs',      label: 'Jobs' },
+    { href: '/events',    label: 'Events' },
+  ];
+
+  return (
+    <>
+      <header style={{
+        position: 'sticky', top: 0, zIndex: 100,
+        background: '#fff',
+        borderBottom: `2px solid ${BORDER}`,
+      }}>
+        <div style={{
+          maxWidth: 1280, margin: '0 auto',
+          padding: '0 16px',
+          height: 60,
+          display: 'flex', alignItems: 'center', gap: 12,
+        }}>
+          {/* Logo */}
+          <a href="/" style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/bpu-logo.png" alt="Black Professionals UK" style={{ height: 36, width: 'auto' }} />
+          </a>
+
+          {/* Desktop search */}
+          <div className="hidden md:flex" style={{ position: 'relative', marginLeft: 8 }}>
+            <svg style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#888' }}
+              width={13} height={13} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <circle cx={11} cy={11} r={8}/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input
+              value={search} onChange={e => onSearch(e.target.value)}
+              placeholder="Search posts, tags…"
+              style={{
+                paddingLeft: 32, paddingRight: 12, paddingTop: 7, paddingBottom: 7,
+                borderRadius: 8, fontSize: 12, fontWeight: 500,
+                border: `2px solid ${BORDER}`, background: '#f9f9f9', width: 200,
+                outline: 'none',
+              }}
+            />
+          </div>
+
+          {/* Spacer */}
+          <div style={{ flex: 1 }} />
+
+          {/* Desktop nav links */}
+          <nav className="hidden md:flex" style={{ alignItems: 'center', gap: 4 }}>
+            {NAV_LINKS.map(l => (
+              <a key={l.href} href={l.href}
+                style={{
+                  padding: '6px 10px', borderRadius: 8,
+                  fontWeight: 700, fontSize: 13, color: SLATE,
+                  textDecoration: 'none',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = '#f4f4f4')}
+                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Avatar + dropdown */}
+          <div ref={dropRef} style={{ position: 'relative', flexShrink: 0 }}>
+            <button
+              onClick={() => setDropOpen(o => !o)}
+              aria-label="Account menu"
+              style={{
+                display: 'flex', alignItems: 'center', gap: 7,
+                background: '#fff',
+                border: `2px solid ${BORDER}`,
+                borderRadius: 999,
+                padding: '4px 10px 4px 4px',
+                cursor: 'pointer',
+                boxShadow: dropOpen ? `3px 3px 0 ${BORDER}` : '1px 1px 0 rgba(0,0,0,0.12)',
+                transition: 'box-shadow 0.15s',
+              }}
+            >
+              {/* Avatar */}
+              <div style={{
+                width: 32, height: 32, borderRadius: '50%',
+                overflow: 'hidden', flexShrink: 0,
+                border: `2px solid ${BORDER}`,
+                background: SLATE,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarUrl} alt={viewer.display_name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  <span style={{ color: '#fff', fontSize: 12, fontWeight: 900 }}>{initials}</span>
+                )}
+              </div>
+              {/* Name — hidden on mobile */}
+              <span className="hidden sm:block" style={{ fontWeight: 800, fontSize: 13, color: SLATE, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {viewer.display_name?.split(' ')[0] || viewer.username}
+              </span>
+              {/* Caret */}
+              <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={SLATE} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"
+                style={{ transform: dropOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s', flexShrink: 0 }}>
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            {dropOpen && (
+              <div style={{
+                position: 'absolute', right: 0, top: 'calc(100% + 8px)',
+                width: 220,
+                background: '#fff',
+                border: `2px solid ${BORDER}`,
+                borderRadius: 14,
+                boxShadow: `5px 5px 0 ${BORDER}`,
+                overflow: 'hidden',
+                zIndex: 200,
+              }}>
+                {/* Profile header */}
+                <div style={{ padding: '14px 16px 12px', borderBottom: `2px solid ${BORDER}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{
+                    width: 40, height: 40, borderRadius: '50%', overflow: 'hidden', flexShrink: 0,
+                    border: `2px solid ${BORDER}`, background: SLATE,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    {avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={avatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <span style={{ color: '#fff', fontSize: 14, fontWeight: 900 }}>{initials}</span>
+                    )}
+                  </div>
+                  <div style={{ overflow: 'hidden' }}>
+                    <p style={{ margin: 0, fontWeight: 800, fontSize: 13, color: SLATE, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {viewer.display_name}
+                    </p>
+                    <p style={{ margin: 0, fontSize: 11, color: '#888', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {viewer.email}
+                    </p>
+                  </div>
+                </div>
+
+                {[
+                  { href: '/dashboard', label: 'Dashboard' },
+                  { href: `/members/${encodeURIComponent(viewer.username)}`, label: 'My Public Profile' },
+                  { href: '/profile', label: 'Edit Profile' },
+                  { href: '/cv-clinic', label: 'AI CV Review' },
+                ].map(item => (
+                  <a key={item.href} href={item.href}
+                    style={{
+                      display: 'block', padding: '10px 16px',
+                      fontWeight: 700, fontSize: 13, color: SLATE,
+                      textDecoration: 'none',
+                      borderBottom: `1px solid rgba(30,34,41,0.08)`,
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.background = '#f4f4f4')}
+                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+                <a href="/api/auth/logout"
+                  style={{
+                    display: 'block', padding: '10px 16px',
+                    fontWeight: 700, fontSize: 13, color: '#dc2626',
+                    textDecoration: 'none',
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.background = '#dc2626'; e.currentTarget.style.color = '#fff'; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#dc2626'; }}
+                >
+                  Sign out
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* Mobile hamburger */}
+          <button
+            className="md:hidden"
+            onClick={() => setDrawerOpen(o => !o)}
+            aria-label="Open menu"
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              width: 40, height: 40, borderRadius: 10,
+              border: `2px solid ${BORDER}`,
+              background: '#fff',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            {drawerOpen ? (
+              <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={SLATE} strokeWidth={2.5} strokeLinecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            ) : (
+              <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={SLATE} strokeWidth={2.5} strokeLinecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+              </svg>
+            )}
+          </button>
+        </div>
+
+        {/* Mobile search row */}
+        <div className="md:hidden" style={{ padding: '0 16px 10px', display: drawerOpen ? 'none' : 'block' }}>
+          <div style={{ position: 'relative' }}>
+            <svg style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#888' }}
+              width={13} height={13} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <circle cx={11} cy={11} r={8}/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input
+              value={search} onChange={e => onSearch(e.target.value)}
+              placeholder="Search posts, tags…"
+              style={{
+                width: '100%', paddingLeft: 32, paddingRight: 12, paddingTop: 8, paddingBottom: 8,
+                borderRadius: 8, fontSize: 13, fontWeight: 500,
+                border: `2px solid ${BORDER}`, background: '#f9f9f9',
+                outline: 'none', boxSizing: 'border-box',
+              }}
+            />
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile drawer */}
+      {drawerOpen && (
+        <>
+          <div
+            style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(0,0,0,0.4)' }}
+            onClick={() => setDrawerOpen(false)}
+            aria-hidden
+          />
+          <div style={{
+            position: 'fixed', top: 0, right: 0, bottom: 0,
+            width: 280, zIndex: 95,
+            background: '#fff',
+            borderLeft: `2px solid ${BORDER}`,
+            boxShadow: `-6px 0 24px rgba(0,0,0,0.15)`,
+            display: 'flex', flexDirection: 'column',
+            overflowY: 'auto',
+          }}>
+            {/* Drawer header */}
+            <div style={{
+              padding: '16px', borderBottom: `2px solid ${BORDER}`,
+              display: 'flex', alignItems: 'center', gap: 12,
+            }}>
+              <div style={{
+                width: 44, height: 44, borderRadius: '50%', overflow: 'hidden', flexShrink: 0,
+                border: `2px solid ${BORDER}`, background: SLATE,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  <span style={{ color: '#fff', fontSize: 16, fontWeight: 900 }}>{initials}</span>
+                )}
+              </div>
+              <div style={{ flex: 1, overflow: 'hidden' }}>
+                <p style={{ margin: 0, fontWeight: 800, fontSize: 14, color: SLATE, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {viewer.display_name}
+                </p>
+                <p style={{ margin: 0, fontSize: 11, color: '#888' }}>
+                  {viewer.is_pro ? '⭐ Pro Member' : 'Verified Member'}
+                </p>
+              </div>
+              <button onClick={() => setDrawerOpen(false)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: '#888' }}>
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            {/* Nav links */}
+            <nav style={{ flex: 1 }}>
+              {[
+                { href: '/dashboard',  label: 'Dashboard',        icon: '🏠' },
+                { href: '/feed',       label: 'Community Feed',    icon: '📣' },
+                { href: '/members',    label: 'Directory',         icon: '👥' },
+                { href: '/passport',   label: 'Passports',         icon: '🪪' },
+                { href: '/jobs',       label: 'Jobs',              icon: '💼' },
+                { href: '/events',     label: 'Events',            icon: '📅' },
+                { href: '/cv-clinic',  label: 'AI CV Review',      icon: '✨' },
+              ].map(item => (
+                <a key={item.href} href={item.href}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 12,
+                    padding: '14px 20px',
+                    fontWeight: 700, fontSize: 14, color: SLATE,
+                    textDecoration: 'none',
+                    borderBottom: `1px solid rgba(30,34,41,0.08)`,
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.background = '#f4f4f4')}
+                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                >
+                  <span style={{ fontSize: 18 }}>{item.icon}</span>
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            {/* Drawer footer */}
+            <div style={{ padding: 16, borderTop: `2px solid ${BORDER}`, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <a href={`/members/${encodeURIComponent(viewer.username)}`}
+                style={{
+                  display: 'block', textAlign: 'center', padding: '11px 16px',
+                  fontWeight: 800, fontSize: 13, color: SLATE,
+                  border: `2px solid ${BORDER}`, borderRadius: 10,
+                  textDecoration: 'none',
+                  boxShadow: `3px 3px 0 ${BORDER}`,
+                }}
+              >
+                View My Profile
+              </a>
+              <a href="/api/auth/logout"
+                style={{
+                  display: 'block', textAlign: 'center', padding: '11px 16px',
+                  fontWeight: 800, fontSize: 13, color: '#dc2626',
+                  border: `2px solid #dc2626`, borderRadius: 10,
+                  textDecoration: 'none',
+                }}
+              >
+                Sign out
+              </a>
+            </div>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
 /* ════════════════════════════════════════════════════════════ */
 export default function FeedClient({ viewer, initialPosts }: Props) {
   const [posts, setPosts] = useState<FeedPost[]>(initialPosts);
@@ -452,35 +820,8 @@ export default function FeedClient({ viewer, initialPosts }: Props) {
     <div className="min-h-screen" style={{ background: PAPER, fontFamily: '"DM Sans", sans-serif', color: SLATE }}>
 
       {/* ── Topbar ── */}
-      <header className="topbar" style={{ borderBottom: `2px solid ${BORDER}` }}>
-        <div className="topbar-inner">
-          <a href="/" className="topbar-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://blackprofessionals.uk/wp-content/uploads/2025/03/bpu_logo-.png" alt="Black Professionals UK" />
-          </a>
-          <div className="flex items-center gap-3 flex-1 justify-end">
-            {/* Search in header */}
-            <div className="relative hidden sm:flex items-center">
-              <svg className="absolute left-3 text-gray-400" width={13} height={13} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <circle cx={11} cy={11} r={8}/><path d="m21 21-4.35-4.35"/>
-              </svg>
-              <input
-                value={search} onChange={e => handleSearch(e.target.value)}
-                placeholder="Search posts, tags…"
-                className="pl-8 pr-3 py-1.5 rounded-lg text-xs font-medium focus:outline-none"
-                style={{ border: `2px solid ${BORDER}`, background: '#fff', width: 200 }} />
-            </div>
-            <nav className="flex items-center gap-2">
-              <a href="/members" className="btn btn-ghost btn-sm hidden sm:inline-flex">Directory</a>
-              <a href="/passport" className="btn btn-ghost btn-sm hidden md:inline-flex">Passports</a>
-              <a href="/dashboard" className="btn btn-ghost btn-sm hidden sm:inline-flex">Dashboard</a>
-              {viewer && (
-                <a href={`/members/${encodeURIComponent(viewer.username)}`} className="btn btn-ghost btn-sm">Profile</a>
-              )}
-            </nav>
-          </div>
-        </div>
-      </header>
+      <FeedTopbar viewer={viewer} search={search} onSearch={handleSearch} />
+
 
       {/* ── Main content ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
