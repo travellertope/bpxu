@@ -534,12 +534,6 @@ export default function MemberProfileClient({ member: initialMember, username, i
                   <h1 className="font-black text-3xl sm:text-4xl uppercase tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                     {name}
                   </h1>
-                  <span
-                    className="font-mono font-extrabold text-[10px] px-2.5 py-1 rounded uppercase"
-                    style={{ border: `1px solid ${SLATE}`, background: PAPER }}
-                  >
-                    {status}
-                  </span>
                 </div>
                 <p className="font-bold text-base sm:text-lg text-gray-800 leading-snug">{headline}</p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-gray-600 pt-1">
