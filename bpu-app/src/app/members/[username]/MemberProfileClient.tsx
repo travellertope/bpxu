@@ -349,7 +349,13 @@ export default function MemberProfileClient({ member: initialMember, username, i
   const location = [m.location_city, m.where_in_the_uk, m.country_location !== 'United Kingdom' ? m.country_location : undefined].filter(Boolean).join(', ');
   const skills = (m.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean);
   const topSkills = skills.slice(0, 5);
-  const headline = m.profile_headline || [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ') || `${m.industryfield_of_expertise || m.industry || 'Professional'} • BPU Verified Member`;
+  // When WordPress stores "Others (Input below)", use the custom free-text field instead
+  const cleanIndustry = (v?: string | null) => (!v || /others?\s*\(input below\)/i.test(v) ? '' : v);
+  const industry =
+    (/others?\s*\(input below\)/i.test(m.industryfield_of_expertise || '') && m.expertise_not_listed)
+      ? m.expertise_not_listed
+      : cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
+  const headline = m.profile_headline || [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ') || industry || '';
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: PAPER, fontFamily: '"DM Sans", sans-serif', color: SLATE }}>
@@ -379,20 +385,6 @@ export default function MemberProfileClient({ member: initialMember, username, i
               </h2>
             </div>
 
-            {/* Passport stamp */}
-            <button
-              onClick={() => setShowPassport(true)}
-              className="relative z-10 p-3 rounded-xl flex items-center gap-3 hover:scale-105 transition-transform cursor-pointer"
-              style={{ background: PAPER, border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
-            >
-              <div className="w-10 h-10 flex items-center justify-center text-white rounded" style={{ background: OCHRE, border: '1px solid #000', fontSize: '1.2rem' }}>
-                ⬛
-              </div>
-              <div className="text-left hidden sm:block">
-                <span className="font-mono font-extrabold text-[11px] block leading-none" style={{ color: SLATE }}>{pNo}</span>
-                <span className="font-mono text-[9px] font-bold uppercase block mt-1" style={{ color: OCHRE }}>CLICK TO SCAN & VERIFY ↗</span>
-              </div>
-            </button>
           </div>
 
           {/* Profile content */}
@@ -409,13 +401,6 @@ export default function MemberProfileClient({ member: initialMember, username, i
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={avatarUrl(member, username)} alt={name} className="w-full h-full object-cover" />
                 </div>
-                <span
-                  className="absolute -bottom-2 -right-2 p-2 rounded-lg text-white"
-                  style={{ background: OCHRE, border: `2px solid ${SLATE}`, boxShadow: `3px 3px 0 ${BORDER}` }}
-                  title="Verified BPU Member"
-                >
-                  ✓
-                </span>
               </div>
 
               {/* Action buttons */}
@@ -428,7 +413,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                         className="flex-1 md:flex-initial px-6 py-3 text-xs font-black uppercase rounded-xl text-white flex items-center justify-center gap-2"
                         style={{ background: SLATE, border: `3px solid ${BORDER}`, boxShadow: `4px 4px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
                       >
-                        + Connect on BPU
+                        Connect
                       </button>
                     )}
                     {connectionState === 'pending' && (
@@ -497,7 +482,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
                         className="px-5 py-3 text-xs font-bold uppercase rounded-xl flex items-center gap-2"
                         style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `4px 4px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', color: OCHRE }}
                       >
-                        🤝 Book Mentorship ↗
+                        Book Mentorship
+                        <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                       </Link>
                     )}
                   </>
@@ -520,14 +506,6 @@ export default function MemberProfileClient({ member: initialMember, username, i
                     </Link>
                   </>
                 )}
-                <button
-                  onClick={() => setShowPassport(true)}
-                  className="p-3 rounded-xl"
-                  style={{ background: PAPER, border: `3px solid ${BORDER}`, boxShadow: `4px 4px 0 ${BORDER}` }}
-                  title="View Official Passport"
-                >
-                  🪪
-                </button>
               </div>
             </div>
 
@@ -538,12 +516,6 @@ export default function MemberProfileClient({ member: initialMember, username, i
                   <h1 className="font-black text-3xl sm:text-4xl uppercase tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                     {name}
                   </h1>
-                  <span
-                    className="font-mono font-extrabold text-[10px] px-2.5 py-1 rounded uppercase"
-                    style={{ border: `1px solid ${SLATE}`, background: PAPER }}
-                  >
-                    {status}
-                  </span>
                 </div>
                 <p className="font-bold text-base sm:text-lg text-gray-800 leading-snug">{headline}</p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-gray-600 pt-1">
@@ -601,7 +573,17 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 )}
                 <div className="flex items-center justify-between text-xs font-black uppercase border-t pt-2" style={{ borderColor: `${BORDER}30`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   <span className="text-gray-600">Passport:</span>
-                  <span className="font-mono" style={{ color: OCHRE }}>{pNo}</span>
+                  <button
+                    onClick={() => setShowPassport(true)}
+                    className="flex items-center gap-1.5 font-mono font-extrabold"
+                    style={{ color: OCHRE, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                    title="View & verify passport"
+                  >
+                    {pNo}
+                    <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                  </button>
                 </div>
               </div>
             </div>
@@ -621,32 +603,29 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 className="rounded-2xl p-6 sm:p-8 space-y-4"
                 style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
               >
-                <div className="flex justify-between items-center pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                  <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    <span style={{ color: OCHRE }}>◆</span> About & Executive Summary
-                  </h2>
-                  <span className="font-mono text-[10px] font-bold text-gray-500 uppercase">VERIFIED BIO</span>
+                <div className="pb-3 border-b-2" style={{ borderColor: BORDER }}>
+                  <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">About & Executive Summary</h3>
                 </div>
                 <div className="text-sm font-medium text-gray-800 leading-relaxed whitespace-pre-wrap">{m.user_bio}</div>
 
                 {/* Stats strip */}
-                <div className="grid grid-cols-3 gap-3 pt-4 border-t-2" style={{ borderColor: `${BORDER}30` }}>
-                  <div className="p-3 text-center rounded-lg" style={{ background: `${PAPER}60`, border: `1px solid ${BORDER}` }}>
-                    <span className="font-black text-xl block" style={{ color: OCHRE, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                      {m.years_of_experience ? `${m.years_of_experience}yr` : '—'}
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t" style={{ borderColor: `${BORDER}30` }}>
+                  {m.years_of_experience && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase" style={{ background: `${OCHRE}18`, border: `1px solid ${OCHRE}44`, color: OCHRE }}>
+                      <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      {m.years_of_experience} yr{Number(m.years_of_experience) !== 1 ? 's' : ''} exp
                     </span>
-                    <span className="font-mono text-[10px] font-bold text-gray-600 uppercase">Experience</span>
-                  </div>
-                  <div className="p-3 text-center rounded-lg" style={{ background: `${PAPER}60`, border: `1px solid ${BORDER}` }}>
-                    <span className="font-black text-xl block" style={{ color: SLATE, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                      {m.certifications?.length ?? 0}
+                  )}
+                  {(m.certifications?.length ?? 0) > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase" style={{ background: `${SLATE}12`, border: `1px solid ${BORDER}`, color: SLATE }}>
+                      <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                      {m.certifications?.length} cert{(m.certifications?.length ?? 0) !== 1 ? 's' : ''}
                     </span>
-                    <span className="font-mono text-[10px] font-bold text-gray-600 uppercase">Certifications</span>
-                  </div>
-                  <div className="p-3 text-center rounded-lg" style={{ background: `${PAPER}60`, border: `1px solid ${BORDER}` }}>
-                    <span className="font-black text-xl block" style={{ color: '#166534', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>100%</span>
-                    <span className="font-mono text-[10px] font-bold text-gray-600 uppercase">BPU Verified</span>
-                  </div>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase" style={{ background: '#dcfce7', border: '1px solid #86efac', color: '#166534' }}>
+                    <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><polyline points="20 6 9 17 4 12"/></svg>
+                    BPU Verified
+                  </span>
                 </div>
               </section>
             )}
@@ -657,10 +636,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 className="rounded-2xl p-6 sm:p-8 space-y-5"
                 style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
               >
-                <div className="flex justify-between items-center pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                  <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    <span style={{ color: OCHRE }}>◆</span> Verified Badges & Skills
-                  </h2>
+                <div className="pb-3 border-b-2" style={{ borderColor: BORDER }}>
+                  <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">Verified Badges & Skills</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {skills.map(s => (
@@ -702,11 +679,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 className="rounded-2xl p-6 sm:p-8 space-y-6"
                 style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
               >
-                <div className="flex justify-between items-center pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                  <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    <span style={{ color: OCHRE }}>◆</span> Work Experience
-                  </h2>
-                  <span className="font-mono text-[10px] font-bold text-gray-500 uppercase">VERIFIED TIMELINE</span>
+                <div className="pb-3 border-b-2" style={{ borderColor: BORDER }}>
+                  <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">Work Experience</h3>
                 </div>
                 <div className="space-y-8 relative" style={{ paddingLeft: '2rem' }}>
                   <div className="absolute left-3.5 top-0 bottom-0 w-1" style={{ background: BORDER }} />
@@ -737,9 +711,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
               >
                 <div className="pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                  <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    <span style={{ color: OCHRE }}>◆</span> Education & BPU Accredited Training
-                  </h2>
+                  <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">Education & BPU Accredited Training</h3>
                 </div>
                 <div className="space-y-4">
                   {m.educations!.map((edu, i) => (
@@ -778,9 +750,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
               style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}` }}
             >
               <div className="flex justify-between items-center pb-3 border-b-2" style={{ borderColor: BORDER }}>
-                <h2 className="font-black text-xl uppercase flex items-center gap-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                  <span style={{ color: OCHRE, fontSize: '1.25rem', lineHeight: 1 }}>&ldquo;&rdquo;</span> Recommendations &amp; Testimonials
-                </h2>
+                <h3 className="font-mono font-bold text-[10px] uppercase tracking-widest text-gray-500">Recommendations &amp; Testimonials</h3>
                 {viewer && !isOwner && connectionState === 'connected' && (
                   <button
                     onClick={() => setShowRecommendation(true)}
@@ -800,7 +770,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                       className="font-black text-xs uppercase px-4 py-2 rounded text-white mt-2"
                       style={{ background: OCHRE, border: `3px solid ${BORDER}`, boxShadow: `3px 3px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
                     >
-                      Be the first to recommend {name.split(' ')[0]} ↗
+                      Be the first to recommend {name.split(' ')[0]}
                     </button>
                   )}
                   {viewer && !isOwner && connectionState !== 'connected' && (
@@ -809,7 +779,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                       className="font-black text-xs uppercase px-4 py-2 rounded mt-2"
                       style={{ background: '#fff', border: `3px solid ${BORDER}`, boxShadow: `3px 3px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', color: SLATE }}
                     >
-                      Connect to write a recommendation ↗
+                      Connect to write a recommendation
                     </button>
                   )}
                 </div>
@@ -868,7 +838,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 className="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider text-white"
                 style={{ background: OCHRE, border: `3px solid ${BORDER}`, boxShadow: `4px 4px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
               >
-                Expand Official Passport Card ↗
+                Expand Official Passport Card
               </button>
 
               {isOwner && (
@@ -897,7 +867,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
                   style={{ background: PAPER, border: `2px solid ${BORDER}` }}
                 >
                   <span className="w-8 h-8 flex items-center justify-center rounded text-white font-black text-xs" style={{ background: '#0077B5' }}>in</span>
-                  LinkedIn Profile ↗
+                  LinkedIn Profile
+                  <svg style={{ marginLeft: 'auto' }} width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                 </a>
               </div>
             )}
@@ -965,7 +936,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => { setShowMessage(false); setMsgError(null); }} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Cancel</button>
             <button type="submit" disabled={msgSending} className="px-6 py-2 rounded font-black text-xs uppercase text-white" style={{ background: OCHRE, border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', opacity: msgSending ? 0.7 : 1 }}>
-              {msgSending ? 'Sending…' : 'Send ↗'}
+              {msgSending ? 'Sending…' : 'Send'}
             </button>
           </div>
         </form>
@@ -974,20 +945,86 @@ export default function MemberProfileClient({ member: initialMember, username, i
       {/* Passport verify modal */}
       <Modal id="modal-passport" open={showPassport} onClose={() => setShowPassport(false)}>
         <ModalHeader title="Verified Credential Scanner" onClose={() => setShowPassport(false)} />
-        <div className="p-6 space-y-5 text-center">
-          <div className="p-6 rounded-xl space-y-4" style={{ background: PAPER, border: `3px solid ${BORDER}` }}>
-            <div className="w-36 h-36 bg-white border-2 border-black mx-auto p-2 flex items-center justify-center">
-              <QRCode value={profileUrl} size={120} fgColor={SLATE} bgColor="#ffffff" />
+        <div className="p-4 space-y-4">
+          {/* Rich passport card */}
+          <div
+            className="rounded-xl overflow-hidden"
+            style={{ background: PAPER, color: SLATE, border: `4px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+          >
+            {/* Header */}
+            <div className="flex justify-between items-center px-5 py-3" style={{ borderBottom: `2px solid ${BORDER}` }}>
+              <div className="flex items-center gap-2.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/bpu-logo.png" alt="Black Professionals UK" className="h-7 w-auto" />
+                <span className="font-mono font-bold text-[10px] uppercase tracking-widest" style={{ color: `${SLATE}88` }}>VERIFIED DIGITAL PASSPORT</span>
+              </div>
+              <span className="font-mono font-extrabold text-[11px] px-2.5 py-1 rounded text-white" style={{ background: OCHRE, border: `1px solid ${BORDER}` }}>{pNo}</span>
             </div>
-            <div className="space-y-1">
-              <h3 className="font-black text-lg uppercase" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{name}</h3>
-              <p className="font-bold text-xs text-gray-600">{m.job_title || m.industryfield_of_expertise || 'Professional'}</p>
-              <span className="font-mono font-extrabold text-xs block pt-1" style={{ color: OCHRE }}>{pNo}</span>
+            {/* Body */}
+            <div className="p-5 grid grid-cols-12 gap-4 items-center">
+              <div className="col-span-4">
+                <div className="aspect-square rounded overflow-hidden" style={{ border: `2px solid ${BORDER}` }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={avatarUrl(member, username)} alt={name} className="w-full h-full object-cover" />
+                </div>
+              </div>
+              <div className="col-span-8 space-y-1.5">
+                <span className="inline-block font-mono font-extrabold text-[10px] uppercase px-2 py-0.5 rounded text-white" style={{ background: OCHRE, border: `1px solid ${BORDER}` }}>
+                  {status}
+                </span>
+                <h2 className="font-black text-xl uppercase tracking-tight leading-none">{name}</h2>
+                <p className="font-bold text-sm leading-snug" style={{ color: `${SLATE}88` }}>
+                  {m.job_title}{m.current_employer ? <span> · {m.current_employer}</span> : null}
+                </p>
+                {m.profile_headline && (
+                  <p className="text-xs italic leading-snug" style={{ color: `${SLATE}88` }}>&ldquo;{m.profile_headline}&rdquo;</p>
+                )}
+                <div className="pt-1.5 text-[11px] space-y-0.5" style={{ borderTop: `1px solid ${BORDER}40`, fontFamily: 'monospace' }}>
+                  {location && <div><span style={{ color: `${SLATE}66` }}>LOC: </span><strong>{location}</strong></div>}
+                  {industry && <div><span style={{ color: `${SLATE}66` }}>SEC: </span><strong>{industry}</strong></div>}
+                </div>
+              </div>
             </div>
-            <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] font-bold" style={{ color: '#166534' }}>
-              ✓ AUTHENTICATED BPU UNITED KINGDOM RECORD
+            {/* Skills badges */}
+            {topSkills.length > 0 && (
+              <div className="px-5 pb-4 space-y-1.5">
+                <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>VERIFIED SKILLS & ROLES:</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {topSkills.slice(0, 4).map(b => (
+                    <span key={b} className="font-mono text-[10px] font-bold px-2 py-0.5 rounded" style={{ border: `1px solid ${BORDER}`, background: 'rgba(0,0,0,0.05)' }}>
+                      {b}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {/* Footer */}
+            <div className="px-5 pt-4 pb-5 flex justify-between items-end gap-4" style={{ borderTop: `2px solid ${BORDER}` }}>
+              <div className="space-y-1">
+                {(m.years_of_experience || (m.certifications?.length ?? 0) > 0) && (
+                  <>
+                    <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>VERIFIED IMPACT:</span>
+                    <p className="font-black text-xs leading-tight">
+                      {[
+                        m.years_of_experience ? `${m.years_of_experience} Yr${Number(m.years_of_experience) !== 1 ? 's' : ''} Exp` : null,
+                        (m.certifications?.length ?? 0) > 0 ? `${m.certifications!.length} Cert${m.certifications!.length !== 1 ? 's' : ''}` : null,
+                      ].filter(Boolean).join(' • ')}
+                    </p>
+                  </>
+                )}
+                <div className="flex items-center gap-1 font-mono text-[9px] font-bold pt-1" style={{ color: '#166534' }}>
+                  ✓ AUTHENTICATED BPU UNITED KINGDOM RECORD
+                </div>
+              </div>
+              <div className="flex-shrink-0 text-center">
+                <div className="w-14 h-14 p-1 flex items-center justify-center" style={{ background: '#fff', border: `1px solid ${BORDER}` }}>
+                  <QRCode value={profileUrl} size={48} fgColor={SLATE} bgColor="#ffffff" />
+                </div>
+                <span className="font-mono text-[8px] font-bold uppercase block mt-0.5" style={{ color: `${SLATE}66` }}>VERIFY</span>
+              </div>
             </div>
           </div>
+          {/* Actions */}
           <div className="flex gap-2">
             <button
               onClick={() => { navigator.clipboard?.writeText(profileUrl); openToast('Profile link copied!'); setShowPassport(false); }}
@@ -1061,7 +1098,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
             </div>
             <div>
               <span className="font-black text-xs uppercase block" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{name}</span>
-              <span className="text-gray-600 block leading-tight">{m.job_title || m.industryfield_of_expertise || 'BPU Member'}</span>
+              <span className="text-gray-600 block leading-tight">{m.job_title || industry || 'BPU Member'}</span>
             </div>
           </div>
           <div>
@@ -1093,7 +1130,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setShowConnect(false)} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Cancel</button>
             <button type="submit" disabled={connectSubmitting} className="px-6 py-2 rounded font-black text-xs uppercase text-white" style={{ background: SLATE, border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', opacity: connectSubmitting ? 0.7 : 1 }}>
-              {connectSubmitting ? 'Sending…' : 'Send Invitation ↗'}
+              {connectSubmitting ? 'Sending…' : 'Send Invitation'}
             </button>
           </div>
         </form>
@@ -1159,7 +1196,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => { setShowRecommendation(false); setRecError(null); }} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Cancel</button>
             <button type="submit" disabled={recSubmitting || recText.length < 50} className="px-6 py-2 rounded font-black text-xs uppercase text-white" style={{ background: OCHRE, border: `3px solid ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif', opacity: (recSubmitting || recText.length < 50) ? 0.6 : 1 }}>
-              {recSubmitting ? 'Publishing…' : 'Publish Recommendation ↗'}
+              {recSubmitting ? 'Publishing…' : 'Publish Recommendation'}
             </button>
           </div>
         </form>

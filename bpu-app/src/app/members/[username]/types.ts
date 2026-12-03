@@ -45,6 +45,7 @@ export interface PublicMemberProfile {
   /* Career */
   industry?: string;
   industryfield_of_expertise?: string;
+  expertise_not_listed?: string;
   years_of_experience?: string;
   skills_separate?: string;
   level_of_education?: string;
