@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { BPUUser, ACFProfile } from '@/lib/auth';
 import { JobListing, CourseItem, CVReview, EventItem } from '@/lib/api';
 
@@ -51,6 +51,46 @@ const NAV_SECTIONS = [
     ],
   },
 ];
+
+function QuickAccess() {
+  const [open, setOpen] = useState<Record<string, boolean>>(
+    Object.fromEntries(NAV_SECTIONS.map(s => [s.label, true]))
+  );
+  const toggle = (label: string) => setOpen(o => ({ ...o, [label]: !o[label] }));
+
+  return (
+    <div className="card card-p space-y-3">
+      <p className="section-title">Quick Access</p>
+      {NAV_SECTIONS.map(sec => (
+        <div key={sec.label} className="border border-border rounded-xl overflow-hidden">
+          <button
+            onClick={() => toggle(sec.label)}
+            className="w-full flex items-center justify-between px-3 py-2 bg-transparent hover:bg-black/5 transition-colors"
+          >
+            <span className="text-[10px] font-black uppercase tracking-widest text-text-3">{sec.label}</span>
+            <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}
+              strokeLinecap="round" strokeLinejoin="round"
+              style={{ transform: open[sec.label] ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', color: 'var(--text-3)' }}>
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          {open[sec.label] && (
+            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 p-2 pt-1">
+              {sec.items.map(item => (
+                <a key={item.href} href={item.href}
+                  className="flex flex-col items-center gap-1 p-2 rounded-xl border border-border hover:border-brand hover:bg-brand/5 transition-colors text-center"
+                  style={{ textDecoration: 'none', color: 'inherit' }}>
+                  <span className="text-xl leading-none">{item.icon}</span>
+                  <span className="text-[10px] font-bold leading-tight">{item.label}</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function DashboardOverview({ user, jobs, courses, reviews, events }: Props) {
   const isPro = user.is_pro;
@@ -129,24 +169,7 @@ export default function DashboardOverview({ user, jobs, courses, reviews, events
       </div>
 
       {/* Quick access grid */}
-      <div className="card card-p space-y-4">
-        <p className="section-title">Quick Access</p>
-        {NAV_SECTIONS.map(sec => (
-          <div key={sec.label}>
-            <p className="text-[10px] font-black uppercase tracking-widest text-text-3 mb-2">{sec.label}</p>
-            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
-              {sec.items.map(item => (
-                <a key={item.href} href={item.href}
-                  className="flex flex-col items-center gap-1 p-2 rounded-xl border border-border hover:border-brand hover:bg-brand/5 transition-colors text-center"
-                  style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <span className="text-xl leading-none">{item.icon}</span>
-                  <span className="text-[10px] font-bold leading-tight">{item.label}</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
+      <QuickAccess />
 
       {/* Quick previews */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
