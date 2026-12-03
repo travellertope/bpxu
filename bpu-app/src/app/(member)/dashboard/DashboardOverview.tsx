@@ -1,6 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  Robot, Star, FilePdf, Briefcase, Microphone, Target,
+  GraduationCap, Lightbulb, Rocket, Globe, Buildings,
+  UsersThree, Handshake, ChatCircleDots,
+  UserCircle, Lock, Lightning,
+} from '@phosphor-icons/react';
 import { BPUUser, ACFProfile } from '@/lib/auth';
 import { JobListing, CourseItem, CVReview, EventItem } from '@/lib/api';
 
@@ -16,38 +22,38 @@ const NAV_SECTIONS = [
   {
     label: 'Career Tools',
     items: [
-      { label: 'AI CV Review',      href: '/cv-clinic',              icon: '🤖' },
-      { label: 'Expert Review',     href: '/cv-clinic/review',       icon: '⭐' },
-      { label: 'Upload CV',         href: '/cv-clinic/upload',       icon: '📄' },
-      { label: 'Job Matches',       href: '/job-matches',            icon: '💼' },
-      { label: 'Mock Interview',    href: '/interview-prep',         icon: '🎤' },
-      { label: 'Interview Prep',    href: '/cv-clinic/interview-prep', icon: '🎯' },
+      { label: 'AI CV Review',      href: '/cv-clinic',                icon: Robot },
+      { label: 'Expert Review',     href: '/cv-clinic/review',         icon: Star },
+      { label: 'Upload CV',         href: '/cv-clinic/upload',         icon: FilePdf },
+      { label: 'Job Matches',       href: '/job-matches',              icon: Briefcase },
+      { label: 'Mock Interview',    href: '/interview-prep',           icon: Microphone },
+      { label: 'Interview Prep',    href: '/cv-clinic/interview-prep', icon: Target },
     ],
   },
   {
     label: 'Programmes',
     items: [
-      { label: 'Black Interns',     href: '/programmes/black-interns',      icon: '🎓' },
-      { label: 'Exp. Talent',       href: '/programmes/experienced-talent', icon: '💡' },
-      { label: '#NextGen',          href: '/programmes/nextgen',            icon: '🚀' },
-      { label: 'Talent Pool',       href: '/talent-pool',                   icon: '🌍' },
-      { label: 'Work Placement',    href: '/work-placement',                icon: '🏢' },
+      { label: 'Black Interns',     href: '/programmes/black-interns',      icon: GraduationCap },
+      { label: 'Exp. Talent',       href: '/programmes/experienced-talent', icon: Lightbulb },
+      { label: '#NextGen',          href: '/programmes/nextgen',            icon: Rocket },
+      { label: 'Talent Pool',       href: '/talent-pool',                   icon: Globe },
+      { label: 'Work Placement',    href: '/work-placement',                icon: Buildings },
     ],
   },
   {
     label: 'Community',
     items: [
-      { label: 'Members',           href: '/members',         icon: '👥' },
-      { label: 'Ambassadors',       href: '/ambassadorship',  icon: '🤝' },
-      { label: 'Support',           href: '/support',         icon: '💬' },
+      { label: 'Members',           href: '/members',         icon: UsersThree },
+      { label: 'Ambassadors',       href: '/ambassadorship',  icon: Handshake },
+      { label: 'Support',           href: '/support',         icon: ChatCircleDots },
     ],
   },
   {
     label: 'Account',
     items: [
-      { label: 'My Profile',        href: '/profile',          icon: '👤' },
-      { label: 'Change Password',   href: '/change-password',  icon: '🔒' },
-      { label: 'Upgrade to Pro',    href: '/upgrade',          icon: '⚡' },
+      { label: 'My Profile',        href: '/profile',          icon: UserCircle },
+      { label: 'Change Password',   href: '/change-password',  icon: Lock },
+      { label: 'Upgrade to Pro',    href: '/upgrade',          icon: Lightning },
     ],
   },
 ];
@@ -76,14 +82,17 @@ function QuickAccess() {
           </button>
           {open[sec.label] && (
             <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 p-2 pt-1">
-              {sec.items.map(item => (
-                <a key={item.href} href={item.href}
-                  className="flex flex-col items-center gap-1 p-2 rounded-xl border border-border hover:border-brand hover:bg-brand/5 transition-colors text-center"
-                  style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <span className="text-xl leading-none">{item.icon}</span>
-                  <span className="text-[10px] font-bold leading-tight">{item.label}</span>
-                </a>
-              ))}
+              {sec.items.map(item => {
+                const Icon = item.icon;
+                return (
+                  <a key={item.href} href={item.href}
+                    className="flex flex-col items-center gap-1.5 p-2 rounded-xl border border-border hover:border-brand hover:bg-brand/5 transition-colors text-center"
+                    style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <Icon size={22} weight="duotone" style={{ color: 'var(--brand-dark)' }} />
+                    <span className="text-[10px] font-bold leading-tight">{item.label}</span>
+                  </a>
+                );
+              })}
             </div>
           )}
         </div>
