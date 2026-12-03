@@ -1,6 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  Robot, Star, FilePdf, Briefcase, Microphone, Target,
+  GraduationCap, Lightbulb, Rocket, Globe, Buildings,
+  UsersThree, Handshake, ChatCircleDots,
+  UserCircle, Lock, Lightning,
+} from '@phosphor-icons/react';
 import { BPUUser, ACFProfile } from '@/lib/auth';
 import { JobListing, CourseItem, CVReview, EventItem } from '@/lib/api';
 
@@ -16,38 +22,38 @@ const NAV_SECTIONS = [
   {
     label: 'Career Tools',
     items: [
-      { label: 'AI CV Review',      href: '/cv-clinic',              icon: '🤖' },
-      { label: 'Expert Review',     href: '/cv-clinic/review',       icon: '⭐' },
-      { label: 'Upload CV',         href: '/cv-clinic/upload',       icon: '📄' },
-      { label: 'Job Matches',       href: '/job-matches',            icon: '💼' },
-      { label: 'Mock Interview',    href: '/interview-prep',         icon: '🎤' },
-      { label: 'Interview Prep',    href: '/cv-clinic/interview-prep', icon: '🎯' },
+      { label: 'AI CV Review',      href: '/cv-clinic',                icon: Robot },
+      { label: 'Expert Review',     href: '/cv-clinic/review',         icon: Star },
+      { label: 'Upload CV',         href: '/cv-clinic/upload',         icon: FilePdf },
+      { label: 'Job Matches',       href: '/job-matches',              icon: Briefcase },
+      { label: 'Mock Interview',    href: '/interview-prep',           icon: Microphone },
+      { label: 'Interview Prep',    href: '/cv-clinic/interview-prep', icon: Target },
     ],
   },
   {
     label: 'Programmes',
     items: [
-      { label: 'Black Interns',     href: '/programmes/black-interns',      icon: '🎓' },
-      { label: 'Exp. Talent',       href: '/programmes/experienced-talent', icon: '💡' },
-      { label: '#NextGen',          href: '/programmes/nextgen',            icon: '🚀' },
-      { label: 'Talent Pool',       href: '/talent-pool',                   icon: '🌍' },
-      { label: 'Work Placement',    href: '/work-placement',                icon: '🏢' },
+      { label: 'Black Interns',     href: '/programmes/black-interns',      icon: GraduationCap },
+      { label: 'Exp. Talent',       href: '/programmes/experienced-talent', icon: Lightbulb },
+      { label: '#NextGen',          href: '/programmes/nextgen',            icon: Rocket },
+      { label: 'Talent Pool',       href: '/talent-pool',                   icon: Globe },
+      { label: 'Work Placement',    href: '/work-placement',                icon: Buildings },
     ],
   },
   {
     label: 'Community',
     items: [
-      { label: 'Members',           href: '/members',         icon: '👥' },
-      { label: 'Ambassadors',       href: '/ambassadorship',  icon: '🤝' },
-      { label: 'Support',           href: '/support',         icon: '💬' },
+      { label: 'Members',           href: '/members',         icon: UsersThree },
+      { label: 'Ambassadors',       href: '/ambassadorship',  icon: Handshake },
+      { label: 'Support',           href: '/support',         icon: ChatCircleDots },
     ],
   },
   {
     label: 'Account',
     items: [
-      { label: 'My Profile',        href: '/profile',          icon: '👤' },
-      { label: 'Change Password',   href: '/change-password',  icon: '🔒' },
-      { label: 'Upgrade to Pro',    href: '/upgrade',          icon: '⚡' },
+      { label: 'My Profile',        href: '/profile',          icon: UserCircle },
+      { label: 'Change Password',   href: '/change-password',  icon: Lock },
+      { label: 'Upgrade to Pro',    href: '/upgrade',          icon: Lightning },
     ],
   },
 ];
@@ -76,14 +82,17 @@ function QuickAccess() {
           </button>
           {open[sec.label] && (
             <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 p-2 pt-1">
-              {sec.items.map(item => (
-                <a key={item.href} href={item.href}
-                  className="flex flex-col items-center gap-1 p-2 rounded-xl border border-border hover:border-brand hover:bg-brand/5 transition-colors text-center"
-                  style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <span className="text-xl leading-none">{item.icon}</span>
-                  <span className="text-[10px] font-bold leading-tight">{item.label}</span>
-                </a>
-              ))}
+              {sec.items.map(item => {
+                const Icon = item.icon;
+                return (
+                  <a key={item.href} href={item.href}
+                    className="flex flex-col items-center gap-1.5 p-2 rounded-xl border border-border hover:border-brand hover:bg-brand/5 transition-colors text-center"
+                    style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <Icon size={22} weight="duotone" style={{ color: 'var(--brand-dark)' }} />
+                    <span className="text-[10px] font-bold leading-tight">{item.label}</span>
+                  </a>
+                );
+              })}
             </div>
           )}
         </div>
@@ -124,49 +133,39 @@ export default function DashboardOverview({ user, jobs, courses, reviews, events
   ];
 
   return (
-    <div className="space-y-6 fade-up">
-      {/* Welcome banner */}
-      <div className="card card-p flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Welcome back, {firstName}</h1>
-          <p className="text-sm text-text-2 mt-1">
+    <div className="space-y-3 fade-up">
+      {/* Compact welcome + stats row */}
+      <div className="card px-4 py-3 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-black text-base leading-tight truncate">Welcome back, {firstName} {isPro && <span className="badge badge-green ml-1">Pro</span>}</p>
+          <p className="text-xs text-text-2 truncate">
             {profile.industryfield_of_expertise
               ? `${profile.industryfield_of_expertise}${profile.years_of_experience ? ` · ${profile.years_of_experience} yrs exp` : ''}`
-              : 'Complete your profile to unlock personalised recommendations.'}
+              : 'Complete your profile'}
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {isPro && <span className="badge badge-green">Pro</span>}
-          <a href="/profile" className="btn btn-outline btn-sm">Edit profile</a>
-        </div>
+        <a href="/profile" className="btn btn-outline btn-sm shrink-0" style={{ fontSize: 11 }}>Edit</a>
       </div>
 
-      {/* Pro upgrade prompt for free members */}
-      {!isPro && (
-        <div className="card card-p flex flex-col sm:flex-row sm:items-center justify-between gap-4" style={{ borderColor: 'var(--brand)' }}>
-          <div>
-            <p className="font-semibold">Unlock AI-powered career tools</p>
-            <p className="text-sm text-text-2 mt-1">CV parsing, job matching, mentor compatibility scores, and weekly career digests.</p>
-          </div>
-          <a href="/upgrade" className="btn btn-amber btn-sm shrink-0">Upgrade to Pro →</a>
-        </div>
-      )}
-
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-4">
+      {/* Slim stats strip */}
+      <div className="grid grid-cols-3 gap-2">
         {stats.map(s => (
-          <a
-            key={s.sub}
-            href={s.href}
-            className="card card-p text-center hover:border-brand transition-colors cursor-pointer"
-            style={{ background: 'none', width: '100%', textDecoration: 'none', color: 'inherit', display: 'block' }}
-          >
-            <div className="stat-val">{s.val}</div>
-            <div className="stat-label">{s.label}</div>
-            <div className="text-xs text-text-3 mt-1">{s.sub}</div>
+          <a key={s.sub} href={s.href}
+            className="card text-center py-2 px-1 hover:border-brand transition-colors"
+            style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+            <div className="font-black text-lg leading-none">{s.val}</div>
+            <div className="text-[10px] uppercase tracking-wide text-text-3 mt-0.5">{s.sub}</div>
           </a>
         ))}
       </div>
+
+      {/* Slim upgrade banner for free members */}
+      {!isPro && (
+        <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl" style={{ background: '#fff7ed', border: '1px solid #fed7aa' }}>
+          <p className="text-xs font-semibold" style={{ color: '#92400e' }}>⚡ Unlock AI-powered career tools</p>
+          <a href="/upgrade" className="text-xs font-black px-3 py-1 rounded-lg shrink-0" style={{ background: '#b45309', color: '#fff' }}>Upgrade →</a>
+        </div>
+      )}
 
       {/* Quick access grid */}
       <QuickAccess />

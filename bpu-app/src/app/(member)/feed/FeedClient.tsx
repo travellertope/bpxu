@@ -165,7 +165,7 @@ function PostCard({
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
               <Link href={`/members/${post.author_username}`}
-                className="font-black text-sm uppercase hover:underline leading-tight"
+                className="font-black text-sm hover:underline leading-tight"
                 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: SLATE }}>
                 {post.author_name}
               </Link>
@@ -173,8 +173,8 @@ function PostCard({
                 <span className="font-mono text-[9px] px-1.5 py-0.5 rounded uppercase" style={{ background: SLATE, color: PAPER }}>You</span>
               )}
             </div>
-            <span className="font-mono text-[9px] font-bold uppercase" style={{ color: OCHRE }}>
-              {post.timestamp}
+            <span className="font-mono text-[9px] font-bold" style={{ color: '#9CA3AF' }}>
+              @{post.author_username} · <span style={{ color: OCHRE }}>{post.timestamp}</span>
             </span>
           </div>
         </div>
