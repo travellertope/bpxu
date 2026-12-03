@@ -945,20 +945,82 @@ export default function MemberProfileClient({ member: initialMember, username, i
       {/* Passport verify modal */}
       <Modal id="modal-passport" open={showPassport} onClose={() => setShowPassport(false)}>
         <ModalHeader title="Verified Credential Scanner" onClose={() => setShowPassport(false)} />
-        <div className="p-6 space-y-5 text-center">
-          <div className="p-6 rounded-xl space-y-4" style={{ background: PAPER, border: `3px solid ${BORDER}` }}>
-            <div className="w-36 h-36 bg-white border-2 border-black mx-auto p-2 flex items-center justify-center">
-              <QRCode value={profileUrl} size={120} fgColor={SLATE} bgColor="#ffffff" />
+        <div className="p-4 space-y-4">
+          {/* Rich passport card */}
+          <div
+            className="rounded-xl overflow-hidden"
+            style={{ background: PAPER, color: SLATE, border: `4px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}`, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+          >
+            {/* Header */}
+            <div className="flex justify-between items-center px-5 py-3" style={{ borderBottom: `2px solid ${BORDER}` }}>
+              <span className="font-mono font-bold text-[10px] uppercase tracking-widest" style={{ color: `${SLATE}88` }}>VERIFIED DIGITAL PASSPORT</span>
+              <span className="font-mono font-extrabold text-[11px] px-2.5 py-1 rounded text-white" style={{ background: OCHRE, border: `1px solid ${BORDER}` }}>{pNo}</span>
             </div>
-            <div className="space-y-1">
-              <h3 className="font-black text-lg uppercase" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{name}</h3>
-              <p className="font-bold text-xs text-gray-600">{m.job_title || industry || 'Professional'}</p>
-              <span className="font-mono font-extrabold text-xs block pt-1" style={{ color: OCHRE }}>{pNo}</span>
+            {/* Body */}
+            <div className="p-5 grid grid-cols-12 gap-4 items-center">
+              <div className="col-span-4">
+                <div className="aspect-square rounded overflow-hidden" style={{ border: `2px solid ${BORDER}` }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={avatarUrl(member, username)} alt={name} className="w-full h-full object-cover" />
+                </div>
+              </div>
+              <div className="col-span-8 space-y-1.5">
+                <span className="inline-block font-mono font-extrabold text-[10px] uppercase px-2 py-0.5 rounded text-white" style={{ background: OCHRE, border: `1px solid ${BORDER}` }}>
+                  {status}
+                </span>
+                <h2 className="font-black text-xl uppercase tracking-tight leading-none">{name}</h2>
+                <p className="font-bold text-sm leading-snug" style={{ color: `${SLATE}88` }}>
+                  {m.job_title}{m.current_employer ? <span> · {m.current_employer}</span> : null}
+                </p>
+                {m.profile_headline && (
+                  <p className="text-xs italic leading-snug" style={{ color: `${SLATE}88` }}>&ldquo;{m.profile_headline}&rdquo;</p>
+                )}
+                <div className="pt-1.5 text-[11px] space-y-0.5" style={{ borderTop: `1px solid ${BORDER}40`, fontFamily: 'monospace' }}>
+                  {location && <div><span style={{ color: `${SLATE}66` }}>LOC: </span><strong>{location}</strong></div>}
+                  {industry && <div><span style={{ color: `${SLATE}66` }}>SEC: </span><strong>{industry}</strong></div>}
+                </div>
+              </div>
             </div>
-            <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] font-bold" style={{ color: '#166534' }}>
-              ✓ AUTHENTICATED BPU UNITED KINGDOM RECORD
+            {/* Skills badges */}
+            {topSkills.length > 0 && (
+              <div className="px-5 pb-4 space-y-1.5">
+                <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>VERIFIED SKILLS & ROLES:</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {topSkills.slice(0, 4).map(b => (
+                    <span key={b} className="font-mono text-[10px] font-bold px-2 py-0.5 rounded" style={{ border: `1px solid ${BORDER}`, background: 'rgba(0,0,0,0.05)' }}>
+                      {b}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {/* Footer */}
+            <div className="px-5 pt-4 pb-5 flex justify-between items-end gap-4" style={{ borderTop: `2px solid ${BORDER}` }}>
+              <div className="space-y-1">
+                {(m.years_of_experience || (m.certifications?.length ?? 0) > 0) && (
+                  <>
+                    <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>VERIFIED IMPACT:</span>
+                    <p className="font-black text-xs leading-tight">
+                      {[
+                        m.years_of_experience ? `${m.years_of_experience} Yr${Number(m.years_of_experience) !== 1 ? 's' : ''} Exp` : null,
+                        (m.certifications?.length ?? 0) > 0 ? `${m.certifications!.length} Cert${m.certifications!.length !== 1 ? 's' : ''}` : null,
+                      ].filter(Boolean).join(' • ')}
+                    </p>
+                  </>
+                )}
+                <div className="flex items-center gap-1 font-mono text-[9px] font-bold pt-1" style={{ color: '#166534' }}>
+                  ✓ AUTHENTICATED BPU UNITED KINGDOM RECORD
+                </div>
+              </div>
+              <div className="flex-shrink-0 text-center">
+                <div className="w-14 h-14 p-1 flex items-center justify-center" style={{ background: '#fff', border: `1px solid ${BORDER}` }}>
+                  <QRCode value={profileUrl} size={48} fgColor={SLATE} bgColor="#ffffff" />
+                </div>
+                <span className="font-mono text-[8px] font-bold uppercase block mt-0.5" style={{ color: `${SLATE}66` }}>VERIFY</span>
+              </div>
             </div>
           </div>
+          {/* Actions */}
           <div className="flex gap-2">
             <button
               onClick={() => { navigator.clipboard?.writeText(profileUrl); openToast('Profile link copied!'); setShowPassport(false); }}
