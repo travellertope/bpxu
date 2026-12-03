@@ -620,7 +620,7 @@ body {
 /* ─────────────────────────────────────────
    SECTION HEADER
 ───────────────────────────────────────── */
-.section-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.section-title { font-size: 10px; font-weight: 800; color: var(--brand); text-transform: uppercase; letter-spacing: 0.1em; }
 .section-sub   { font-size: 13px; color: var(--text-2); margin-top: 3px; }
 
 /* ─────────────────────────────────────────
