@@ -2414,7 +2414,16 @@ class BPU_Headless_Connector {
      * GET /member/enrolled-courses — returns courses the JWT user is enrolled in, with progress.
      */
     public function get_enrolled_courses( WP_REST_Request $request ) {
-        $user_id = get_current_user_id();
+        // Prefer the JWT payload user_id — verify_jwt_bearer also sets wp_set_current_user,
+        // but extracting directly is a belt-and-braces guard against edge cases.
+        $payload = $this->verify_jwt_bearer( $request );
+        $user_id = ( $payload && ! empty( $payload['user_id'] ) )
+            ? intval( $payload['user_id'] )
+            : get_current_user_id();
+
+        if ( ! $user_id ) {
+            return new WP_REST_Response( array( 'success' => false, 'courses' => array() ), 401 );
+        }
 
         // Get all course IDs this user is enrolled in via Tutor LMS enrolment records.
         $enrolled_ids = array();
@@ -5496,7 +5505,15 @@ Rules:
 
     /** Permission callback for JWT-authenticated routes. */
     public function check_jwt_bearer_auth( WP_REST_Request $request ) {
-        return $this->verify_jwt_bearer( $request ) !== false;
+        $payload = $this->verify_jwt_bearer( $request );
+        if ( $payload === false ) {
+            return false;
+        }
+        // Set WP's current user so that get_current_user_id() works in callbacks.
+        if ( ! empty( $payload['user_id'] ) ) {
+            wp_set_current_user( intval( $payload['user_id'] ) );
+        }
+        return true;
     }
 
     /** Permission callback for admin-only JWT-authenticated routes. */
