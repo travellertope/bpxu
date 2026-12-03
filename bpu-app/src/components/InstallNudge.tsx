@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 
 type Platform = 'bpu' | 'paired';
 
@@ -222,15 +222,21 @@ export default function InstallNudge({ platform = 'bpu' }: Props) {
             </div>
 
             {/* Benefits row */}
-            <div style={{
-              display: 'flex', gap: 8, marginBottom: 20, overflowX: 'auto',
-              paddingBottom: 2,
-            }}>
-              {[
-                { icon: '⚡', label: 'Faster loading' },
-                { icon: '📶', label: 'Works offline' },
-                { icon: '🔔', label: 'Notifications' },
-              ].map(b => (
+            <div style={{ display: 'flex', gap: 8, marginBottom: 20, overflowX: 'auto', paddingBottom: 2 }}>
+              {([
+                {
+                  label: 'Faster loading',
+                  svg: <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={cfg.accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+                },
+                {
+                  label: 'Works offline',
+                  svg: <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={cfg.accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>,
+                },
+                {
+                  label: 'Notifications',
+                  svg: <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={cfg.accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>,
+                },
+              ] as { label: string; svg: React.ReactNode }[]).map(b => (
                 <div
                   key={b.label}
                   style={{
@@ -238,12 +244,16 @@ export default function InstallNudge({ platform = 'bpu' }: Props) {
                     background: 'rgba(255,255,255,0.07)',
                     border: '1px solid rgba(255,255,255,0.1)',
                     borderRadius: 10,
-                    padding: '8px 12px',
+                    padding: '10px 12px',
                     textAlign: 'center',
                     minWidth: 90,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 5,
                   }}
                 >
-                  <div style={{ fontSize: 20, marginBottom: 2 }}>{b.icon}</div>
+                  {b.svg}
                   <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: cfg.sub }}>{b.label}</p>
                 </div>
               ))}
