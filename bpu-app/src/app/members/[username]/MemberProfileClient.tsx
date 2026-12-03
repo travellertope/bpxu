@@ -349,7 +349,10 @@ export default function MemberProfileClient({ member: initialMember, username, i
   const location = [m.location_city, m.where_in_the_uk, m.country_location !== 'United Kingdom' ? m.country_location : undefined].filter(Boolean).join(', ');
   const skills = (m.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean);
   const topSkills = skills.slice(0, 5);
-  const headline = m.profile_headline || [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ') || m.industryfield_of_expertise || m.industry || '';
+  // Strip WordPress "Others (Input below)" form artifact from industry fields
+  const cleanIndustry = (v?: string | null) => (!v || /others?\s*\(input below\)/i.test(v) ? '' : v);
+  const industry = cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
+  const headline = m.profile_headline || [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ') || industry || '';
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: PAPER, fontFamily: '"DM Sans", sans-serif', color: SLATE }}>
@@ -972,7 +975,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
             </div>
             <div className="space-y-1">
               <h3 className="font-black text-lg uppercase" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{name}</h3>
-              <p className="font-bold text-xs text-gray-600">{m.job_title || m.industryfield_of_expertise || 'Professional'}</p>
+              <p className="font-bold text-xs text-gray-600">{m.job_title || industry || 'Professional'}</p>
               <span className="font-mono font-extrabold text-xs block pt-1" style={{ color: OCHRE }}>{pNo}</span>
             </div>
             <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] font-bold" style={{ color: '#166534' }}>
@@ -1052,7 +1055,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
             </div>
             <div>
               <span className="font-black text-xs uppercase block" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{name}</span>
-              <span className="text-gray-600 block leading-tight">{m.job_title || m.industryfield_of_expertise || 'BPU Member'}</span>
+              <span className="text-gray-600 block leading-tight">{m.job_title || industry || 'BPU Member'}</span>
             </div>
           </div>
           <div>

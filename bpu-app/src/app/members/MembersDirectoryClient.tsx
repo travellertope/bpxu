@@ -350,9 +350,11 @@ function MemberCard({ member: m }: { member: PublicMemberProfile }) {
   const skills = topSkills(m, 3);
   const status = deriveStatus(m);
   const location = m.location_city || m.where_in_the_uk || m.country_location || '';
+  const cleanIndustry = (v?: string | null) => (!v || /others?\s*\(input below\)/i.test(v) ? '' : v);
+  const industry = cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
   const title = m.job_title
     ? m.current_employer ? `${m.job_title} @ ${m.current_employer}` : m.job_title
-    : m.industry || '';
+    : industry || '';
 
   return (
     <a
@@ -449,7 +451,7 @@ function MemberCard({ member: m }: { member: PublicMemberProfile }) {
         {/* Footer: sector + CTA */}
         <div style={{ borderTop: '2px solid #E5E7EB', paddingTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 9, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            {m.industry || 'Professional'}
+            {industry || 'Professional'}
           </span>
           <span style={{
             padding: '8px 16px',
