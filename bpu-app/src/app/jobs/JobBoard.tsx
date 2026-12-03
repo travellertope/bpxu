@@ -406,17 +406,10 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
             </section>
 
             {/* Results header */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-between">
-                <div>
-                    <h2 className="font-black uppercase tracking-tight text-xl" style={{ color: '#111317' }}>Available Openings</h2>
-                    <p className="text-sm mt-0.5" style={{ color: 'var(--text-2)' }}>
-                        {loading ? 'Loading…' : total === 0 ? 'No roles match your filters' : `${total.toLocaleString()} role${total === 1 ? '' : 's'} found`}
-                    </p>
-                </div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--text-3)' }}>
-                    <span>Sorted by:</span>
-                    <span className="px-2 py-1 rounded" style={{ background: 'var(--bg)', border: '1px solid var(--border)' }}>Most Recent</span>
-                </div>
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+                <h2 className="font-black uppercase tracking-tight text-sm" style={{ color: '#111317' }}>
+                    {loading ? 'Loading…' : total === 0 ? 'No roles match your filters' : `${total.toLocaleString()} available role${total === 1 ? '' : 's'}`}
+                </h2>
             </section>
 
             {/* Grid */}
