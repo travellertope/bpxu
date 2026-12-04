@@ -9220,9 +9220,35 @@ jQuery(function($){
         $args['meta_query'] = $meta_query;
         if ( $search ) {
             $args['s'] = $search;
+            // Extend WordPress's built-in title/content search to also match the
+            // company name meta field, so searching "NatWest" finds jobs by company.
+            $search_val     = $search;
+            $search_filter = function( $search_sql ) use ( $search_val ) {
+                global $wpdb;
+                if ( empty( $search_sql ) ) {
+                    return $search_sql;
+                }
+                $like = '%' . $wpdb->esc_like( $search_val ) . '%';
+                $search_sql .= $wpdb->prepare(
+                    " OR EXISTS (
+                        SELECT 1 FROM {$wpdb->postmeta} pm
+                        WHERE pm.post_id = {$wpdb->posts}.ID
+                          AND pm.meta_key = '_bpu_company'
+                          AND pm.meta_value LIKE %s
+                    )",
+                    $like
+                );
+                return $search_sql;
+            };
+            add_filter( 'posts_search', $search_filter, 10 );
         }
 
         $query = new WP_Query( $args );
+
+        if ( $search ) {
+            remove_filter( 'posts_search', $search_filter, 10 );
+        }
+
         $jobs  = array_map( array( $this, 'format_job_for_api' ), $query->posts );
 
         $response = new WP_REST_Response( array(
