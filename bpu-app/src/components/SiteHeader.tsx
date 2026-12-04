@@ -98,13 +98,13 @@ export default function SiteHeader() {
             {/* Featured projects */}
             <a
               href="/reports/harnessing-talent-2026"
-              className="px-3 py-1.5 rounded-lg border-2 border-hp-dark text-hp-dark hover:bg-hp-dark hover:text-white transition-colors text-xs font-black tracking-wider"
+              className="px-4 py-2.5 rounded-xl border-brutal shadow-brutal-sm text-xs font-black tracking-wider uppercase whitespace-nowrap hover:bg-hp-dark hover:text-white hover:shadow-brutal transition-all"
             >
               Report
             </a>
             <a
               href="/safe-space"
-              className="px-3 py-1.5 rounded-lg border-2 border-hp-accent text-hp-accent hover:bg-hp-accent hover:text-white transition-colors text-xs font-black tracking-wider"
+              className="px-4 py-2.5 rounded-xl border-2 border-hp-accent text-hp-accent text-xs font-black tracking-wider uppercase whitespace-nowrap hover:bg-hp-accent hover:text-white transition-colors"
             >
               Safe Space
             </a>
@@ -176,13 +176,13 @@ export default function SiteHeader() {
               <div className="flex items-center gap-2">
                 <a
                   href="/login"
-                  className="px-5 py-3 rounded-xl border-brutal shadow-brutal-sm bg-white hover:shadow-brutal transition-shadow uppercase font-black text-sm"
+                  className="px-4 py-2.5 rounded-xl border-brutal shadow-brutal-sm bg-white hover:shadow-brutal transition-shadow uppercase font-black text-xs tracking-wider whitespace-nowrap"
                 >
                   Sign In
                 </a>
                 <a
                   href="/register"
-                  className="bg-hp-dark text-white px-6 py-3 rounded-xl border-brutal shadow-brutal interactive-card uppercase font-black text-sm"
+                  className="bg-hp-dark text-white px-4 py-2.5 rounded-xl border-brutal shadow-brutal-sm interactive-card uppercase font-black text-xs tracking-wider whitespace-nowrap"
                 >
                   Become a Member
                 </a>
