@@ -345,21 +345,21 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
                                 {INDUSTRIES.map(i => <option key={i} value={i}>{i}</option>)}
                             </select>
                         </div>
-                        <div className="md:col-span-2 flex items-end">
+                        <div className="md:col-span-2 flex items-end pb-1">
                             <button
                                 type="button"
                                 onClick={resetFilters}
                                 disabled={!isFiltered}
-                                className="w-full font-black text-xs uppercase tracking-wider py-2.5 px-4 rounded-lg"
+                                className="text-xs font-bold underline"
                                 style={{
-                                    background: isFiltered ? '#111317' : 'var(--bg)',
-                                    color: isFiltered ? '#fff' : 'var(--text-3)',
-                                    border: '2px solid #111317',
+                                    color: isFiltered ? 'var(--brand)' : 'var(--text-3)',
+                                    background: 'none',
+                                    border: 'none',
                                     cursor: isFiltered ? 'pointer' : 'default',
-                                    transition: 'background 0.15s',
+                                    padding: 0,
                                 }}
                             >
-                                Reset
+                                Clear filters
                             </button>
                         </div>
                     </div>
