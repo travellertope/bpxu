@@ -9221,15 +9221,51 @@ jQuery(function($){
         if ( $emp_type ) {
             $meta_query[] = array( 'key' => '_bpu_employment_type', 'value' => sanitize_text_field( $emp_type ) );
         }
-        if ( $company ) {
-            $meta_query[] = array( 'key' => '_bpu_company', 'value' => $company, 'compare' => 'LIKE' );
-        }
         $args['meta_query'] = $meta_query;
         if ( $search ) {
             $args['s'] = $search;
         }
 
+        // Company filter: match either the _bpu_company meta OR the linked
+        // bpu_employer taxonomy term name, so both legacy and employer-linked
+        // jobs are found regardless of which storage path was used.
+        if ( $company ) {
+            $company_val    = $company;
+            $company_filter = function ( $where ) use ( $company_val ) {
+                global $wpdb;
+                $like = '%' . $wpdb->esc_like( $company_val ) . '%';
+                $where .= $wpdb->prepare(
+                    " AND (
+                        EXISTS (
+                            SELECT 1 FROM {$wpdb->postmeta} _cpm
+                            WHERE _cpm.post_id = {$wpdb->posts}.ID
+                              AND _cpm.meta_key = '_bpu_company'
+                              AND _cpm.meta_value LIKE %s
+                        )
+                        OR EXISTS (
+                            SELECT 1 FROM {$wpdb->term_relationships} _ctr
+                            JOIN {$wpdb->term_taxonomy} _ctt
+                              ON _ctt.term_taxonomy_id = _ctr.term_taxonomy_id
+                             AND _ctt.taxonomy = 'bpu_employer'
+                            JOIN {$wpdb->terms} _ct ON _ct.term_id = _ctt.term_id
+                            WHERE _ctr.object_id = {$wpdb->posts}.ID
+                              AND _ct.name LIKE %s
+                        )
+                    )",
+                    $like,
+                    $like
+                );
+                return $where;
+            };
+            add_filter( 'posts_where', $company_filter );
+        }
+
         $query = new WP_Query( $args );
+
+        if ( $company ) {
+            remove_filter( 'posts_where', $company_filter );
+        }
+
         $jobs  = array_map( array( $this, 'format_job_for_api' ), $query->posts );
 
         $response = new WP_REST_Response( array(
