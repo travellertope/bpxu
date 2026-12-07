@@ -229,6 +229,7 @@ interface JobBoardProps {
 
 export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
     const [search, setSearch] = useState('');
+    const [company, setCompany] = useState('');
     const [industry, setIndustry] = useState('All Industries');
     const [empType, setEmpType] = useState('All');
     const [remoteOnly, setRemoteOnly] = useState(false);
@@ -245,16 +246,18 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
     const buildUrl = useCallback((p: number) => {
         const params = new URLSearchParams({ page: String(p), per_page: String(PER_PAGE) });
         if (search) params.set('search', search);
+        if (company) params.set('company', company);
         if (industry !== 'All Industries') params.set('industry', industry);
         if (remoteOnly) params.set('remote', '1');
         if (empType !== 'All') params.set('employment_type', empType);
         params.set('_cb', `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
         return `/api/job-listings?${params}`;
-    }, [search, industry, remoteOnly, empType]);
+    }, [search, company, industry, remoteOnly, empType]);
 
     useEffect(() => {
         if (debounceRef.current) clearTimeout(debounceRef.current);
-        const delay = search ? 350 : 0;
+        const hasText = !!(search || company);
+        const delay = hasText ? 500 : 0;
         debounceRef.current = setTimeout(async () => {
             setLoading(true);
             try {
@@ -273,7 +276,7 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
         }, delay);
         return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search, industry, remoteOnly, empType]);
+    }, [search, company, industry, remoteOnly, empType]);
 
     async function loadMore() {
         const nextPage = page + 1;
@@ -294,13 +297,14 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
 
     function resetFilters() {
         setSearch('');
+        setCompany('');
         setIndustry('All Industries');
         setEmpType('All');
         setRemoteOnly(false);
     }
 
     const hasMore = jobs.length < total;
-    const isFiltered = search || industry !== 'All Industries' || empType !== 'All' || remoteOnly;
+    const isFiltered = search || company || industry !== 'All Industries' || empType !== 'All' || remoteOnly;
 
     return (
         <div>
@@ -313,11 +317,11 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
                     boxShadow: '6px 6px 0px 0px #001478',
                     padding: '24px',
                 }}>
-                    {/* Row 1: keyword + industry + reset */}
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                        <div className="md:col-span-6 relative">
+                    {/* Row 1: keyword + company */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
                             <label className="block text-xs font-extrabold uppercase mb-1.5 tracking-wide" style={{ color: 'var(--text-2)' }}>
-                                Keywords / Role / Company
+                                Keywords / Role
                             </label>
                             <div className="relative">
                                 <svg className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--text-3)' }}>
@@ -333,6 +337,31 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
                                 />
                             </div>
                         </div>
+                        <div>
+                            <label className="block text-xs font-extrabold uppercase mb-1.5 tracking-wide" style={{ color: 'var(--text-2)' }}>
+                                Company
+                            </label>
+                            <div className="relative">
+                                <svg className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--text-3)' }}>
+                                    <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
+                                </svg>
+                                <input
+                                    type="text"
+                                    className="field-input"
+                                    style={{ paddingLeft: '2.25rem' }}
+                                    placeholder="e.g. NatWest, Deloitte, NHS…"
+                                    value={company}
+                                    onChange={e => setCompany(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Row 2: industry + type + remote + clear */}
+                    <div
+                        className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pt-4 mt-4"
+                        style={{ borderTop: '1.5px solid var(--border)' }}
+                    >
                         <div className="md:col-span-4">
                             <label className="block text-xs font-extrabold uppercase mb-1.5 tracking-wide" style={{ color: 'var(--text-2)' }}>
                                 Industry / Sector
@@ -345,7 +374,33 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
                                 {INDUSTRIES.map(i => <option key={i} value={i}>{i}</option>)}
                             </select>
                         </div>
-                        <div className="md:col-span-2 flex items-end pb-1">
+                        <div className="md:col-span-3">
+                            <label className="block text-xs font-extrabold uppercase mb-1.5 tracking-wide" style={{ color: 'var(--text-2)' }}>
+                                Job Type
+                            </label>
+                            <select
+                                value={empType}
+                                onChange={e => setEmpType(e.target.value)}
+                                className="field-input w-full"
+                            >
+                                {EMP_TYPE_PILLS.map(t => (
+                                    <option key={t} value={t}>{t}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="md:col-span-3 flex items-center pb-1" style={{ height: '100%' }}>
+                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                                <input
+                                    type="checkbox"
+                                    checked={remoteOnly}
+                                    onChange={e => setRemoteOnly(e.target.checked)}
+                                    className="w-4 h-4 rounded"
+                                    style={{ accentColor: 'var(--brand)' }}
+                                />
+                                <span className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--text-2)' }}>Remote only</span>
+                            </label>
+                        </div>
+                        <div className="md:col-span-2 flex items-center justify-end pb-1">
                             <button
                                 type="button"
                                 onClick={resetFilters}
@@ -363,52 +418,16 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
                             </button>
                         </div>
                     </div>
-
-                    {/* Row 2: type select + remote toggle */}
-                    <div
-                        className="flex items-center justify-between gap-4 pt-4 mt-4"
-                        style={{ borderTop: '1.5px solid var(--border)' }}
-                    >
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs font-extrabold uppercase tracking-wide" style={{ color: 'var(--text-2)' }}>Type:</span>
-                            <select
-                                value={empType}
-                                onChange={e => setEmpType(e.target.value)}
-                                className="text-xs font-bold rounded-lg px-3 py-1.5"
-                                style={{
-                                    border: '1.5px solid var(--border)',
-                                    background: '#fff',
-                                    color: 'var(--text)',
-                                    cursor: 'pointer',
-                                    outline: 'none',
-                                    appearance: 'none',
-                                    WebkitAppearance: 'none',
-                                    paddingRight: 24,
-                                }}
-                            >
-                                {EMP_TYPE_PILLS.map(t => (
-                                    <option key={t} value={t}>{t}</option>
-                                ))}
-                            </select>
-                        </div>
-                        <label className="flex items-center gap-2 cursor-pointer select-none">
-                            <input
-                                type="checkbox"
-                                checked={remoteOnly}
-                                onChange={e => setRemoteOnly(e.target.checked)}
-                                className="w-4 h-4 rounded"
-                                style={{ accentColor: 'var(--brand)' }}
-                            />
-                            <span className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--text-2)' }}>Remote only</span>
-                        </label>
-                    </div>
                 </div>
             </section>
 
             {/* Results header */}
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-                <h2 className="font-black uppercase tracking-tight text-sm" style={{ color: '#111317' }}>
-                    {loading ? 'Loading…' : total === 0 ? 'No roles match your filters' : `${total.toLocaleString()} available role${total === 1 ? '' : 's'}`}
+                <h2 className="font-black uppercase tracking-tight text-sm flex items-center gap-2" style={{ color: '#111317' }}>
+                    {loading && (
+                        <span className="inline-block w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" style={{ color: 'var(--brand)' }} />
+                    )}
+                    {loading ? 'Searching…' : total === 0 ? 'No roles match your filters' : `${total.toLocaleString()} available role${total === 1 ? '' : 's'}`}
                 </h2>
             </section>
 
@@ -436,7 +455,10 @@ export default function JobBoard({ initialJobs, initialTotal }: JobBoardProps) {
                     </div>
                 ) : (
                     <>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div
+                            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity duration-200"
+                            style={{ opacity: loading ? 0.4 : 1, pointerEvents: loading ? 'none' : undefined }}
+                        >
                             {jobs.map(job => <JobCard key={job.id} job={job} />)}
                         </div>
                         {hasMore && (
