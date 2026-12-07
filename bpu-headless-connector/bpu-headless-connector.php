@@ -951,11 +951,14 @@ class BPU_Headless_Connector {
                 'callback'            => array( $this, 'get_jobs' ),
                 'permission_callback' => '__return_true',
                 'args'                => array(
-                    'page'     => array( 'default' => 1,  'sanitize_callback' => 'absint' ),
-                    'per_page' => array( 'default' => 20, 'sanitize_callback' => 'absint' ),
-                    'job_type' => array( 'default' => '',  'sanitize_callback' => 'sanitize_text_field' ),
-                    'industry' => array( 'default' => '',  'sanitize_callback' => 'sanitize_text_field' ),
-                    'search'   => array( 'default' => '',  'sanitize_callback' => 'sanitize_text_field' ),
+                    'page'            => array( 'default' => 1,  'sanitize_callback' => 'absint' ),
+                    'per_page'        => array( 'default' => 20, 'sanitize_callback' => 'absint' ),
+                    'job_type'        => array( 'default' => '',  'sanitize_callback' => 'sanitize_text_field' ),
+                    'industry'        => array( 'default' => '',  'sanitize_callback' => 'sanitize_text_field' ),
+                    'search'          => array( 'default' => '',  'sanitize_callback' => 'sanitize_text_field' ),
+                    'company'         => array( 'default' => '',  'sanitize_callback' => 'sanitize_text_field' ),
+                    'employment_type' => array( 'default' => '',  'sanitize_callback' => 'sanitize_text_field' ),
+                    'remote'          => array( 'default' => '',  'sanitize_callback' => 'sanitize_text_field' ),
                 ),
             ),
             array(
@@ -9189,6 +9192,7 @@ jQuery(function($){
         $job_type    = sanitize_text_field( $request->get_param( 'job_type' ) ?: '' );
         $industry    = sanitize_text_field( $request->get_param( 'industry' ) ?: '' );
         $search      = sanitize_text_field( $request->get_param( 'search' ) ?: '' );
+        $company     = sanitize_text_field( $request->get_param( 'company' ) ?: '' );
         $remote_only = (bool) $request->get_param( 'remote' );
         $emp_type    = sanitize_text_field( $request->get_param( 'employment_type' ) ?: '' );
 
@@ -9217,38 +9221,15 @@ jQuery(function($){
         if ( $emp_type ) {
             $meta_query[] = array( 'key' => '_bpu_employment_type', 'value' => sanitize_text_field( $emp_type ) );
         }
+        if ( $company ) {
+            $meta_query[] = array( 'key' => '_bpu_company', 'value' => $company, 'compare' => 'LIKE' );
+        }
         $args['meta_query'] = $meta_query;
         if ( $search ) {
             $args['s'] = $search;
-            // Extend WordPress's built-in title/content search to also match the
-            // company name meta field, so searching "NatWest" finds jobs by company.
-            $search_val     = $search;
-            $search_filter = function( $search_sql ) use ( $search_val ) {
-                global $wpdb;
-                if ( empty( $search_sql ) ) {
-                    return $search_sql;
-                }
-                $like = '%' . $wpdb->esc_like( $search_val ) . '%';
-                $search_sql .= $wpdb->prepare(
-                    " OR EXISTS (
-                        SELECT 1 FROM {$wpdb->postmeta} pm
-                        WHERE pm.post_id = {$wpdb->posts}.ID
-                          AND pm.meta_key = '_bpu_company'
-                          AND pm.meta_value LIKE %s
-                    )",
-                    $like
-                );
-                return $search_sql;
-            };
-            add_filter( 'posts_search', $search_filter, 10 );
         }
 
         $query = new WP_Query( $args );
-
-        if ( $search ) {
-            remove_filter( 'posts_search', $search_filter, 10 );
-        }
-
         $jobs  = array_map( array( $this, 'format_job_for_api' ), $query->posts );
 
         $response = new WP_REST_Response( array(
