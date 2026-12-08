@@ -610,6 +610,26 @@ export default function MemberProfileClient({ member: initialMember, username, i
                     </>
                   )}
                 </div>
+                {(industry || m.current_employer) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {industry && (
+                      <span
+                        className="px-2.5 py-0.5 rounded text-white text-[10px] font-extrabold tracking-wider uppercase border border-black"
+                        style={{ background: TERRA }}
+                      >
+                        {industry}
+                      </span>
+                    )}
+                    {m.current_employer && (
+                      <span
+                        className="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider"
+                        style={{ background: '#DCFCE7', color: '#166534', border: '1px solid rgba(22,101,52,0.3)' }}
+                      >
+                        ✓ {m.current_employer}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
