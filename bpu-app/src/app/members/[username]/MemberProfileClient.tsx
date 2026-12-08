@@ -6,15 +6,39 @@ import Link from 'next/link';
 import { PublicMemberProfile, PublicTestimonial } from './types';
 import { BPUUser } from '@/lib/auth';
 
-/* ── Design tokens ────────────────────────────────────────── */
-const NAV    = '#171717';
+/* ── colour constants ── */
+const TERRA  = '#D15435';
+const DARK   = '#171717';
 const NAVY   = '#1B3664';
-const RED    = '#C8102E';
+const PAPER  = '#ffffff';
+const BG     = '#F7F7F5';
+/* kept for canvas download */
 const OCHRE  = '#C5491F';
 const SLATE  = '#111317';
-const PAPER  = '#ffffff';
+const BORDER = '#1E2229';
+const BPU_RED = '#C8102E';
 
-/* ── Helpers ──────────────────────────────────────────────── */
+/* ── brutal helpers ── */
+const brutalCard: React.CSSProperties = {
+  background: PAPER,
+  border: `2px solid ${DARK}`,
+  borderRadius: 14,
+  boxShadow: `4px 4px 0 0 ${DARK}`,
+};
+const brutalPill: React.CSSProperties = {
+  background: PAPER,
+  border: `1.5px solid ${DARK}`,
+  borderRadius: 6,
+  boxShadow: `2px 2px 0 0 ${DARK}`,
+};
+
+interface Props {
+  member: PublicMemberProfile | null;
+  username: string;
+  isOwner: boolean;
+  viewer: BPUUser | null;
+}
+
 function deriveStatus(m: PublicMemberProfile): string {
   if (m.roles?.includes('bpu_mentor') || m.roles?.includes('mentor')) return 'ALUMNI MENTOR';
   if (m.is_pro) return 'PRO MEMBER';
@@ -29,96 +53,23 @@ function avatarUrl(member: PublicMemberProfile | null, username: string) {
   return member?.photo_url || `https://www.gravatar.com/avatar/${username}?s=400&d=mp`;
 }
 
-/* ── Reusable card wrapper ────────────────────────────────── */
-function Card({ children, className = '', style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
-  return (
-    <div
-      className={className}
-      style={{
-        background: PAPER,
-        border: `2px solid ${NAV}`,
-        borderRadius: 14,
-        boxShadow: `4px 4px 0 0 ${NAV}`,
-        ...style,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-/* ── Section heading ──────────────────────────────────────── */
-function SectionHead({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12, borderBottom: `2px solid ${NAV}`, marginBottom: 16 }}>
-      <span style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#555' }}>
-        {children}
-      </span>
-      {right}
-    </div>
-  );
-}
-
-/* ── Brutal pill ──────────────────────────────────────────── */
-function BrutalPill({ children, style = {} }: { children: React.ReactNode; style?: React.CSSProperties }) {
-  return (
-    <span style={{
-      background: PAPER, border: `1.5px solid ${NAV}`, borderRadius: 6,
-      boxShadow: `2px 2px 0 0 ${NAV}`,
-      padding: '4px 10px',
-      fontFamily: 'monospace', fontWeight: 700, fontSize: 11,
-      display: 'inline-flex', alignItems: 'center', gap: 5,
-      whiteSpace: 'nowrap',
-      ...style,
-    }}>
-      {children}
-    </span>
-  );
-}
-
-/* ── Skill bar ────────────────────────────────────────────── */
-function SkillBar({ name, votes, maxVotes, endorsed, onEndorse }: {
-  name: string; votes: number; maxVotes: number; endorsed?: boolean; onEndorse?: () => void;
-}) {
-  const pct = maxVotes > 0 ? Math.round((votes / maxVotes) * 100) : 0;
-  return (
-    <div style={{ marginBottom: 10 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-        <span style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', flex: 1 }}>{name}</span>
-        <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 10, color: OCHRE, marginRight: onEndorse ? 6 : 0 }}>{votes}v</span>
-        {onEndorse && (
-          <button
-            onClick={onEndorse}
-            style={{
-              border: `1.5px solid ${endorsed ? OCHRE : NAV}`,
-              color: endorsed ? '#fff' : NAV,
-              background: endorsed ? OCHRE : 'transparent',
-              borderRadius: 5, padding: '2px 8px',
-              fontFamily: 'monospace', fontWeight: 700, fontSize: 9,
-              textTransform: 'uppercase', cursor: 'pointer',
-              flexShrink: 0,
-            }}
-          >
-            {endorsed ? '✓ Endorsed' : '+ Endorse'}
-          </button>
-        )}
-      </div>
-      <div style={{ width: '100%', height: 8, borderRadius: 99, overflow: 'hidden', background: '#f0f0f0', border: `1.5px solid ${NAV}` }}>
-        <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: SLATE, transition: 'width 0.5s' }} />
-      </div>
-    </div>
-  );
-}
-
-/* ── Modal ────────────────────────────────────────────────── */
+/* ── Modal wrapper ── */
 function Modal({ id, open, onClose, children }: {
   id: string; open: boolean; onClose: () => void; children: React.ReactNode;
 }) {
   if (!open) return null;
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(17,19,23,0.85)', backdropFilter: 'blur(4px)' }} onClick={onClose} />
-      <div id={id} style={{ position: 'relative', zIndex: 10, background: PAPER, borderRadius: 16, maxWidth: 520, width: '100%', overflow: 'hidden', border: `3px solid ${NAV}`, boxShadow: `10px 10px 0 ${NAV}` }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div
+        className="absolute inset-0"
+        style={{ background: 'rgba(17,19,23,0.85)', backdropFilter: 'blur(4px)' }}
+        onClick={onClose}
+      />
+      <div
+        id={id}
+        className="relative z-10 bg-white rounded-2xl max-w-lg w-full overflow-hidden"
+        style={{ border: `4px solid ${BORDER}`, boxShadow: `12px 12px 0 ${BORDER}` }}
+      >
         {children}
       </div>
     </div>
@@ -127,27 +78,37 @@ function Modal({ id, open, onClose, children }: {
 
 function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', background: SLATE, borderBottom: `2px solid ${NAV}` }}>
-      <span style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: OCHRE }}>
+    <div className="flex justify-between items-center p-5 border-b-2" style={{ background: SLATE, borderColor: BORDER }}>
+      <span className="font-black text-xs uppercase tracking-wider" style={{ color: OCHRE, fontFamily: 'Inter, sans-serif' }}>
         {title}
       </span>
-      <button onClick={onClose} style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, background: OCHRE, border: `1.5px solid ${NAV}`, color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>✕</button>
+      <button
+        onClick={onClose}
+        className="w-8 h-8 flex items-center justify-center rounded text-white border"
+        style={{ background: OCHRE, borderColor: BORDER }}
+      >
+        ✕
+      </button>
     </div>
   );
 }
 
-/* ── Toast ────────────────────────────────────────────────── */
+/* ── Toast ── */
 function Toast({ msg, onClose }: { msg: string; onClose: () => void }) {
   React.useEffect(() => {
     const t = setTimeout(onClose, 3500);
     return () => clearTimeout(t);
   }, [onClose]);
+
   return (
-    <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 50, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px', borderRadius: 12, background: SLATE, border: `2px solid ${NAV}`, boxShadow: `6px 6px 0 ${NAV}`, color: PAPER, maxWidth: 340 }}>
-      <span style={{ color: OCHRE, fontSize: '1.4rem' }}>✓</span>
+    <div
+      className="fixed bottom-6 right-6 z-50 flex items-center gap-3 p-4 rounded-lg max-w-sm"
+      style={{ background: SLATE, border: `3px solid ${BORDER}`, boxShadow: `8px 8px 0 ${BORDER}`, color: PAPER }}
+    >
+      <span style={{ color: OCHRE, fontSize: '1.5rem' }}>✓</span>
       <div>
-        <span style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: OCHRE, display: 'block' }}>Notification</span>
-        <p style={{ fontSize: 11, fontWeight: 700, color: '#d1d5db', marginTop: 2 }}>{msg}</p>
+        <span className="font-black text-xs uppercase block" style={{ color: OCHRE, fontFamily: 'Inter, sans-serif' }}>Notification</span>
+        <p className="text-xs font-bold" style={{ color: '#d1d5db' }}>{msg}</p>
       </div>
     </div>
   );
@@ -156,39 +117,63 @@ function Toast({ msg, onClose }: { msg: string; onClose: () => void }) {
 /* ── Download passport as PNG via Canvas ── */
 function downloadPassport(m: PublicMemberProfile) {
   const canvas = document.createElement('canvas');
-  canvas.width = 1200; canvas.height = 630;
+  canvas.width = 1200;
+  canvas.height = 630;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = SLATE; ctx.fillRect(0, 0, 1200, 630);
-  ctx.fillStyle = PAPER; ctx.strokeStyle = NAV; ctx.lineWidth = 8;
-  ctx.fillRect(40, 40, 1120, 550); ctx.strokeRect(40, 40, 1120, 550);
-  ctx.fillStyle = SLATE; ctx.font = 'bold 30px "Plus Jakarta Sans", sans-serif';
+
+  ctx.fillStyle = SLATE;
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = PAPER;
+  ctx.strokeStyle = BORDER;
+  ctx.lineWidth = 8;
+  ctx.fillRect(40, 40, 1120, 550);
+  ctx.strokeRect(40, 40, 1120, 550);
+  ctx.fillStyle = SLATE;
+  ctx.font = 'bold 30px "Inter", sans-serif';
   ctx.fillText('BLACK PROFESSIONALS UNITED KINGDOM', 80, 105);
-  ctx.fillStyle = RED; ctx.font = 'bold 18px monospace';
+  ctx.fillStyle = BPU_RED;
+  ctx.font = 'bold 18px monospace';
   ctx.fillText('VERIFIED DIGITAL PASSPORT • ' + passportNo(m.id), 80, 138);
-  ctx.strokeStyle = NAV; ctx.lineWidth = 3;
+  ctx.strokeStyle = BORDER;
+  ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(80, 158); ctx.lineTo(1120, 158); ctx.stroke();
+
   const name = m.display_name || m.username;
-  ctx.fillStyle = SLATE; ctx.font = '900 52px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = SLATE;
+  ctx.font = '900 52px "Inter", sans-serif';
   ctx.fillText(name.toUpperCase(), 80, 230);
+
   const titleLine = [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ');
-  ctx.fillStyle = OCHRE; ctx.font = 'bold 26px "DM Sans", sans-serif';
+  ctx.fillStyle = OCHRE;
+  ctx.font = 'bold 26px "Inter", sans-serif';
   ctx.fillText(titleLine || 'BPU Verified Professional', 80, 272);
+
   const loc = [m.location_city, m.where_in_the_uk].filter(Boolean).join(', ');
-  ctx.fillStyle = '#555'; ctx.font = 'bold 20px monospace';
+  ctx.fillStyle = '#555';
+  ctx.font = 'bold 20px monospace';
   ctx.fillText(`LOC: ${loc || 'UK'}    SEC: ${m.industry || 'Professional'}`, 80, 315);
-  ctx.fillStyle = SLATE; ctx.font = 'bold 18px monospace';
+
+  ctx.fillStyle = SLATE;
+  ctx.font = 'bold 18px monospace';
   ctx.fillText('SKILLS:', 80, 370);
   const skills = (m.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 5);
-  ctx.font = '500 20px "DM Sans", sans-serif';
+  ctx.font = '500 20px "Inter", sans-serif';
   ctx.fillText(skills.join('  •  ') || '—', 80, 400);
-  ctx.fillStyle = SLATE; ctx.fillRect(80, 480, 600, 64);
-  ctx.fillStyle = PAPER; ctx.font = 'bold 18px monospace';
+
+  ctx.fillStyle = SLATE;
+  ctx.fillRect(80, 480, 600, 64);
+  ctx.fillStyle = PAPER;
+  ctx.font = 'bold 18px monospace';
   ctx.fillText(`STATUS: ${deriveStatus(m)}  //  web.blackprofessionals.uk/members/${m.username}`, 100, 518);
+
   if (m.open_to_opportunities === 'Yes' || m.open_to_opportunities === 'Passive') {
-    ctx.fillStyle = '#16a34a'; ctx.fillRect(700, 480, 440, 64);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 18px monospace';
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(700, 480, 440, 64);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 18px monospace';
     ctx.fillText('✓ OPEN TO OPPORTUNITIES', 720, 518);
   }
+
   const link = document.createElement('a');
   link.download = `BPU-Passport-${name.replace(/\s+/g, '-')}.png`;
   link.href = canvas.toDataURL('image/png');
@@ -196,13 +181,6 @@ function downloadPassport(m: PublicMemberProfile) {
 }
 
 /* ================================================================ */
-interface Props {
-  member: PublicMemberProfile | null;
-  username: string;
-  isOwner: boolean;
-  viewer: BPUUser | null;
-}
-
 export default function MemberProfileClient({ member: initialMember, username, isOwner, viewer }: Props) {
   const [member, setMember] = useState<PublicMemberProfile | null>(initialMember);
   const [loading, setLoading] = useState(!initialMember);
@@ -234,7 +212,11 @@ export default function MemberProfileClient({ member: initialMember, username, i
     fetch(`/api/members/${encodeURIComponent(username)}`)
       .then(r => r.ok ? r.json() : null)
       .then(data => {
-        if (data) { setMember(data); setTestimonials(data.testimonials ?? []); setEndorsements(data.endorsements ?? []); }
+        if (data) {
+          setMember(data);
+          setTestimonials(data.testimonials ?? []);
+          setEndorsements(data.endorsements ?? []);
+        }
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -251,13 +233,16 @@ export default function MemberProfileClient({ member: initialMember, username, i
         else if (s === 'pending_received') setConnectionState('pending_received');
         else setConnectionState('not_connected');
       })
-      .catch(() => {});
+      .catch(() => { /* silently keep not_connected */ });
   }, [viewer, isOwner, username]);
 
   const openToast = (msg: string) => setToast(msg);
 
   const handleEndorse = async (skill: string) => {
-    if (connectionState !== 'connected') { setShowConnect(true); return; }
+    if (connectionState !== 'connected') {
+      setShowConnect(true);
+      return;
+    }
     try {
       const res = await fetch('/api/member/endorse', {
         method: 'POST',
@@ -267,22 +252,27 @@ export default function MemberProfileClient({ member: initialMember, username, i
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not save endorsement.');
       const action: 'added' | 'removed' = data.action;
-      setEndorsedSkills(prev => { const n = new Set(prev); if (action === 'added') n.add(skill); else n.delete(skill); return n; });
+      setEndorsedSkills(prev => {
+        const next = new Set(prev);
+        if (action === 'added') next.add(skill); else next.delete(skill);
+        return next;
+      });
       setEndorsements(prev => {
         const hit = prev.find(e => e.skill === skill);
         if (hit) return prev.map(e => e.skill === skill ? { ...e, count: data.count } : e);
         return [...prev, { skill, count: data.count }];
       });
-    } catch (err: unknown) { openToast(err instanceof Error ? err.message : 'Could not save endorsement.'); }
+    } catch (err: unknown) {
+      openToast(err instanceof Error ? err.message : 'Could not save endorsement.');
+    }
   };
-
   const profileUrl = `https://web.blackprofessionals.uk/members/${username}`;
 
   /* ── Loading ── */
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: PAPER }}>
-        <p style={{ fontSize: 11, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.1em', fontFamily: 'monospace' }}>Loading profile…</p>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: BG }}>
+        <p className="text-sm font-bold text-gray-400 uppercase tracking-wider">Loading profile…</p>
       </div>
     );
   }
@@ -290,15 +280,21 @@ export default function MemberProfileClient({ member: initialMember, username, i
   /* ── Not found ── */
   if (!member) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, padding: 32, textAlign: 'center', background: PAPER }}>
-        <div style={{ width: 80, height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 32, color: '#fff', borderRadius: 14, background: SLATE, border: `3px solid ${NAV}`, boxShadow: `4px 4px 0 ${NAV}` }}>?</div>
-        <h1 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 28, textTransform: 'uppercase' }}>Member Not Found</h1>
-        <p style={{ fontSize: 13, fontWeight: 500, color: '#6b7280', maxWidth: 340 }}>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-8 text-center" style={{ background: BG }}>
+        <div className="w-20 h-20 flex items-center justify-center font-black text-3xl text-white rounded"
+          style={{ background: DARK, border: `4px solid ${DARK}` }}>?</div>
+        <h1 className="font-black text-3xl uppercase" style={{ fontFamily: 'Inter, sans-serif' }}>Member Not Found</h1>
+        <p className="text-sm font-medium text-gray-600 max-w-sm">
           The profile for <strong>@{username}</strong> does not exist or has not been made public yet.
         </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
-          <Link href="/members" style={{ padding: '12px 24px', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', borderRadius: 10, color: '#fff', background: SLATE, border: `2px solid ${NAV}`, boxShadow: `4px 4px 0 ${NAV}`, textDecoration: 'none' }}>
+        <div className="flex flex-wrap gap-3 justify-center">
+          <Link href="/members" className="px-6 py-3 font-black text-xs uppercase rounded text-white"
+            style={{ background: DARK, border: `3px solid ${DARK}`, boxShadow: `4px 4px 0 ${DARK}` }}>
             ← Browse Directory
+          </Link>
+          <Link href={`/members?search=${encodeURIComponent(username)}`} className="px-6 py-3 font-black text-xs uppercase rounded"
+            style={{ background: PAPER, border: `3px solid ${DARK}`, boxShadow: `4px 4px 0 ${DARK}` }}>
+            Search for this member
           </Link>
         </div>
       </div>
@@ -313,169 +309,158 @@ export default function MemberProfileClient({ member: initialMember, username, i
   const skills = (m.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean);
   const topSkills = skills.slice(0, 5);
   const cleanIndustry = (v?: string | null) => (!v || /^others?$/i.test(v.trim()) || /others?\s*\(input below\)/i.test(v) ? '' : v);
-  const industry = (/others?\s*\(input below\)/i.test(m.industryfield_of_expertise || '') && m.expertise_not_listed)
-    ? m.expertise_not_listed
-    : cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
+  const industry =
+    (/others?\s*\(input below\)/i.test(m.industryfield_of_expertise || '') && m.expertise_not_listed)
+      ? m.expertise_not_listed
+      : cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
   const headline = m.profile_headline || [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ') || industry || '';
+  const memberYear = m.member_since ? new Date(m.member_since).getFullYear() : null;
   const totalVotes = m.total_endorsements ?? endorsements.reduce((s, e) => s + e.count, 0);
-  const firstName = name.split(' ')[0];
 
-  /* ── dot-matrix background style ── */
+  /* ── dot-matrix strip style ── */
   const dotMatrix: React.CSSProperties = {
-    backgroundColor: '#171717',
+    backgroundColor: DARK,
     backgroundImage: 'radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px)',
     backgroundSize: '10px 10px',
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F7F7F5', fontFamily: '"DM Sans", sans-serif', color: SLATE }}>
+    <div className="min-h-screen flex flex-col" style={{ background: BG, fontFamily: '"Inter", sans-serif', color: DARK }}>
 
-      <main style={{ maxWidth: 1280, margin: '0 auto', padding: '24px 16px 80px', width: '100%' }}>
+      <main className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
 
-        {/* ════════════════════════════════════════════════
-            HERO BANNER
-        ════════════════════════════════════════════════ */}
-        <Card style={{ overflow: 'hidden', marginBottom: 24 }}>
+        {/* ════════════════════════════════════════════
+            IDENTITY HERO BANNER
+        ════════════════════════════════════════════ */}
+        <section style={{ ...brutalCard, overflow: 'hidden', marginBottom: 24 }}>
 
-          {/* Dark dot-matrix strip */}
-          <div style={{ ...dotMatrix, padding: '14px 20px 40px', borderBottom: `2px solid ${NAV}`, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            {/* Left: official label */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-              <span style={{
-                display: 'inline-flex', alignItems: 'center', gap: 5,
-                background: OCHRE, border: `1.5px solid ${NAV}`, borderRadius: 6,
-                padding: '4px 10px',
-                fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900,
-                fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#fff',
-              }}>
+          {/* Top dark dot-matrix strip */}
+          <div
+            style={{ ...dotMatrix, borderBottom: `2px solid ${DARK}` }}
+            className="px-5 sm:px-7 pt-4 pb-10 sm:pb-11 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="px-2.5 py-1 rounded text-white text-[10px] font-extrabold tracking-wider uppercase border border-black"
+                style={{ background: TERRA }}>
                 Official BPU UK Profile
               </span>
-              <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 9, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                • Verified Member Directory
+              <span className="text-white/80 text-[11px] font-bold tracking-widest uppercase hidden sm:inline">
+                · Verified Member Directory
               </span>
             </div>
-            {/* Right: open to collab */}
             {m.open_to_opportunities && m.open_to_opportunities !== 'No' && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{
-                  width: 8, height: 8, borderRadius: '50%', background: '#22c55e',
-                  boxShadow: '0 0 0 3px rgba(34,197,94,0.3)',
-                  display: 'inline-block', flexShrink: 0,
-                }} />
-                <span style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 800, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.75)' }}>
-                  Open to Collaboration &amp; Speaking
-                </span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-white text-[10px] font-mono"
+                style={{ background: 'rgba(255,255,255,0.1)' }}>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                OPEN TO COLLABORATION &amp; OPPORTUNITIES
+              </span>
             )}
           </div>
 
           {/* White identity area */}
-          <div style={{ padding: '0 20px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="px-5 sm:px-7 pb-5 pt-0 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
 
-            {/* Avatar + name row */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 14 }}>
-              {/* Overlapping avatar */}
-              <div style={{ marginTop: -36, flexShrink: 0 }}>
-                <div style={{
-                  width: 88, height: 88, borderRadius: 12,
-                  overflow: 'hidden', background: '#fff',
-                  border: `3px solid ${NAV}`,
-                  boxShadow: `4px 4px 0 ${NAV}`,
-                }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={avatarUrl(m, username)} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                </div>
+            {/* Left: avatar + name — pulled up with -mt-9 sm:-mt-10 */}
+            <div className="flex flex-col sm:flex-row sm:items-end gap-4 -mt-9 sm:-mt-10">
+
+              {/* Avatar */}
+              <div
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden relative flex-shrink-0"
+                style={{ background: '#D4D4D4', border: `3px solid ${DARK}`, boxShadow: `2px 2px 0 0 ${DARK}` }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={avatarUrl(member, username)} alt={name} className="w-full h-full object-cover" />
+                <span
+                  className="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black"
+                  style={{ background: '#22c55e', border: `2px solid ${DARK}` }}
+                >✓</span>
               </div>
 
-              {/* Name / title / location */}
-              <div style={{ flex: 1, minWidth: 160, paddingBottom: 4 }}>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                  <h1 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 26, textTransform: 'uppercase', letterSpacing: '-0.01em', lineHeight: 1 }}>
+              {/* Name & meta */}
+              <div className="pb-0.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase leading-none" style={{ color: DARK }}>
                     {name}
                   </h1>
-                  <span style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 4,
-                    background: SLATE, color: '#fff', borderRadius: 6,
-                    padding: '3px 8px',
-                    fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 8,
-                    textTransform: 'uppercase', letterSpacing: '0.1em',
-                    border: `1.5px solid ${NAV}`,
-                  }}>
-                    <span style={{ color: '#22c55e' }}>✓</span> {status}
+                  <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider"
+                    style={{ background: '#DCFCE7', color: '#166534', border: '1px solid rgba(22,101,52,0.3)' }}>
+                    ✓ BPU Verified
                   </span>
                 </div>
-                {headline && (
-                  <p style={{ fontWeight: 600, fontSize: 13, color: '#444', lineHeight: 1.3, marginBottom: 4 }}>{headline}</p>
-                )}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
+                  <span className="font-bold" style={{ color: DARK }}>{headline}</span>
                   {location && (
-                    <BrutalPill style={{ background: '#FFF5F0', borderColor: '#E8C4B0' }}>
-                      <span>📍</span> {location}
-                    </BrutalPill>
-                  )}
-                  {m.years_of_experience && (
-                    <BrutalPill style={{ background: '#F0FFF4', borderColor: '#86efac' }}>
-                      <span>⏱</span> {m.years_of_experience}yr exp
-                    </BrutalPill>
-                  )}
-                  {industry && (
-                    <BrutalPill>
-                      {industry}
-                    </BrutalPill>
+                    <>
+                      <span className="text-neutral-300 hidden sm:inline">|</span>
+                      <span className="inline-flex items-center gap-1 text-neutral-600 font-mono text-xs">
+                        <svg className="w-3.5 h-3.5 shrink-0" style={{ color: TERRA }} fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                        </svg>
+                        {location}
+                      </span>
+                    </>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Stat strip + action buttons */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: 10 }}>
-              {/* 4-col stat grid */}
-              <div style={{
-                display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
-                border: `2px solid ${NAV}`, borderRadius: 12,
-                background: '#F7F7F5', overflow: 'hidden',
-                flex: '1 1 300px',
-              }}>
+            {/* Right: stat strip + action buttons */}
+            <div className="flex flex-wrap items-center gap-3 lg:justify-end">
+
+              {/* 4-col stat strip */}
+              <div
+                className="grid grid-cols-4 text-center overflow-hidden"
+                style={{ border: `2px solid ${DARK}`, borderRadius: 12, background: BG }}
+              >
                 {[
-                  { label: 'Votes', value: String(totalVotes) },
-                  { label: 'Exp', value: m.years_of_experience ? `${m.years_of_experience}yr` : '—' },
-                  { label: 'Joined', value: m.member_since || '—' },
-                  { label: 'ID', value: pNo },
-                ].map((stat, i) => (
+                  { label: 'Votes', val: String(totalVotes), accent: false },
+                  { label: 'Exp', val: m.years_of_experience ? `${m.years_of_experience} YRS` : '—', accent: true },
+                  { label: 'Joined', val: memberYear ? String(memberYear) : '—', accent: false },
+                  { label: 'ID', val: pNo, accent: true },
+                ].map((cell, i) => (
                   <div
-                    key={stat.label}
-                    style={{
-                      padding: '10px 8px', textAlign: 'center',
-                      borderLeft: i > 0 ? `2px solid ${NAV}` : 'none',
-                    }}
+                    key={cell.label}
+                    className="px-3 py-1.5"
+                    style={{ borderLeft: i > 0 ? `2px solid ${DARK}` : undefined }}
                   >
-                    <div style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 14, lineHeight: 1 }}>{stat.value}</div>
-                    <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#888', marginTop: 3 }}>{stat.label}</div>
+                    <div className="text-[9px] font-extrabold uppercase tracking-wider text-neutral-500">{cell.label}</div>
+                    <div
+                      className="text-xs sm:text-sm font-black font-mono"
+                      style={{ color: cell.accent ? TERRA : DARK }}
+                    >
+                      {cell.val}
+                    </div>
                   </div>
                 ))}
               </div>
 
               {/* Action buttons */}
-              <div style={{ display: 'flex', alignItems: 'stretch', gap: 8, flexWrap: 'wrap' }}>
+              <div className="flex items-center gap-2">
                 {viewer && !isOwner && (
                   <>
                     {connectionState === 'not_connected' && (
                       <button
                         onClick={() => setShowConnect(true)}
-                        style={{ padding: '0 20px', borderRadius: 10, background: NAV, color: '#fff', border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        className="px-5 py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wider"
+                        style={{ background: DARK, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
                       >
-                        + Connect
+                        Connect
                       </button>
                     )}
                     {connectionState === 'pending' && (
                       <button
                         onClick={async () => {
                           try {
-                            const res = await fetch('/api/member/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'withdraw', to_username: username }) });
+                            const res = await fetch('/api/member/connect', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ action: 'withdraw', to_username: username }),
+                            });
                             if (res.ok) { setConnectionState('not_connected'); openToast('Connection request withdrawn.'); }
                           } catch { /* ignore */ }
                         }}
-                        style={{ padding: '0 20px', borderRadius: 10, background: '#fff', color: SLATE, border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        className="px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider"
+                        style={{ background: PAPER, color: DARK, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
                       >
                         Request Sent ⏳
                       </button>
@@ -484,27 +469,50 @@ export default function MemberProfileClient({ member: initialMember, username, i
                       <button
                         onClick={async () => {
                           try {
-                            const res = await fetch('/api/member/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'accept', from_username: username }) });
+                            const res = await fetch('/api/member/connect', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ action: 'accept', from_username: username }),
+                            });
                             if (res.ok) { setConnectionState('connected'); openToast(`You are now connected with ${name}!`); }
                           } catch { /* ignore */ }
                         }}
-                        style={{ padding: '0 20px', borderRadius: 10, background: '#166534', color: '#fff', border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        className="px-5 py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wider"
+                        style={{ background: '#166534', border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
                       >
                         Accept Request ✓
                       </button>
                     )}
                     {connectionState === 'connected' && (
-                      <button disabled style={{ padding: '0 20px', borderRadius: 10, background: '#166534', color: '#fff', border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>
-                        Connected ✓
-                      </button>
+                      <>
+                        <button
+                          disabled
+                          className="px-5 py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wider"
+                          style={{ background: '#166534', border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
+                        >
+                          Connected ✓
+                        </button>
+                        <button
+                          onClick={() => setShowMessage(true)}
+                          className="px-5 py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wider"
+                          style={{ background: TERRA, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
+                        >
+                          ✉ Message
+                        </button>
+                      </>
                     )}
-                    {connectionState === 'connected' && (
-                      <button
-                        onClick={() => setShowMessage(true)}
-                        style={{ padding: '0 20px', borderRadius: 10, background: OCHRE, color: '#fff', border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                    {m.mentorship_status === 'Accepting Mentees' && (
+                      <Link
+                        href={`/paired/mentors/${m.id}`}
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"
+                        style={{ background: PAPER, color: TERRA, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
                       >
-                        ✉ Message
-                      </button>
+                        Book Mentorship
+                        <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                          <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                        </svg>
+                      </Link>
                     )}
                   </>
                 )}
@@ -512,461 +520,637 @@ export default function MemberProfileClient({ member: initialMember, username, i
                   <>
                     <button
                       onClick={() => downloadPassport(m)}
-                      style={{ padding: '0 20px', borderRadius: 10, background: OCHRE, color: '#fff', border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                      className="px-5 py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wider"
+                      style={{ background: DARK, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
                     >
-                      ↓ Download Passport
+                      ↓ Passport
                     </button>
                     <Link
                       href="/profile"
-                      style={{ padding: '0 20px', borderRadius: 10, background: '#fff', color: SLATE, border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', textDecoration: 'none', display: 'flex', alignItems: 'center' }}
+                      className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider"
+                      style={{ background: PAPER, color: DARK, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
                     >
-                      ✏ Edit Profile
+                      ✏ Edit
                     </Link>
                   </>
                 )}
+                {/* Share button */}
                 <button
                   onClick={() => setShowShare(true)}
-                  style={{ padding: '0 16px', borderRadius: 10, background: '#fff', color: SLATE, border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer', whiteSpace: 'nowrap' }}
-                  aria-label="Share profile"
+                  className="p-2.5 rounded-xl"
+                  title="Share Profile"
+                  style={{ background: PAPER, color: DARK, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
                 >
-                  ↗ Share
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                  </svg>
                 </button>
               </div>
             </div>
           </div>
-        </Card>
+        </section>
 
+        {/* ════════════════════════════════════════════
+            12-COL BENTO GRID
+        ════════════════════════════════════════════ */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        {/* ════════════════════════════════════════════════
-            TWO-COLUMN BODY
-        ════════════════════════════════════════════════ */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }} className="bpu-profile-grid">
+          {/* ══ LEFT MAIN COLUMN (8 cols) ══ */}
+          <div className="lg:col-span-8 flex flex-col gap-6">
 
-          {/* ── LEFT COLUMN ── */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }} className="bpu-profile-left">
-
-            {/* ABOUT */}
+            {/* ABOUT & EXECUTIVE SUMMARY */}
             {m.user_bio && (
-              <Card style={{ padding: '20px 20px' }}>
-                <SectionHead>About &amp; Executive Summary</SectionHead>
-                <p style={{ fontSize: 13, fontWeight: 500, color: '#374151', lineHeight: 1.65, whiteSpace: 'pre-wrap', marginBottom: 16 }}>{m.user_bio}</p>
-
-                {/* Focus highlights grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }} className="bpu-focus-grid">
-                  {[
-                    { label: 'Primary Craft', value: m.job_title || industry || '—' },
-                    { label: 'Operating Style', value: m.mentorship_status || m.placement_scheme || '—' },
-                    { label: 'Regions', value: location || 'United Kingdom' },
-                    { label: 'Availability', value: m.open_to_opportunities === 'Yes' ? 'Open' : m.open_to_opportunities === 'Passive' ? 'Selective' : 'Not Active' },
-                  ].map(item => (
-                    <div key={item.label} style={{ padding: '10px 12px', borderRadius: 8, background: '#F7F7F5', border: `1.5px solid ${NAV}` }}>
-                      <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#888', marginBottom: 4 }}>{item.label}</div>
-                      <div style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 800, fontSize: 11, color: SLATE }}>{item.value}</div>
-                    </div>
-                  ))}
+              <section style={{ ...brutalCard, padding: '20px 24px' }}>
+                <div className="flex items-center justify-between gap-2 pb-3 mb-4" style={{ borderBottom: `2px solid ${DARK}` }}>
+                  <h2 className="text-xs font-black uppercase tracking-widest flex items-center gap-2" style={{ color: DARK }}>
+                    <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
+                    About &amp; Executive Summary
+                  </h2>
+                  <div className="flex items-center gap-2">
+                    {m.years_of_experience && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider"
+                        style={{ background: '#FFEDD5', color: '#9A3412' }}>
+                        ⏱ {m.years_of_experience} Yrs Exp
+                      </span>
+                    )}
+                    {location && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider hidden sm:inline-block"
+                        style={{ background: '#DCFCE7', color: '#166534' }}>
+                        {location}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </Card>
+
+                <p className="text-sm leading-relaxed text-neutral-800" style={{ fontSize: 15 }}>{m.user_bio}</p>
+
+                {/* Focus highlights */}
+                <div className="mt-4 pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3" style={{ borderTop: '1px solid #e5e7eb' }}>
+                  {[
+                    { label: 'Primary Craft', val: m.job_title },
+                    { label: 'Operating Style', val: industry },
+                    { label: 'Region', val: [m.where_in_the_uk, m.country_location !== 'United Kingdom' ? m.country_location : undefined].filter(Boolean).join(' · ') || m.location_city },
+                    { label: 'Availability', val: m.open_to_opportunities && m.open_to_opportunities !== 'No' ? m.open_to_opportunities : undefined },
+                  ].map(({ label, val }) => val ? (
+                    <div key={label} className="p-2.5 rounded-lg" style={{ background: BG, border: '1px solid #d1d5db' }}>
+                      <div className="text-[10px] font-bold uppercase text-neutral-500">{label}</div>
+                      <div className="text-xs font-extrabold mt-0.5" style={{ color: label === 'Availability' ? TERRA : DARK }}>{val}</div>
+                    </div>
+                  ) : null)}
+                </div>
+              </section>
             )}
 
-            {/* SKILLS */}
-            {topSkills.length > 0 && (
-              <Card style={{ padding: '20px 20px' }}>
-                <SectionHead>Verified Skills &amp; Endorsements</SectionHead>
+            {/* VERIFIED BADGES & SKILLS */}
+            {skills.length > 0 && (
+              <section style={{ ...brutalCard, padding: '20px 24px' }}>
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4" style={{ borderBottom: `2px solid ${DARK}` }}>
+                  <h2 className="text-xs font-black uppercase tracking-widest flex items-center gap-2" style={{ color: DARK }}>
+                    <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
+                    Verified Badges &amp; Skills
+                  </h2>
+                  <span className="text-[11px] font-mono font-bold text-neutral-500">{skills.length} CAPABILITIES</span>
+                </div>
 
                 {/* Skill pills */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
+                <div className="flex flex-wrap gap-2 mb-6">
                   {skills.map(s => (
-                    <BrutalPill key={s}>{s}</BrutalPill>
+                    <span key={s} style={{ ...brutalPill, padding: '6px 12px', fontSize: 12, fontWeight: 700, color: DARK }}>
+                      {s}
+                    </span>
                   ))}
                 </div>
 
-                {/* Endorsement bars — 2 col */}
-                <div style={{ borderTop: `2px solid #e5e7eb`, paddingTop: 14 }}>
-                  <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#888', marginBottom: 10 }}>
-                    Top Endorsed Competencies
+                {/* Endorsement grid */}
+                {endorsements.length > 0 && (
+                  <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 16 }}>
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-[11px] font-black uppercase tracking-wider text-neutral-600">Top Endorsed Competencies</h3>
+                      <span className="text-[11px] font-mono font-bold" style={{ color: TERRA }}>PEER VOTING</span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {endorsements.slice(0, 6).map(e => (
+                        <div key={e.skill} className="flex items-center justify-between p-3 rounded-xl"
+                          style={{ background: BG, border: '1px solid #e5e7eb' }}>
+                          <span className="text-[11px] font-black uppercase" style={{ color: DARK }}>{e.skill}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-mono font-bold" style={{ color: TERRA }}>{e.count}</span>
+                            {viewer && !isOwner && (
+                              <button
+                                onClick={() => handleEndorse(e.skill)}
+                                className="px-2 py-0.5 rounded text-[10px] font-extrabold"
+                                style={{
+                                  background: endorsedSkills.has(e.skill) ? TERRA : PAPER,
+                                  color: endorsedSkills.has(e.skill) ? '#fff' : DARK,
+                                  border: `1px solid ${endorsedSkills.has(e.skill) ? TERRA : DARK}`,
+                                }}
+                              >
+                                {endorsedSkills.has(e.skill) ? '✓ Endorsed' : '+Endorse'}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {/* Also show top-skills from skills_separate that have no endorsement yet */}
+                    {topSkills.filter(s => !endorsements.find(e => e.skill.toLowerCase() === s.toLowerCase())).length > 0 && viewer && !isOwner && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-3.5">
+                        {topSkills.filter(s => !endorsements.find(e => e.skill.toLowerCase() === s.toLowerCase())).map(s => (
+                          <div key={s} className="flex items-center justify-between p-3 rounded-xl"
+                            style={{ background: BG, border: '1px solid #e5e7eb' }}>
+                            <span className="text-[11px] font-black uppercase" style={{ color: DARK }}>{s}</span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-mono font-bold" style={{ color: TERRA }}>0</span>
+                              <button
+                                onClick={() => handleEndorse(s)}
+                                className="px-2 py-0.5 rounded text-[10px] font-extrabold"
+                                style={{ background: PAPER, color: DARK, border: `1px solid ${DARK}` }}
+                              >
+                                +Endorse
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0 20px' }} className="bpu-skill-bars">
-                    {(() => {
-                      const maxVotes = Math.max(1, ...endorsements.map(e => e.count));
-                      return topSkills.map(s => {
-                        const endorsement = endorsements.find(e => e.skill.toLowerCase() === s.toLowerCase());
-                        return (
-                          <SkillBar
-                            key={s}
-                            name={s}
-                            votes={endorsement?.count ?? 0}
-                            maxVotes={maxVotes}
-                            endorsed={endorsedSkills.has(s)}
-                            onEndorse={viewer && !isOwner ? () => handleEndorse(s) : undefined}
-                          />
-                        );
-                      });
-                    })()}
-                  </div>
-                </div>
-              </Card>
+                )}
+              </section>
             )}
 
             {/* WORK EXPERIENCE */}
             {(m.experiences?.length ?? 0) > 0 && (
-              <Card style={{ padding: '20px 20px' }}>
-                <SectionHead>Work Experience</SectionHead>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }} className="bpu-exp-grid">
+              <section style={{ ...brutalCard, padding: '20px 24px' }}>
+                <div className="flex items-center justify-between gap-2 pb-3 mb-4" style={{ borderBottom: `2px solid ${DARK}` }}>
+                  <h2 className="text-xs font-black uppercase tracking-widest flex items-center gap-2" style={{ color: DARK }}>
+                    <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
+                    Work Experience
+                  </h2>
+                  <span className="text-[11px] font-mono font-bold text-neutral-500">{m.experiences!.length} ROLE{m.experiences!.length !== 1 ? 'S' : ''}</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {m.experiences!.map((exp, i) => (
-                    <div key={i} style={{ padding: '12px 14px', borderRadius: 10, border: `1.5px solid ${NAV}`, background: '#F7F7F5', boxShadow: `2px 2px 0 ${NAV}` }}>
-                      <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 9, color: OCHRE, textTransform: 'uppercase', marginBottom: 4 }}>
-                        {exp.start_date || ''}{exp.start_date && (exp.end_date || exp.is_current) ? ' — ' : ''}{exp.is_current ? 'Present' : exp.end_date || ''}
+                    <div key={i} className="p-4 rounded-xl" style={{ border: `2px solid ${DARK}`, background: BG }}>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-[10px] font-mono font-bold uppercase" style={{ color: TERRA }}>
+                          {exp.start_date || ''}{exp.start_date && (exp.end_date || exp.is_current) ? ' – ' : ''}{exp.is_current ? 'Present' : exp.end_date || ''}
+                        </span>
+                        <span
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] font-black"
+                          style={{ background: TERRA, border: `1px solid ${DARK}` }}
+                        >
+                          {i + 1}
+                        </span>
                       </div>
-                      <div style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 12, textTransform: 'uppercase', marginBottom: 2 }}>{exp.title}</div>
-                      <div style={{ fontWeight: 600, fontSize: 11, color: '#6b7280' }}>{exp.company}</div>
-                      {exp.description && (
-                        <p style={{ fontSize: 10, fontWeight: 500, color: '#6b7280', lineHeight: 1.5, marginTop: 6 }}>{exp.description}</p>
-                      )}
+                      <h3 className="text-base font-black uppercase tracking-tight" style={{ color: DARK }}>{exp.title}</h3>
+                      <div className="text-xs font-bold text-neutral-700 mb-2">{exp.company}</div>
+                      {exp.description && <p className="text-xs text-neutral-600 leading-relaxed">{exp.description}</p>}
                     </div>
                   ))}
                 </div>
-              </Card>
+              </section>
             )}
 
             {/* EDUCATION */}
             {(m.educations?.length ?? 0) > 0 && (
-              <Card style={{ padding: '20px 20px' }}>
-                <SectionHead>Education &amp; Certifications</SectionHead>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <section style={{ ...brutalCard, padding: '20px 24px' }}>
+                <div className="flex items-center justify-between gap-2 pb-3 mb-4" style={{ borderBottom: `2px solid ${DARK}` }}>
+                  <h2 className="text-xs font-black uppercase tracking-widest flex items-center gap-2" style={{ color: DARK }}>
+                    <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
+                    Education
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {m.educations!.map((edu, i) => (
-                    <div key={i} style={{ padding: '10px 14px', borderRadius: 10, border: `1.5px solid ${NAV}`, background: '#F7F7F5' }}>
-                      <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 9, color: OCHRE, textTransform: 'uppercase', marginBottom: 2 }}>
+                    <div key={i} className="p-4 rounded-xl" style={{ border: `2px solid ${DARK}`, background: BG }}>
+                      <span className="text-[10px] font-mono font-bold uppercase block mb-1" style={{ color: TERRA }}>
                         {edu.start_year || ''}{edu.start_year && edu.end_year ? ' – ' : ''}{edu.end_year || ''}
-                      </div>
-                      <div style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 12, textTransform: 'uppercase' }}>
+                      </span>
+                      <h3 className="text-sm font-black uppercase tracking-tight" style={{ color: DARK }}>
                         {[edu.degree, edu.field_of_study].filter(Boolean).join(', ')}
-                      </div>
-                      <div style={{ fontWeight: 600, fontSize: 11, color: '#6b7280' }}>{edu.institution}</div>
+                      </h3>
+                      <div className="text-xs font-bold text-neutral-600">{edu.institution}</div>
                     </div>
                   ))}
-                  {(m.certifications?.length ?? 0) > 0 && (
-                    <div style={{ marginTop: 6 }}>
-                      <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#888', marginBottom: 6 }}>Certifications</div>
-                      {m.certifications!.map((cert, i) => (
-                        <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, marginBottom: 4 }}>
-                          <span style={{ color: OCHRE, marginTop: 1 }}>✓</span>
-                          <span>
-                            <span style={{ fontWeight: 700 }}>{cert.name}</span>
-                            {cert.issuer && <span style={{ color: '#6b7280' }}> — {cert.issuer}</span>}
-                            {cert.year && <span style={{ color: '#9ca3af' }}> ({cert.year})</span>}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
-              </Card>
+                {(m.certifications?.length ?? 0) > 0 && (
+                  <div className="mt-4 pt-4 space-y-2" style={{ borderTop: '1px solid #e5e7eb' }}>
+                    <span className="text-[10px] font-bold uppercase font-mono text-neutral-500 block">Certifications</span>
+                    {m.certifications!.map((cert, i) => (
+                      <div key={i} className="flex items-start gap-2 text-sm">
+                        <span style={{ color: TERRA }} className="mt-0.5">✓</span>
+                        <span>
+                          <span className="font-bold">{cert.name}</span>
+                          {cert.issuer && <span className="text-gray-500"> — {cert.issuer}</span>}
+                          {cert.year && <span className="text-gray-400"> ({cert.year})</span>}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
             )}
 
-          </div>
-
-
-          {/* ── RIGHT SIDEBAR ── */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }} className="bpu-profile-right">
-
-            {/* PASSPORT CARD (dark) */}
-            <div style={{
-              borderRadius: 14, padding: '18px 18px',
-              background: SLATE, border: `2px solid ${NAV}`, boxShadow: `4px 4px 0 ${NAV}`,
-              color: '#fff', position: 'relative', overflow: 'hidden',
-            }}>
-              {/* bg dot overlay */}
-              <div style={{ ...dotMatrix, position: 'absolute', inset: 0, opacity: 0.5, pointerEvents: 'none' }} />
-              <div style={{ position: 'relative', zIndex: 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: 14, borderBottom: '1.5px solid rgba(255,255,255,0.15)', marginBottom: 16 }}>
-                  <div>
-                    <div style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: OCHRE, marginBottom: 2 }}>BPU Identity System</div>
-                    <div style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 13, textTransform: 'uppercase' }}>Digital Passport Pass</div>
-                  </div>
-                  <span style={{ fontSize: '1.4rem' }}>🛡</span>
-                </div>
-
-                {/* QR code */}
-                <div style={{ padding: 14, borderRadius: 10, background: '#fff', border: `2px solid ${NAV}`, textAlign: 'center', marginBottom: 14 }}>
-                  <div style={{ width: 100, height: 100, margin: '0 auto 8px', background: '#fff', border: `1px solid ${NAV}`, padding: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <QRCode value={profileUrl} size={92} fgColor={SLATE} bgColor="#ffffff" />
-                  </div>
-                  <div style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: 11, color: OCHRE }}>{pNo}</div>
-                  <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b7280', marginTop: 3 }}>Scan to verify</div>
-                </div>
-
-                <button
-                  onClick={() => setShowPassport(true)}
-                  style={{ width: '100%', padding: '10px 0', borderRadius: 10, background: OCHRE, color: '#fff', border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer', marginBottom: 8 }}
-                >
-                  Expand Official Passport Card
-                </button>
-
-                {isOwner && (
-                  <button
-                    onClick={() => downloadPassport(m)}
-                    style={{ width: '100%', padding: '10px 0', borderRadius: 10, background: 'rgba(255,255,255,0.08)', color: '#fff', border: '1.5px solid rgba(255,255,255,0.3)', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer' }}
-                  >
-                    ↓ Download PNG
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* VERIFICATION & ENGAGEMENT */}
-            <Card style={{ padding: '18px 18px' }}>
-              <SectionHead>Verification &amp; Engagement</SectionHead>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {[
-                  { label: 'Membership Tier', value: m.is_pro ? 'Pro Member' : 'Standard Member', accent: m.is_pro },
-                  { label: 'Member Since', value: m.member_since || '—' },
-                  { label: 'Sector', value: industry || '—' },
-                  { label: 'Peer Endorsements', value: `${totalVotes} votes` },
-                  ...(m.mentorship_status ? [{ label: 'Mentorship', value: m.mentorship_status }] : []),
-                  ...(m.placement_scheme ? [{ label: 'Placement Scheme', value: m.placement_scheme }] : []),
-                  ...(m.linkedin_url ? [{ label: 'LinkedIn', value: 'View Profile', href: m.linkedin_url }] : []),
-                ].map((row, i) => (
-                  <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: i > 0 ? 10 : 0, borderTop: i > 0 ? `1px solid #e5e7eb` : 'none' }}>
-                    <span style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 700, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6b7280' }}>{row.label}</span>
-                    {'href' in row && row.href ? (
-                      <a href={row.href} target="_blank" rel="noopener noreferrer" style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: 11, color: '#0077B5', textDecoration: 'none' }}>{row.value} →</a>
-                    ) : (
-                      <span style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: 11, color: row.accent ? OCHRE : SLATE }}>{row.value}</span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </Card>
-
             {/* RECOMMENDATIONS */}
-            <Card style={{ padding: '18px 18px' }}>
-              <SectionHead
-                right={
-                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, borderRadius: '50%', background: NAV, color: '#fff', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10 }}>
+            <section style={{ ...brutalCard, padding: '20px 24px' }}>
+              <div className="flex items-center justify-between gap-2 pb-3 mb-4" style={{ borderBottom: `2px solid ${DARK}` }}>
+                <h2 className="text-xs font-black uppercase tracking-widest flex items-center gap-2" style={{ color: DARK }}>
+                  <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
+                  Recommendations
+                </h2>
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded font-mono text-[10px] font-bold"
+                    style={{ background: '#f5f5f5', border: `1px solid ${DARK}` }}>
                     {testimonials.length}
                   </span>
-                }
-              >
-                Recommendations
-              </SectionHead>
-
-              {testimonials.length === 0 ? (
-                <div style={{ padding: '20px 0', textAlign: 'center' }}>
-                  <p style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#9ca3af', marginBottom: 12 }}>
-                    No recommendations yet.
-                  </p>
                   {viewer && !isOwner && connectionState === 'connected' && (
                     <button
                       onClick={() => setShowRecommendation(true)}
-                      style={{ padding: '8px 16px', borderRadius: 8, background: NAV, color: '#fff', border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: 'pointer' }}
+                      className="font-mono font-extrabold text-[10px] uppercase px-3 py-1"
+                      style={{ border: `1.5px solid ${TERRA}`, color: TERRA, background: 'transparent', borderRadius: 6 }}
                     >
-                      Be first to recommend {firstName}
+                      + Write
+                    </button>
+                  )}
+                </div>
+              </div>
+              {testimonials.length === 0 ? (
+                <div className="py-8 text-center space-y-3">
+                  <p className="font-mono text-xs text-gray-500 uppercase">No recommendations yet.</p>
+                  {viewer && !isOwner && connectionState === 'connected' && (
+                    <button
+                      onClick={() => setShowRecommendation(true)}
+                      className="font-black text-xs uppercase px-4 py-2 rounded text-white mt-2"
+                      style={{ background: TERRA, border: `2px solid ${DARK}`, boxShadow: `3px 3px 0 ${DARK}` }}
+                    >
+                      Be the first to recommend {name.split(' ')[0]}
                     </button>
                   )}
                   {viewer && !isOwner && connectionState !== 'connected' && (
                     <button
                       onClick={() => setShowConnect(true)}
-                      style={{ padding: '8px 16px', borderRadius: 8, background: '#fff', color: SLATE, border: `2px solid ${NAV}`, boxShadow: `3px 3px 0 ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: 'pointer' }}
+                      className="font-black text-xs uppercase px-4 py-2 rounded mt-2"
+                      style={{ background: PAPER, border: `2px solid ${DARK}`, boxShadow: `3px 3px 0 ${DARK}`, color: DARK }}
                     >
-                      Connect to recommend
+                      Connect to write a recommendation
                     </button>
                   )}
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="space-y-4">
                   {testimonials.map((t, i) => (
-                    <div key={i} style={{ padding: '12px 14px', borderRadius: 10, border: `1.5px solid ${NAV}`, background: '#fafaf9', position: 'relative' }}>
-                      <span style={{ position: 'absolute', top: 8, right: 12, fontWeight: 900, fontSize: 24, color: OCHRE, opacity: 0.2 }}>&ldquo;</span>
-                      <p style={{ fontSize: 11, fontWeight: 500, color: '#374151', fontStyle: 'italic', lineHeight: 1.6, marginBottom: 8 }}>&ldquo;{t.quote}&rdquo;</p>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid #e5e7eb', paddingTop: 8 }}>
-                        <div style={{ width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: SLATE, color: '#fff', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 9, flexShrink: 0 }}>
+                    <div key={i} className="p-5 rounded-xl relative space-y-2"
+                      style={{ background: BG, border: `1px solid #e5e7eb` }}>
+                      <span className="absolute top-3 right-4 font-black text-3xl opacity-25" style={{ color: TERRA }}>&ldquo;</span>
+                      <p className="text-sm font-medium text-gray-800 italic leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
+                      <div className="flex items-center gap-2 pt-2" style={{ borderTop: '1px solid #e5e7eb' }}>
+                        <div className="w-7 h-7 flex items-center justify-center font-black text-xs text-white rounded"
+                          style={{ background: DARK, border: `1px solid ${DARK}` }}>
                           {t.author.charAt(0)}
                         </div>
                         <div>
-                          <div style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase' }}>{t.author}</div>
-                          <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 8, textTransform: 'uppercase', color: '#9ca3af' }}>{t.role}</div>
+                          <span className="font-black text-xs uppercase block">{t.author}</span>
+                          <span className="font-mono text-[9px] font-bold text-gray-500 uppercase block">{t.role}</span>
                         </div>
                       </div>
                     </div>
                   ))}
-                  {viewer && !isOwner && connectionState === 'connected' && (
-                    <button
-                      onClick={() => setShowRecommendation(true)}
-                      style={{ width: '100%', padding: '8px 0', borderRadius: 8, background: 'transparent', color: OCHRE, border: `1.5px solid ${OCHRE}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer', marginTop: 4 }}
-                    >
-                      + Write Recommendation
-                    </button>
-                  )}
                 </div>
               )}
-            </Card>
+            </section>
 
-          </div>
+          </div>{/* end left col */}
+
+          {/* ══ RIGHT STICKY SIDEBAR (4 cols) ══ */}
+          <aside className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-20">
+
+            {/* BPU DIGITAL PASSPORT */}
+            <section style={{ borderRadius: 16, background: DARK, color: PAPER, border: `2px solid ${DARK}`, boxShadow: `4px 4px 0 0 ${DARK}`, padding: 20 }}>
+              <div className="flex items-start justify-between gap-2 mb-4 pb-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.15)' }}>
+                <div>
+                  <div className="text-[10px] font-extrabold uppercase tracking-widest" style={{ color: TERRA }}>BPU Identity System</div>
+                  <h2 className="text-base font-black uppercase tracking-tight text-white mt-0.5">Digital Passport Pass</h2>
+                </div>
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', color: TERRA }}>
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
+                  </svg>
+                </div>
+              </div>
+              <div className="p-4 rounded-xl text-center space-y-2" style={{ background: PAPER, color: DARK, border: `2px solid ${DARK}` }}>
+                <div className="w-28 h-28 mx-auto p-1.5 flex items-center justify-center" style={{ border: `2px solid ${DARK}`, borderRadius: 8, background: '#fff' }}>
+                  <QRCode value={profileUrl} size={100} fgColor={DARK} bgColor="#ffffff" />
+                </div>
+                <div className="font-mono text-xs font-black tracking-wider" style={{ color: TERRA }}>{pNo}</div>
+                <div className="text-[9px] font-bold uppercase tracking-widest text-neutral-500">Scan with mobile camera to verify</div>
+              </div>
+              <button
+                onClick={() => setShowPassport(true)}
+                className="mt-4 w-full py-2.5 px-4 rounded-xl text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2"
+                style={{ background: TERRA, border: `1px solid #000`, boxShadow: `2px 2px 0 ${DARK}` }}
+              >
+                <span>Expand Official Passport Card</span>
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                </svg>
+              </button>
+              {isOwner && (
+                <button
+                  onClick={() => downloadPassport(m)}
+                  className="mt-2 w-full py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider"
+                  style={{ background: PAPER, color: DARK, border: `1px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
+                >
+                  ↓ Download Passport PNG
+                </button>
+              )}
+            </section>
+
+            {/* VERIFICATION & ENGAGEMENT */}
+            <section style={{ ...brutalCard, padding: 20 }}>
+              <div className="flex items-center justify-between pb-2.5 mb-3" style={{ borderBottom: `2px solid ${DARK}` }}>
+                <h2 className="text-xs font-black uppercase tracking-widest" style={{ color: DARK }}>Verification &amp; Engagement</h2>
+                <span className="w-2 h-2 rounded-full" style={{ background: '#22c55e' }} />
+              </div>
+              <dl className="space-y-2.5 text-xs">
+                <div className="flex items-center justify-between py-1" style={{ borderBottom: '1px solid #e5e7eb' }}>
+                  <dt className="font-bold text-neutral-500 uppercase text-[10px]">Membership Tier</dt>
+                  <dd className="font-extrabold" style={{ color: DARK }}>{status}</dd>
+                </div>
+                {m.member_since && (
+                  <div className="flex items-center justify-between py-1" style={{ borderBottom: '1px solid #e5e7eb' }}>
+                    <dt className="font-bold text-neutral-500 uppercase text-[10px]">Member Since</dt>
+                    <dd className="font-mono font-bold" style={{ color: DARK }}>{m.member_since}</dd>
+                  </div>
+                )}
+                {industry && (
+                  <div className="flex items-center justify-between py-1" style={{ borderBottom: '1px solid #e5e7eb' }}>
+                    <dt className="font-bold text-neutral-500 uppercase text-[10px]">Primary Sector</dt>
+                    <dd className="font-extrabold text-right" style={{ color: DARK, maxWidth: '55%' }}>{industry}</dd>
+                  </div>
+                )}
+                {m.mentorship_status && (
+                  <div className="flex items-center justify-between py-1" style={{ borderBottom: '1px solid #e5e7eb' }}>
+                    <dt className="font-bold text-neutral-500 uppercase text-[10px]">Mentorship</dt>
+                    <dd>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-extrabold"
+                        style={{
+                          background: m.mentorship_status === 'Accepting Mentees' ? '#dcfce7' : m.mentorship_status === 'Active Mentor' ? '#dbeafe' : BG,
+                          color: m.mentorship_status === 'Accepting Mentees' ? '#166534' : m.mentorship_status === 'Active Mentor' ? '#1e40af' : DARK,
+                          border: `1px solid ${m.mentorship_status === 'Accepting Mentees' ? '#86efac' : m.mentorship_status === 'Active Mentor' ? '#93c5fd' : DARK}`,
+                        }}>
+                        {m.mentorship_status}
+                      </span>
+                    </dd>
+                  </div>
+                )}
+                {m.placement_scheme && (
+                  <div className="flex items-center justify-between py-1" style={{ borderBottom: '1px solid #e5e7eb' }}>
+                    <dt className="font-bold text-neutral-500 uppercase text-[10px]">Placement</dt>
+                    <dd className="font-extrabold" style={{ color: TERRA }}>{m.placement_scheme}</dd>
+                  </div>
+                )}
+                {m.open_to_opportunities && m.open_to_opportunities !== 'No' && (
+                  <div className="flex items-center justify-between py-1">
+                    <dt className="font-bold text-neutral-500 uppercase text-[10px]">Open To</dt>
+                    <dd className="font-extrabold" style={{ color: TERRA }}>{m.open_to_opportunities}</dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+
+            {/* LinkedIn */}
+            {m.linkedin_url && (
+              <section style={{ ...brutalCard, padding: 20 }}>
+                <h3 className="font-black text-sm uppercase mb-3" style={{ color: DARK }}>Connect Elsewhere</h3>
+                <a
+                  href={m.linkedin_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 p-3 rounded-xl font-bold text-sm"
+                  style={{ background: BG, border: `1.5px solid ${DARK}` }}
+                >
+                  <span className="w-8 h-8 flex items-center justify-center rounded text-white font-black text-xs" style={{ background: '#0077B5' }}>in</span>
+                  LinkedIn Profile
+                  <svg style={{ marginLeft: 'auto' }} width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                  </svg>
+                </a>
+              </section>
+            )}
+
+          </aside>
         </div>
-
       </main>
 
-
-      {/* ── Responsive grid styles ── */}
-      <style>{`
-        @media (min-width: 1024px) {
-          .bpu-profile-grid {
-            grid-template-columns: 1fr !important;
-          }
-          .bpu-profile-grid {
-            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important;
-            align-items: start !important;
-          }
-          .bpu-profile-right {
-            position: sticky !important;
-            top: 80px !important;
-          }
-        }
-        @media (max-width: 640px) {
-          .bpu-focus-grid { grid-template-columns: 1fr !important; }
-          .bpu-exp-grid { grid-template-columns: 1fr !important; }
-          .bpu-skill-bars { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
+      {/* ── Footer ── */}
+      <footer className="mt-10 pt-6 pb-6 border-t-4" style={{ background: DARK, borderColor: TERRA, color: PAPER }}>
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="w-6 h-6 rounded flex items-center justify-center font-black text-xs"
+              style={{ background: PAPER, color: DARK, border: `2px solid ${DARK}` }}>B</span>
+            <span className="text-xs font-black tracking-wider uppercase">Black Professionals UK</span>
+          </div>
+          <p className="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">© 2026 Black Professionals United Kingdom. All rights reserved.</p>
+          <div className="flex items-center gap-4 text-[11px] font-semibold text-neutral-300">
+            <Link href="/members" className="hover:text-white">Member Directory</Link>
+            <span>·</span>
+            <Link href="/" className="hover:text-white">Portal Home</Link>
+          </div>
+        </div>
+      </footer>
 
 
-      {/* ═══════════════════════
-          MODALS
-      ═══════════════════════ */}
+      {/* ── Modals ── */}
 
-      {/* Message */}
+      {/* Message modal */}
       <Modal id="modal-message" open={showMessage} onClose={() => { setShowMessage(false); setMsgError(null); }}>
         <ModalHeader title="Direct BPU Network Message" onClose={() => { setShowMessage(false); setMsgError(null); }} />
         <form
           onSubmit={async e => {
-            e.preventDefault(); setMsgSending(true); setMsgError(null);
+            e.preventDefault();
+            setMsgSending(true);
+            setMsgError(null);
             try {
-              const res = await fetch('/api/member/message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to_username: username, subject: msgSubject, message: msgText }) });
+              const res = await fetch('/api/member/message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ to_username: username, subject: msgSubject, message: msgText }),
+              });
               const data = await res.json();
               if (!res.ok) throw new Error(data.error || 'Message could not be sent.');
-              setShowMessage(false); setMsgText(''); setMsgSubject(''); openToast(`Message sent to ${name}!`);
-            } catch (err: unknown) { setMsgError(err instanceof Error ? err.message : 'Could not send message.'); }
-            finally { setMsgSending(false); }
+              setShowMessage(false);
+              setMsgText('');
+              setMsgSubject('');
+              openToast(`Message sent to ${name}!`);
+            } catch (err: unknown) {
+              setMsgError(err instanceof Error ? err.message : 'Could not send message.');
+            } finally {
+              setMsgSending(false);
+            }
           }}
-          style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}
+          className="p-6 space-y-4"
         >
           <div>
-            <label style={{ display: 'block', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Recipient</label>
-            <input readOnly value={name} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: `2px solid ${NAV}`, background: '#f9fafb', fontSize: 12, fontWeight: 700 }} />
+            <label className="block font-black text-xs uppercase mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>Recipient</label>
+            <input readOnly value={name} className="w-full p-2.5 rounded font-bold text-xs" style={{ border: `3px solid ${BORDER}`, background: `${PAPER}80` }} />
           </div>
           <div>
-            <label style={{ display: 'block', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Subject <span style={{ color: OCHRE }}>*</span></label>
-            <input required value={msgSubject} onChange={e => setMsgSubject(e.target.value)} placeholder="e.g. Collaboration Opportunity" style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: `2px solid ${NAV}`, fontSize: 12, fontWeight: 500, outline: 'none' }} />
+            <label className="block font-black text-xs uppercase mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>Subject <span style={{ color: OCHRE }}>*</span></label>
+            <input required value={msgSubject} onChange={e => setMsgSubject(e.target.value)} placeholder="e.g. Collaboration Opportunity" className="w-full p-2.5 rounded font-medium text-xs focus:outline-none" style={{ border: `3px solid ${BORDER}` }} />
           </div>
           <div>
-            <label style={{ display: 'block', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Message <span style={{ color: OCHRE }}>*</span></label>
-            <textarea required rows={4} value={msgText} onChange={e => setMsgText(e.target.value)} placeholder="Type your message…" style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: `2px solid ${NAV}`, fontSize: 12, fontWeight: 500, outline: 'none', resize: 'vertical' }} />
+            <label className="block font-black text-xs uppercase mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>Message <span style={{ color: OCHRE }}>*</span></label>
+            <textarea required rows={4} value={msgText} onChange={e => setMsgText(e.target.value)} placeholder="Type your message…" className="w-full p-2.5 rounded font-medium text-xs focus:outline-none" style={{ border: `3px solid ${BORDER}` }} />
           </div>
-          {msgError && <p style={{ fontSize: 11, fontWeight: 700, color: '#dc2626' }}>{msgError}</p>}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" onClick={() => { setShowMessage(false); setMsgError(null); }} style={{ padding: '8px 16px', borderRadius: 8, border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: 'pointer', background: '#fff' }}>Cancel</button>
-            <button type="submit" disabled={msgSending} style={{ padding: '8px 20px', borderRadius: 8, background: OCHRE, color: '#fff', border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: msgSending ? 'not-allowed' : 'pointer', opacity: msgSending ? 0.7 : 1 }}>
+          {msgError && <p className="text-xs font-bold text-red-600">{msgError}</p>}
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => { setShowMessage(false); setMsgError(null); }} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Inter, sans-serif' }}>Cancel</button>
+            <button type="submit" disabled={msgSending} className="px-6 py-2 rounded font-black text-xs uppercase text-white" style={{ background: OCHRE, border: `3px solid ${BORDER}`, fontFamily: 'Inter, sans-serif', opacity: msgSending ? 0.7 : 1 }}>
               {msgSending ? 'Sending…' : 'Send'}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* Passport verify */}
+      {/* Passport verify modal */}
       <Modal id="modal-passport" open={showPassport} onClose={() => setShowPassport(false)}>
         <ModalHeader title="Verified Credential Scanner" onClose={() => setShowPassport(false)} />
-        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ borderRadius: 12, overflow: 'hidden', background: PAPER, border: `3px solid ${NAV}`, boxShadow: `4px 4px 0 ${NAV}` }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: `2px solid ${NAV}` }}>
-              <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#888' }}>Verified Digital Passport</span>
-              <span style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: 11, padding: '3px 8px', borderRadius: 5, background: OCHRE, color: '#fff', border: `1px solid ${NAV}` }}>{pNo}</span>
-            </div>
-            <div style={{ padding: '14px 16px', display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 14, alignItems: 'center' }}>
-              <div style={{ aspectRatio: '1', borderRadius: 8, overflow: 'hidden', border: `2px solid ${NAV}` }}>
+        <div className="p-4 space-y-4">
+          <div className="rounded-xl overflow-hidden" style={{ background: PAPER, color: SLATE, border: `4px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}`, fontFamily: 'Inter, sans-serif' }}>
+            <div className="flex justify-between items-center px-5 py-3" style={{ borderBottom: `2px solid ${BORDER}` }}>
+              <div className="flex items-center gap-2.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={avatarUrl(m, username)} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src="/images/bpu-logo.png" alt="Black Professionals UK" className="h-7 w-auto" />
+                <span className="font-mono font-bold text-[10px] uppercase tracking-widest" style={{ color: `${SLATE}88` }}>VERIFIED DIGITAL PASSPORT</span>
               </div>
-              <div>
-                <span style={{ display: 'inline-block', fontFamily: 'monospace', fontWeight: 800, fontSize: 9, textTransform: 'uppercase', background: OCHRE, color: '#fff', padding: '2px 8px', borderRadius: 4, border: `1px solid ${NAV}`, marginBottom: 6 }}>{status}</span>
-                <h2 style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 18, textTransform: 'uppercase', lineHeight: 1.1, marginBottom: 4 }}>{name}</h2>
-                <p style={{ fontWeight: 600, fontSize: 12, color: '#555', marginBottom: 6 }}>{m.job_title}{m.current_employer ? ` · ${m.current_employer}` : ''}</p>
-                <div style={{ fontSize: 10, fontFamily: 'monospace', fontWeight: 700, color: '#888' }}>
-                  {location && <div>LOC: <strong style={{ color: SLATE }}>{location}</strong></div>}
-                  {industry && <div>SEC: <strong style={{ color: SLATE }}>{industry}</strong></div>}
+              <span className="font-mono font-extrabold text-[11px] px-2.5 py-1 rounded text-white" style={{ background: OCHRE, border: `1px solid ${BORDER}` }}>{pNo}</span>
+            </div>
+            <div className="p-5 grid grid-cols-12 gap-4 items-center">
+              <div className="col-span-4">
+                <div className="aspect-square rounded overflow-hidden" style={{ border: `2px solid ${BORDER}` }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={avatarUrl(member, username)} alt={name} className="w-full h-full object-cover" />
+                </div>
+              </div>
+              <div className="col-span-8 space-y-1.5">
+                <span className="inline-block font-mono font-extrabold text-[10px] uppercase px-2 py-0.5 rounded text-white" style={{ background: OCHRE, border: `1px solid ${BORDER}` }}>{status}</span>
+                <h2 className="font-black text-xl uppercase tracking-tight leading-none">{name}</h2>
+                <p className="font-bold text-sm leading-snug" style={{ color: `${SLATE}88` }}>
+                  {m.job_title}{m.current_employer ? <span> · {m.current_employer}</span> : null}
+                </p>
+                {m.profile_headline && (
+                  <p className="text-xs italic leading-snug" style={{ color: `${SLATE}88` }}>&ldquo;{m.profile_headline}&rdquo;</p>
+                )}
+                <div className="pt-1.5 text-[11px] space-y-0.5" style={{ borderTop: `1px solid ${BORDER}40`, fontFamily: 'monospace' }}>
+                  {location && <div><span style={{ color: `${SLATE}66` }}>LOC: </span><strong>{location}</strong></div>}
+                  {industry && <div><span style={{ color: `${SLATE}66` }}>SEC: </span><strong>{industry}</strong></div>}
                 </div>
               </div>
             </div>
             {topSkills.length > 0 && (
-              <div style={{ padding: '0 16px 14px' }}>
-                <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#888', marginBottom: 6 }}>Verified Skills:</div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+              <div className="px-5 pb-4 space-y-1.5">
+                <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>VERIFIED SKILLS & ROLES:</span>
+                <div className="flex flex-wrap gap-1.5">
                   {topSkills.slice(0, 4).map(b => (
-                    <span key={b} style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 10, padding: '2px 8px', borderRadius: 4, border: `1px solid ${NAV}`, background: 'rgba(0,0,0,0.04)' }}>{b}</span>
+                    <span key={b} className="font-mono text-[10px] font-bold px-2 py-0.5 rounded" style={{ border: `1px solid ${BORDER}`, background: 'rgba(0,0,0,0.05)' }}>{b}</span>
                   ))}
                 </div>
               </div>
             )}
-            <div style={{ padding: '12px 16px', borderTop: `2px solid ${NAV}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ fontSize: 10, fontFamily: 'monospace', fontWeight: 700, color: '#16a34a' }}>✓ AUTHENTICATED BPU UNITED KINGDOM RECORD</div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ width: 48, height: 48, background: '#fff', border: `1px solid ${NAV}`, padding: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <QRCode value={profileUrl} size={40} fgColor={SLATE} bgColor="#ffffff" />
+            <div className="px-5 pt-4 pb-5 flex justify-between items-end gap-4" style={{ borderTop: `2px solid ${BORDER}` }}>
+              <div className="space-y-1">
+                {(m.years_of_experience || (m.certifications?.length ?? 0) > 0) && (
+                  <>
+                    <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>VERIFIED IMPACT:</span>
+                    <p className="font-black text-xs leading-tight">
+                      {[
+                        m.years_of_experience ? `${m.years_of_experience} Yr${Number(m.years_of_experience) !== 1 ? 's' : ''} Exp` : null,
+                        (m.certifications?.length ?? 0) > 0 ? `${m.certifications!.length} Cert${m.certifications!.length !== 1 ? 's' : ''}` : null,
+                      ].filter(Boolean).join(' • ')}
+                    </p>
+                  </>
+                )}
+                <div className="flex items-center gap-1 font-mono text-[9px] font-bold pt-1" style={{ color: '#166534' }}>✓ AUTHENTICATED BPU UNITED KINGDOM RECORD</div>
+              </div>
+              <div className="flex-shrink-0 text-center">
+                <div className="w-14 h-14 p-1 flex items-center justify-center" style={{ background: '#fff', border: `1px solid ${BORDER}` }}>
+                  <QRCode value={profileUrl} size={48} fgColor={SLATE} bgColor="#ffffff" />
                 </div>
-                <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 7, textTransform: 'uppercase', color: '#888', display: 'block', marginTop: 2 }}>VERIFY</span>
+                <span className="font-mono text-[8px] font-bold uppercase block mt-0.5" style={{ color: `${SLATE}66` }}>VERIFY</span>
               </div>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={() => { navigator.clipboard?.writeText(profileUrl); openToast('Profile link copied!'); setShowPassport(false); }} style={{ flex: 1, padding: '10px 0', borderRadius: 8, background: '#fff', border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: 'pointer' }}>Copy Link</button>
-            <button onClick={() => setShowPassport(false)} style={{ flex: 1, padding: '10px 0', borderRadius: 8, background: SLATE, color: '#fff', border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: 'pointer' }}>Close</button>
+          <div className="flex gap-2">
+            <button onClick={() => { navigator.clipboard?.writeText(profileUrl); openToast('Profile link copied!'); setShowPassport(false); }}
+              className="flex-1 py-2.5 rounded font-black text-xs uppercase" style={{ background: '#fff', border: `3px solid ${BORDER}`, fontFamily: 'Inter, sans-serif' }}>
+              Copy Profile Link
+            </button>
+            <button onClick={() => setShowPassport(false)}
+              className="flex-1 py-2.5 rounded font-black text-xs uppercase text-white" style={{ background: SLATE, border: `3px solid ${BORDER}`, fontFamily: 'Inter, sans-serif' }}>
+              Close
+            </button>
           </div>
         </div>
       </Modal>
 
-      {/* Share */}
+      {/* Share modal */}
       <Modal id="modal-share" open={showShare} onClose={() => setShowShare(false)}>
         <ModalHeader title="Share Member Profile" onClose={() => setShowShare(false)} />
-        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <p style={{ fontSize: 12, fontWeight: 500, color: '#555' }}>Share this verified BPU member profile across professional networks.</p>
-          <div style={{ padding: '10px 14px', borderRadius: 8, background: '#f9fafb', border: `2px solid ${NAV}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontFamily: 'monospace', fontSize: 11, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{profileUrl}</span>
-            <button onClick={() => { navigator.clipboard?.writeText(profileUrl); openToast('Copied!'); setShowShare(false); }} style={{ padding: '5px 12px', borderRadius: 6, background: SLATE, color: '#fff', border: 'none', fontFamily: 'monospace', fontWeight: 700, fontSize: 10, textTransform: 'uppercase', cursor: 'pointer', flexShrink: 0 }}>Copy</button>
+        <div className="p-6 space-y-4">
+          <p className="text-xs font-medium text-gray-600">Share this verified BPU member profile across professional networks.</p>
+          <div className="p-3 rounded flex justify-between items-center" style={{ background: PAPER, border: `3px solid ${BORDER}`, fontFamily: 'monospace', fontSize: '12px' }}>
+            <span className="truncate pr-2">{profileUrl}</span>
+            <button onClick={() => { navigator.clipboard?.writeText(profileUrl); openToast('Copied!'); setShowShare(false); }}
+              className="px-3 py-1 rounded text-[10px] uppercase font-bold text-white flex-shrink-0" style={{ background: SLATE }}>Copy</button>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <button onClick={() => setShowShare(false)} style={{ padding: '8px 16px', borderRadius: 8, border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: 'pointer', background: '#fff' }}>Close</button>
+          <div className="flex justify-end">
+            <button onClick={() => setShowShare(false)} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Inter, sans-serif' }}>Close</button>
           </div>
         </div>
       </Modal>
 
-      {/* Connect */}
+      {/* Connect modal */}
       <Modal id="modal-connect" open={showConnect} onClose={() => setShowConnect(false)}>
         <ModalHeader title="BPU Network Connection Request" onClose={() => setShowConnect(false)} />
         <form
           onSubmit={async e => {
-            e.preventDefault(); setConnectSubmitting(true);
+            e.preventDefault();
+            setConnectSubmitting(true);
             try {
-              const res = await fetch('/api/member/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', to_username: username, context: connectContext, note: connectNote }) });
+              const res = await fetch('/api/member/connect', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'send', to_username: username, context: connectContext, note: connectNote }),
+              });
               const data = await res.json();
               if (!res.ok) throw new Error(data.error || 'Could not send connection request.');
-              setShowConnect(false); setConnectContext('Peer Professional'); setConnectNote(''); setConnectionState('pending'); openToast(`Connection request sent to ${name}!`);
-            } catch (err: unknown) { openToast(err instanceof Error ? err.message : 'Could not send connection request.'); }
-            finally { setConnectSubmitting(false); }
+              setShowConnect(false);
+              setConnectContext('Peer Professional');
+              setConnectNote('');
+              setConnectionState('pending');
+              openToast(`Connection request sent to ${name}!`);
+            } catch (err: unknown) {
+              openToast(err instanceof Error ? err.message : 'Could not send connection request.');
+            } finally {
+              setConnectSubmitting(false);
+            }
           }}
-          style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}
+          className="p-6 space-y-4"
         >
-          <div style={{ padding: '10px 14px', borderRadius: 8, background: '#f9fafb', border: `1.5px solid ${NAV}`, display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, fontWeight: 500 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, overflow: 'hidden', border: `2px solid ${NAV}`, flexShrink: 0 }}>
+          <div className="p-3 rounded flex items-center gap-3 text-xs font-medium" style={{ background: `${PAPER}80`, border: `1px solid ${BORDER}` }}>
+            <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0" style={{ border: `2px solid ${BORDER}` }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={avatarUrl(m, username)} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img src={avatarUrl(member, username)} alt={name} className="w-full h-full object-cover" />
             </div>
             <div>
-              <span style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 11, textTransform: 'uppercase', display: 'block' }}>{name}</span>
-              <span style={{ color: '#6b7280', fontSize: 11 }}>{m.job_title || industry || 'BPU Member'}</span>
+              <span className="font-black text-xs uppercase block">{name}</span>
+              <span className="text-gray-600 block leading-tight">{m.job_title || industry || 'BPU Member'}</span>
             </div>
           </div>
           <div>
-            <label style={{ display: 'block', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>How do you know each other? <span style={{ color: OCHRE }}>*</span></label>
-            <select required value={connectContext} onChange={e => setConnectContext(e.target.value)} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: `2px solid ${NAV}`, fontSize: 12, fontWeight: 500, background: '#fff', outline: 'none' }}>
+            <label className="block font-black text-xs uppercase mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>How do you know each other? <span style={{ color: OCHRE }}>*</span></label>
+            <select required value={connectContext} onChange={e => setConnectContext(e.target.value)} className="w-full p-2.5 rounded font-medium text-xs bg-white focus:outline-none" style={{ border: `3px solid ${BORDER}` }}>
               <option value="Peer Professional">Peer / Industry Professional</option>
               <option value="Seeking Mentorship">Seeking Career Guidance / Mentorship</option>
               <option value="Recruiter / Hiring Lead">Recruiter / Employer Representative</option>
@@ -974,63 +1158,82 @@ export default function MemberProfileClient({ member: initialMember, username, i
             </select>
           </div>
           <div>
-            <label style={{ display: 'block', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Personal Note <span style={{ fontSize: 10, fontWeight: 500, textTransform: 'none', color: '#888' }}>(optional)</span></label>
-            <textarea rows={3} value={connectNote} onChange={e => setConnectNote(e.target.value)} placeholder={`Hi ${firstName}, I'd love to connect with you on BPU…`} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: `2px solid ${NAV}`, fontSize: 12, fontWeight: 500, outline: 'none', resize: 'vertical' }} />
+            <label className="block font-black text-xs uppercase mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>Personal Note <span className="text-gray-400 normal-case font-medium">(optional but recommended)</span></label>
+            <textarea rows={3} value={connectNote} onChange={e => setConnectNote(e.target.value)}
+              placeholder={`Hi ${name.split(' ')[0]}, I'd love to connect with you on BPU…`}
+              className="w-full p-2.5 rounded font-medium text-xs focus:outline-none" style={{ border: `3px solid ${BORDER}` }} />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" onClick={() => setShowConnect(false)} style={{ padding: '8px 16px', borderRadius: 8, border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: 'pointer', background: '#fff' }}>Cancel</button>
-            <button type="submit" disabled={connectSubmitting} style={{ padding: '8px 20px', borderRadius: 8, background: SLATE, color: '#fff', border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: connectSubmitting ? 'not-allowed' : 'pointer', opacity: connectSubmitting ? 0.7 : 1 }}>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setShowConnect(false)} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Inter, sans-serif' }}>Cancel</button>
+            <button type="submit" disabled={connectSubmitting} className="px-6 py-2 rounded font-black text-xs uppercase text-white"
+              style={{ background: SLATE, border: `3px solid ${BORDER}`, fontFamily: 'Inter, sans-serif', opacity: connectSubmitting ? 0.7 : 1 }}>
               {connectSubmitting ? 'Sending…' : 'Send Invitation'}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* Recommendation */}
+      {/* Recommendation modal */}
       <Modal id="modal-recommendation" open={showRecommendation} onClose={() => { setShowRecommendation(false); setRecError(null); }}>
         <ModalHeader title="Write a Recommendation" onClose={() => { setShowRecommendation(false); setRecError(null); }} />
         <form
           onSubmit={async e => {
-            e.preventDefault(); setRecSubmitting(true); setRecError(null);
+            e.preventDefault();
+            setRecSubmitting(true);
+            setRecError(null);
             try {
-              const res = await fetch('/api/member/testimonial', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to_username: username, quote: recText, author_name: recAuthor, role: recRole }) });
+              const res = await fetch('/api/member/testimonial', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ to_username: username, quote: recText, author_name: recAuthor, role: recRole }),
+              });
               const data = await res.json();
               if (!res.ok) throw new Error(data.error || 'Could not save recommendation.');
               setTestimonials(prev => [...prev, { quote: recText, author: recAuthor, role: recRole }]);
-              setShowRecommendation(false); setRecText(''); setRecRole(''); openToast('Your recommendation has been published!');
-            } catch (err: unknown) { setRecError(err instanceof Error ? err.message : 'Could not submit recommendation.'); }
-            finally { setRecSubmitting(false); }
+              setShowRecommendation(false);
+              setRecText('');
+              setRecRole('');
+              openToast('Your recommendation has been published!');
+            } catch (err: unknown) {
+              setRecError(err instanceof Error ? err.message : 'Could not submit recommendation.');
+            } finally {
+              setRecSubmitting(false);
+            }
           }}
-          style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}
+          className="p-6 space-y-4"
         >
-          <div style={{ padding: '10px 14px', borderRadius: 8, background: '#f9fafb', border: `1.5px solid ${NAV}`, fontSize: 12, fontWeight: 500 }}>
+          <div className="p-3 rounded text-xs font-medium" style={{ background: `${PAPER}80`, border: `1px solid ${BORDER}` }}>
             You are writing a recommendation for <strong>{name}</strong>. It will appear on their public profile immediately.
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={{ display: 'block', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Your name <span style={{ color: OCHRE }}>*</span></label>
-              <input required value={recAuthor} onChange={e => setRecAuthor(e.target.value)} placeholder="Your full name" style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: `2px solid ${NAV}`, fontSize: 12, fontWeight: 500, outline: 'none' }} />
+              <label className="block font-black text-xs uppercase mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>Your name <span style={{ color: OCHRE }}>*</span></label>
+              <input required value={recAuthor} onChange={e => setRecAuthor(e.target.value)} placeholder="Your full name" className="w-full p-2.5 rounded font-medium text-xs focus:outline-none" style={{ border: `3px solid ${BORDER}` }} />
             </div>
             <div>
-              <label style={{ display: 'block', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Your title &amp; org</label>
-              <input value={recRole} onChange={e => setRecRole(e.target.value)} placeholder="e.g. Senior Engineer at HSBC" style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: `2px solid ${NAV}`, fontSize: 12, fontWeight: 500, outline: 'none' }} />
+              <label className="block font-black text-xs uppercase mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>Your title &amp; org</label>
+              <input value={recRole} onChange={e => setRecRole(e.target.value)} placeholder="e.g. Senior Engineer at HSBC" className="w-full p-2.5 rounded font-medium text-xs focus:outline-none" style={{ border: `3px solid ${BORDER}` }} />
             </div>
           </div>
           <div>
-            <label style={{ display: 'block', fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', marginBottom: 4 }}>Recommendation <span style={{ color: OCHRE }}>*</span></label>
-            <textarea required rows={5} value={recText} onChange={e => setRecText(e.target.value)} placeholder={`Share how you know ${firstName} and what makes them stand out professionally…`} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: `2px solid ${NAV}`, fontSize: 12, fontWeight: 500, outline: 'none', resize: 'vertical' }} />
-            <p style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 9, textTransform: 'uppercase', color: '#9ca3af', marginTop: 4 }}>Minimum 50 characters.</p>
+            <label className="block font-black text-xs uppercase mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>Recommendation <span style={{ color: OCHRE }}>*</span></label>
+            <textarea required rows={5} value={recText} onChange={e => setRecText(e.target.value)}
+              placeholder={`Share how you know ${name.split(' ')[0]} and what makes them stand out professionally…`}
+              className="w-full p-2.5 rounded font-medium text-xs focus:outline-none" style={{ border: `3px solid ${BORDER}` }} />
+            <p className="text-[10px] text-gray-500 mt-1 font-mono uppercase">Minimum 50 characters. Be specific — great recommendations mention impact.</p>
           </div>
-          {recError && <p style={{ fontSize: 11, fontWeight: 700, color: '#dc2626' }}>{recError}</p>}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" onClick={() => { setShowRecommendation(false); setRecError(null); }} style={{ padding: '8px 16px', borderRadius: 8, border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: 'pointer', background: '#fff' }}>Cancel</button>
-            <button type="submit" disabled={recSubmitting || recText.length < 50} style={{ padding: '8px 20px', borderRadius: 8, background: OCHRE, color: '#fff', border: `2px solid ${NAV}`, fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10, textTransform: 'uppercase', cursor: (recSubmitting || recText.length < 50) ? 'not-allowed' : 'pointer', opacity: (recSubmitting || recText.length < 50) ? 0.6 : 1 }}>
+          {recError && <p className="text-xs font-bold text-red-600">{recError}</p>}
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => { setShowRecommendation(false); setRecError(null); }} className="px-4 py-2 rounded font-black text-xs uppercase" style={{ border: `3px solid ${BORDER}`, fontFamily: 'Inter, sans-serif' }}>Cancel</button>
+            <button type="submit" disabled={recSubmitting || recText.length < 50} className="px-6 py-2 rounded font-black text-xs uppercase text-white"
+              style={{ background: OCHRE, border: `3px solid ${BORDER}`, fontFamily: 'Inter, sans-serif', opacity: (recSubmitting || recText.length < 50) ? 0.6 : 1 }}>
               {recSubmitting ? 'Publishing…' : 'Publish Recommendation'}
             </button>
           </div>
         </form>
       </Modal>
 
+      {/* Toast */}
       {toast && <Toast msg={toast} onClose={() => setToast(null)} />}
     </div>
   );
