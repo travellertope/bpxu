@@ -376,7 +376,7 @@ export default function ProfileClient({ user }: Props) {
   const fstyle: React.CSSProperties = { borderColor: DARK };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', fontFamily: '"Inter", sans-serif' }}>
+    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '24px 20px', fontFamily: '"Inter", sans-serif' }}>
 
       {/* ═══════════════════════════════════════
           HERO IDENTITY BANNER

@@ -230,40 +230,6 @@ export default function AppNav({ user }: { user: AppNavUser }) {
               {Icon.search}
             </button>
 
-            {/* Feed icon */}
-            <a
-              href="/feed"
-              aria-label="Feed"
-              style={{
-                width: 36, height: 36, borderRadius: 8,
-                border: `2px solid ${NAV}`,
-                background: pathname === '/feed' ? NAVY : '#fff',
-                color: pathname === '/feed' ? '#fff' : NAVY,
-                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                textDecoration: 'none',
-                transition: 'all 0.12s',
-              }}
-            >
-              {Icon.feed}
-            </a>
-
-            {/* Network icon */}
-            <a
-              href="/members"
-              aria-label="Members"
-              style={{
-                width: 36, height: 36, borderRadius: 8,
-                border: `2px solid ${NAV}`,
-                background: '#fff',
-                color: NAVY,
-                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                textDecoration: 'none',
-                transition: 'all 0.12s',
-              }}
-            >
-              {Icon.network}
-            </a>
-
             {/* Divider */}
             <div style={{ width: 1, height: 24, background: '#e5e7eb', margin: '0 2px' }} />
 
