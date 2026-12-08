@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { BPUUser, ACFProfile, WorkExperience, Education, Certification } from '@/lib/auth';
 import { BPUApi } from '@/lib/api';
 import PassportCard from './PassportCard';
@@ -117,7 +117,7 @@ function Accordion({
   const [open, setOpen] = useState(defaultOpen ?? false);
   return (
     <div
-      className={fullWidth ? 'md:col-span-2' : ''}
+      className={fullWidth ? '[column-span:all]' : 'break-inside-avoid'}
       style={{ ...brutalCard, border: `2px solid ${accentBorder ? TERRA : DARK}` }}
     >
       <button
@@ -180,6 +180,7 @@ export default function ProfileClient({ user }: Props) {
   const coverInputRef = React.useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const prevCompletionRef = useRef<number | null>(null);
   const [coverThemeIdx, setCoverThemeIdx] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -245,6 +246,8 @@ export default function ProfileClient({ user }: Props) {
   ]);
 
   const handleProfileSave = async () => {
+    const prevPct = prevCompletionRef.current ?? completionPercent;
+    prevCompletionRef.current = completionPercent;
     setSaving(true);
     setSaveMsg(null);
     try {
@@ -258,6 +261,9 @@ export default function ProfileClient({ user }: Props) {
       setProfile({ ...profile, ...editForm });
       setSaveMsg({ type: 'ok', text: 'Profile saved successfully.' });
       openToast('Profile saved & synced with Digital Passport!');
+      if (prevPct < 100 && completionPercent >= 100) {
+        fetch('/api/member/passport-unlocked', { method: 'POST' }).catch(() => {});
+      }
     } catch (err: unknown) {
       setSaveMsg({ type: 'err', text: err instanceof Error ? err.message : 'Could not save profile.' });
     } finally {
@@ -417,10 +423,26 @@ export default function ProfileClient({ user }: Props) {
         >
           {/* cover overlay dimmer */}
           {coverUrl && <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)' }} />}
-          {coverUploading && (
-            <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
+          {coverUploading ? (
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2, background: 'rgba(0,0,0,0.6)' }}>
               <svg className="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
             </div>
+          ) : (
+            /* centered cover-photo CTA — always visible, clickable */
+            <button
+              type="button"
+              onClick={e => { e.stopPropagation(); coverInputRef.current?.click(); }}
+              style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, background: 'rgba(0,0,0,0.45)', border: '1.5px dashed rgba(255,255,255,0.4)', borderRadius: 10, padding: '8px 16px', cursor: 'pointer', backdropFilter: 'blur(2px)', transition: 'background 0.15s' }}
+              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(0,0,0,0.65)')}
+              onMouseLeave={e => (e.currentTarget.style.background = 'rgba(0,0,0,0.45)')}
+            >
+              <svg style={{ width: 18, height: 18, color: TERRA }} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)', whiteSpace: 'nowrap' }}>
+                {coverUrl ? 'Change cover photo' : 'Add cover photo'}
+              </span>
+            </button>
           )}
 
           {/* Left: avatar + name */}
@@ -440,19 +462,17 @@ export default function ProfileClient({ user }: Props) {
                   {(heroName[0] ?? '?').toUpperCase()}
                 </div>
               )}
-              {photoUploading ? (
+              {photoUploading && (
                 <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg className="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
                 </div>
-              ) : (
-                <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s' }}
-                  className="group-hover:bg-black/40">
-                  <svg className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 012.828 2.828L11.828 15.828a4 4 0 01-1.414.828l-3 1 1-3a4 4 0 01.828-1.414z"/>
-                  </svg>
-                </div>
               )}
-              <span style={{ position: 'absolute', bottom: 4, right: 4, width: 16, height: 16, borderRadius: '50%', background: '#22c55e', border: `2px solid ${DARK}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 8, fontWeight: 900 }}>✓</span>
+              {/* Always-visible camera badge */}
+              <span style={{ position: 'absolute', bottom: 4, right: 4, width: 20, height: 20, borderRadius: '50%', background: TERRA, border: `2px solid #fff`, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                <svg style={{ width: 10, height: 10, color: '#fff' }} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/>
+                </svg>
+              </span>
             </div>
 
             {/* Name + badges + meta */}
@@ -483,24 +503,8 @@ export default function ProfileClient({ user }: Props) {
             </div>
           </div>
 
-          {/* Right: stat strip + share + cover controls */}
+          {/* Right: stat strip + share */}
           <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-2.5 relative z-10">
-            {/* Cover controls */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={e => { e.stopPropagation(); coverInputRef.current?.click(); }}
-                className="text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
-                style={{ color: 'rgba(255,255,255,0.45)' }}
-                onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-                onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.45)')}
-              >
-                <svg className="w-3.5 h-3.5" style={{ color: TERRA }} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                </svg>
-                <span>{coverUrl ? 'Change cover photo' : 'Choose cover photo'}</span>
-              </button>
-            </div>
 
             {/* Stat strip + share */}
             <div className="flex flex-wrap items-center gap-2.5">
@@ -582,7 +586,7 @@ export default function ProfileClient({ user }: Props) {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+            <div className="columns-1 md:columns-2 gap-3">
               {/* Account */}
               <Accordion label="Account" hint={user.display_name}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -939,9 +943,9 @@ export default function ProfileClient({ user }: Props) {
           </div>
 
           {/* ── WORK HISTORY & CREDENTIALS section ── */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+          <div className="columns-1 md:columns-2 gap-5">
 
-            <div className="flex flex-col gap-3">
+            <div className="break-inside-avoid flex flex-col gap-3">
               <h2 className="text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5" style={{ color: TERRA }}>
                 <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
                 Work History &amp; Credentials
@@ -1054,7 +1058,7 @@ export default function ProfileClient({ user }: Props) {
             </div>
 
             {/* ── PREFERENCES column ── */}
-            <div className="flex flex-col gap-3">
+            <div className="break-inside-avoid flex flex-col gap-3">
               <h2 className="text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5" style={{ color: TERRA }}>
                 <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
                 Preferences

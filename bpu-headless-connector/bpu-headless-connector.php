@@ -2056,6 +2056,13 @@ class BPU_Headless_Connector {
             'permission_callback' => array( $this, 'check_jwt_bearer_auth' ),
         ) );
 
+        // Passport unlocked notification email (JWT-authenticated)
+        register_rest_route( $this->namespace, '/member/passport-unlocked', array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => array( $this, 'send_passport_unlocked_email' ),
+            'permission_callback' => array( $this, 'check_jwt_bearer_auth' ),
+        ) );
+
         // Work history, education & certifications (JWT-authenticated)
         register_rest_route( $this->namespace, '/member/history', array(
             'methods'             => WP_REST_Server::CREATABLE,
@@ -5621,6 +5628,54 @@ Rules:
             'success'         => true,
             'cover_photo_url' => $cover_url,
         ), 200 );
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    //  PASSPORT UNLOCKED EMAIL
+    // ══════════════════════════════════════════════════════════════
+
+    public function send_passport_unlocked_email( WP_REST_Request $request ) {
+        $payload = $this->verify_jwt_bearer( $request );
+        if ( ! $payload || empty( $payload['user_id'] ) ) {
+            return new WP_Error( 'sso_invalid_token', __( 'Invalid token.', 'bpu' ), array( 'status' => 401 ) );
+        }
+
+        $user_id = intval( $payload['user_id'] );
+        $user    = get_userdata( $user_id );
+        if ( ! $user ) {
+            return new WP_Error( 'bpu_no_user', 'User not found.', array( 'status' => 404 ) );
+        }
+
+        // Guard: only send once per user
+        $already_sent = get_user_meta( $user_id, '_bpu_passport_unlocked_email_sent', true );
+        if ( $already_sent ) {
+            return new WP_REST_Response( array( 'ok' => true, 'skipped' => true ), 200 );
+        }
+
+        $name         = $user->display_name ?: $user->first_name ?: $user->user_login;
+        $profile_url  = 'https://web.blackprofessionals.uk/members/' . rawurlencode( $user->user_login );
+        $to           = $user->user_email;
+        $subject      = '🎉 Your BPU Digital Passport is now unlocked!';
+        $message      = "Hi {$name},\n\n"
+            . "Congratulations — your Black Professionals UK profile is now 100% complete!\n\n"
+            . "Your Digital Passport is unlocked. You can now:\n"
+            . "  • Download your official BPU Passport PNG\n"
+            . "  • Copy your passport link to share on LinkedIn, CV or email\n"
+            . "  • View your full public profile\n\n"
+            . "View your passport here:\n{$profile_url}\n\n"
+            . "Keep building your professional presence.\n\n"
+            . "— The BPU Team\n"
+            . "https://web.blackprofessionals.uk";
+
+        $headers = array( 'Content-Type: text/plain; charset=UTF-8' );
+
+        $sent = wp_mail( $to, $subject, $message, $headers );
+
+        if ( $sent ) {
+            update_user_meta( $user_id, '_bpu_passport_unlocked_email_sent', '1' );
+        }
+
+        return new WP_REST_Response( array( 'ok' => true, 'sent' => $sent ), 200 );
     }
 
     // ══════════════════════════════════════════════════════════════

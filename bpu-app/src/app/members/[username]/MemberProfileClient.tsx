@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import QRCode from '@/components/QRCode';
 import QRCodeLib from 'qrcode';
 import Link from 'next/link';
@@ -395,6 +395,27 @@ export default function MemberProfileClient({ member: initialMember, username, i
   const [connectNote, setConnectNote] = useState('');
   const [connectSubmitting, setConnectSubmitting] = useState(false);
 
+  const completionPercent = useMemo(() => {
+    const m = member;
+    if (!m) return 0;
+    let done = 0;
+    if (m.photo_url) done++;
+    if (m.first_name?.trim()) done++;
+    if (m.last_name?.trim()) done++;
+    if ((m as any).country_location?.trim()) done++;
+    if ((m as any).location_city?.trim() || m.location?.trim()) done++;
+    if (m.job_title?.trim()) done++;
+    if ((m as any).current_employer?.trim()) done++;
+    if (m.profile_headline?.trim()) done++;
+    if (m.linkedin_url?.trim()) done++;
+    if (m.industry?.trim()) done++;
+    if ((m as any).industryfield_of_expertise?.trim()) done++;
+    if ((m as any).years_of_experience?.trim()) done++;
+    if (m.skills?.length) done++;
+    if (m.bio?.trim()) done++;
+    return Math.round((done / 14) * 100);
+  }, [member]);
+
   useEffect(() => {
     if (initialMember) return;
     fetch(`/api/members/${encodeURIComponent(username)}`)
@@ -524,7 +545,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
 
           {/* Top dark dot-matrix strip */}
           <div
-            style={{ ...dotMatrix, borderBottom: `2px solid ${DARK}` }}
+            style={{ ...dotMatrix, borderBottom: `2px solid ${DARK}`, position: 'relative' }}
             className="px-5 sm:px-7 pt-4 pb-10 sm:pb-11 flex flex-wrap items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2.5">
@@ -543,6 +564,21 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 OPEN TO COLLABORATION &amp; OPPORTUNITIES
               </span>
             )}
+            {/* Cover photo CTA — owner only, centered in strip */}
+            {isOwner && (
+              <Link
+                href="/profile"
+                style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, background: 'rgba(0,0,0,0.45)', border: '1.5px dashed rgba(255,255,255,0.4)', borderRadius: 10, padding: '8px 16px', backdropFilter: 'blur(2px)', textDecoration: 'none' }}
+                title="Edit cover photo"
+              >
+                <svg style={{ width: 18, height: 18, color: TERRA }} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)', whiteSpace: 'nowrap' }}>
+                  {m.cover_photo_url ? 'Change cover photo' : 'Add cover photo'}
+                </span>
+              </Link>
+            )}
           </div>
 
           {/* White identity area */}
@@ -558,10 +594,23 @@ export default function MemberProfileClient({ member: initialMember, username, i
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={avatarUrl(member, username)} alt={name} className="w-full h-full object-cover" />
-                <span
-                  className="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black"
-                  style={{ background: '#22c55e', border: `2px solid ${DARK}` }}
-                >✓</span>
+                {isOwner ? (
+                  <Link
+                    href="/profile"
+                    className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center"
+                    style={{ background: TERRA, border: '2px solid #fff' }}
+                    title="Edit profile photo"
+                  >
+                    <svg style={{ width: 11, height: 11, color: '#fff' }} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/>
+                    </svg>
+                  </Link>
+                ) : (
+                  <span
+                    className="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black"
+                    style={{ background: '#22c55e', border: `2px solid ${DARK}` }}
+                  >✓</span>
+                )}
               </div>
 
               {/* Name & meta */}
@@ -589,6 +638,26 @@ export default function MemberProfileClient({ member: initialMember, username, i
                     </>
                   )}
                 </div>
+                {(industry || m.current_employer) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {industry && (
+                      <span
+                        className="px-2.5 py-0.5 rounded text-white text-[10px] font-extrabold tracking-wider uppercase border border-black"
+                        style={{ background: TERRA }}
+                      >
+                        {industry}
+                      </span>
+                    )}
+                    {m.current_employer && (
+                      <span
+                        className="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider"
+                        style={{ background: '#DCFCE7', color: '#166534', border: '1px solid rgba(22,101,52,0.3)' }}
+                      >
+                        ✓ {m.current_employer}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -706,6 +775,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 )}
                 {isOwner && (
                   <>
+                    {completionPercent >= 100 ? (
                     <button
                       onClick={() => downloadPassport(m)}
                       className="px-5 py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wider"
@@ -713,6 +783,16 @@ export default function MemberProfileClient({ member: initialMember, username, i
                     >
                       ↓ Passport
                     </button>
+                    ) : (
+                    <Link
+                      href="/profile"
+                      className="px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+                      style={{ background: '#e5e7eb', color: '#6b7280', border: `2px solid #d1d5db`, boxShadow: `2px 2px 0 #d1d5db`, cursor: 'not-allowed', pointerEvents: 'none', opacity: 0.6 }}
+                      title={`Complete your profile to unlock (${completionPercent}%)`}
+                    >
+                      🔒 Passport
+                    </Link>
+                    )}
                     <Link
                       href="/profile"
                       className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider"
@@ -1043,6 +1123,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 </svg>
               </button>
               {isOwner && (
+                completionPercent >= 100 ? (
                 <button
                   onClick={() => downloadPassport(m)}
                   className="mt-2 w-full py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider"
@@ -1050,6 +1131,16 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 >
                   ↓ Download Passport PNG
                 </button>
+                ) : (
+                <Link
+                  href="/profile"
+                  className="mt-2 w-full py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5"
+                  style={{ background: '#f3f4f6', color: '#9ca3af', border: `1px solid #d1d5db`, boxShadow: `2px 2px 0 #d1d5db` }}
+                  title="Complete your profile to unlock passport download"
+                >
+                  🔒 Complete profile to download ({completionPercent}%)
+                </Link>
+                )
               )}
             </section>
 
