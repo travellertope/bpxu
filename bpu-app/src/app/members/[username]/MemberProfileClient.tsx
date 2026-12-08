@@ -513,7 +513,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: BG, fontFamily: '"Inter", sans-serif', color: DARK }}>
+    <div className="min-h-screen flex flex-col" style={{ background: '#ffffff', fontFamily: '"Inter", sans-serif', color: DARK }}>
 
       <main className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
 
