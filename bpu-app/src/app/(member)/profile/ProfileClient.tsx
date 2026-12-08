@@ -213,13 +213,16 @@ export default function ProfileClient({ user }: Props) {
   /* ── completion meter ── */
   const { missingFields, completionPercent } = useMemo(() => {
     const missing: string[] = [];
+    if (!user.photo_url) missing.push('Profile photo');
     if (!(editForm.job_title as string)?.trim()) missing.push('Job title');
     if (!(editForm.current_employer as string)?.trim()) missing.push('Current employer');
     if (!(editForm.linkedin_url as string)?.trim()) missing.push('LinkedIn URL');
+    if (!(editForm.profile_headline as string)?.trim()) missing.push('Professional headline');
     if (!(editForm.user_bio as string)?.trim()) missing.push('Professional bio');
-    const pct = 56 + (4 - missing.length) * 11;
+    const total = 6;
+    const pct = Math.round(((total - missing.length) / total) * 100);
     return { missingFields: missing, completionPercent: pct };
-  }, [editForm.job_title, editForm.current_employer, editForm.linkedin_url, editForm.user_bio]);
+  }, [user.photo_url, editForm.job_title, editForm.current_employer, editForm.linkedin_url, editForm.profile_headline, editForm.user_bio]);
 
   const handleProfileSave = async () => {
     setSaving(true);
