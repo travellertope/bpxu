@@ -338,13 +338,15 @@ export class BPUApi {
             );
             if (res.ok) {
                 const data = await res.json();
-                return data.event ?? data ?? null;
+                // WordPress may wrap in { event: {...} } or return the object directly
+                const ev = data.event ?? data;
+                if (ev && (ev.id || ev.title)) return ev as EventItem;
             }
         } catch { /* fall through to list scan */ }
-        // Fallback: scan the full list
+        // Fallback: scan the full list (compare as strings to handle WP returning numeric ids as strings)
         try {
             const events = await BPUApi.getEvents(100);
-            return events.find(e => e.id === id) ?? null;
+            return events.find(e => String(e.id) === String(id)) ?? null;
         } catch {
             return null;
         }
