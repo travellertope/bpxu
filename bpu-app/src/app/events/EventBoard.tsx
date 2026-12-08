@@ -67,7 +67,7 @@ function EventPoster({ ev }: { ev: EventItem }) {
 }
 
 /* ── Event card ───────────────────────────────────────────── */
-function EventCard({ ev, onRegister }: { ev: EventItem; onRegister: (ev: EventItem) => void }) {
+function EventCard({ ev, onRegister, onShare }: { ev: EventItem; onRegister: (ev: EventItem) => void; onShare: (url: string) => void }) {
   const isFree = !ev.cost || ev.cost === 'Free';
   const dateText = ev.start_date ? fmtDateTime(ev.start_date, ev.end_date) : '';
 
@@ -169,7 +169,13 @@ function EventCard({ ev, onRegister }: { ev: EventItem; onRegister: (ev: EventIt
             <button
               onClick={() => {
                 const detailUrl = `${window.location.origin}/events/${ev.id}`;
-                navigator.clipboard?.writeText(detailUrl);
+                if (navigator.clipboard) {
+                  navigator.clipboard.writeText(detailUrl)
+                    .then(() => onShare(detailUrl))
+                    .catch(() => onShare(detailUrl));
+                } else {
+                  onShare(detailUrl);
+                }
               }}
               style={{ padding: '6px 12px', borderRadius: 8, background: 'transparent', border: '1px solid transparent', fontWeight: 700, fontSize: 10, color: '#6b7280', cursor: 'pointer', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
             >
@@ -334,6 +340,10 @@ export default function EventBoard({ events }: Props) {
 
   const handleRegister = useCallback((ev: EventItem) => {
     setRegisterModal(ev);
+  }, []);
+
+  const handleShare = useCallback((_url: string) => {
+    setToast('Event link copied to clipboard!');
   }, []);
 
   const handleConfirmRsvp = useCallback((ev: EventItem) => {
@@ -511,7 +521,7 @@ export default function EventBoard({ events }: Props) {
                   {/* Timeline */}
                   <div style={{ paddingLeft: 16, borderLeft: `2px solid rgba(23,23,23,0.2)`, marginLeft: 10, display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {evs.map(ev => (
-                      <EventCard key={ev.id} ev={ev} onRegister={handleRegister} />
+                      <EventCard key={ev.id} ev={ev} onRegister={handleRegister} onShare={handleShare} />
                     ))}
                   </div>
                 </div>
@@ -536,7 +546,7 @@ export default function EventBoard({ events }: Props) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {rsvps.length === 0 ? (
                 <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', fontSize: 11, fontWeight: 500, color: 'rgba(255,255,255,0.65)', lineHeight: 1.6 }}>
-                  You haven&apos;t registered for an upcoming event yet. Click <span style={{ color: '#fff', fontWeight: 700 }}>View Event →</span> on any event to register.
+                  You haven&apos;t registered for any upcoming events yet. Browse events below and click <span style={{ color: '#fff', fontWeight: 700 }}>View Event →</span> to see full details and register.
                 </div>
               ) : rsvps.map(r => (
                 <div key={r.id} style={{ padding: '10px 12px', borderRadius: 10, background: '#fff', color: NAV, border: `2px solid ${NAV}` }}>
