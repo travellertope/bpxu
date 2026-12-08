@@ -400,20 +400,19 @@ export default function MemberProfileClient({ member: initialMember, username, i
     if (!m) return 0;
     let done = 0;
     if (m.photo_url) done++;
-    if (m.first_name?.trim()) done++;
-    if (m.last_name?.trim()) done++;
-    if ((m as any).country_location?.trim()) done++;
-    if ((m as any).location_city?.trim() || m.location?.trim()) done++;
+    if (m.display_name?.trim()) done++;
+    if (m.country_location?.trim()) done++;
+    if (m.location_city?.trim() || m.where_in_the_uk?.trim()) done++;
     if (m.job_title?.trim()) done++;
-    if ((m as any).current_employer?.trim()) done++;
+    if (m.current_employer?.trim()) done++;
     if (m.profile_headline?.trim()) done++;
     if (m.linkedin_url?.trim()) done++;
     if (m.industry?.trim()) done++;
-    if ((m as any).industryfield_of_expertise?.trim()) done++;
-    if ((m as any).years_of_experience?.trim()) done++;
-    if (m.skills?.length) done++;
-    if (m.bio?.trim()) done++;
-    return Math.round((done / 14) * 100);
+    if (m.industryfield_of_expertise?.trim()) done++;
+    if (m.years_of_experience?.trim()) done++;
+    if (m.skills_separate?.trim()) done++;
+    if (m.user_bio?.trim()) done++;
+    return Math.round((done / 13) * 100);
   }, [member]);
 
   useEffect(() => {
