@@ -9,57 +9,20 @@ export const metadata = {
 };
 
 export default async function EventsPage() {
-    const [session, events] = await Promise.all([
+    const [, events] = await Promise.all([
         getBPUSession(),
         BPUApi.getEvents(),
     ]);
 
     return (
-        <div className="min-h-screen flex flex-col bg-hp-bg text-hp-dark">
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#F7F7F5', color: '#171717' }}>
             <SiteHeader />
 
-            <main className="flex-1 pt-20">
-                {/* Hero */}
-                <section
-                    className="py-20 text-center"
-                    style={{
-                        position: 'relative',
-                        overflow: 'hidden',
-                        borderBottom: '1px solid var(--border)',
-                    }}
-                >
-                    {/* Background image */}
-                    <div style={{
-                        position: 'absolute', inset: 0,
-                        backgroundImage: 'url(https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&q=80)',
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center 40%',
-                    }} />
-                    {/* Dark overlay */}
-                    <div style={{ position: 'absolute', inset: 0, background: 'rgba(10,10,20,0.60)' }} />
-
-                    <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
-                        <h1 className="text-4xl font-extrabold tracking-tight mb-4" style={{ color: '#fff' }}>
-                            Events
-                        </h1>
-                        <p className="text-lg max-w-2xl mx-auto" style={{ color: 'rgba(255,255,255,0.82)' }}>
-                            Networking events, workshops, panel discussions, and community meetups — all curated for Black professionals in the UK.
-                        </p>
-                        <p className="mt-4 text-sm" style={{ color: 'rgba(255,255,255,0.55)' }}>
-                            {events.length > 0 ? `${events.length} upcoming event${events.length === 1 ? '' : 's'}` : 'Check back soon for upcoming events'}
-                        </p>
-                    </div>
-                </section>
-
-                {/* Board */}
-                <section className="wrap py-10">
+            <main style={{ flex: 1, paddingTop: 72 }}>
+                <div style={{ maxWidth: 1280, margin: '0 auto', padding: '24px 20px 60px' }}>
                     <EventBoard events={events} />
-                </section>
+                </div>
             </main>
-
-            <footer className="py-6 text-center text-xs text-text-3 border-t border-border">
-                © {new Date().getFullYear()} Black Professionals United · <a href="/" className="hover:underline">Back to Portal</a>
-            </footer>
         </div>
     );
 }
