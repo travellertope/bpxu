@@ -382,16 +382,12 @@ export default function ProfileClient({ user }: Props) {
           HERO IDENTITY BANNER
       ═══════════════════════════════════════ */}
       <section style={{ ...brutalCard, marginBottom: 20 }}>
-        {/* Dark strip — click to upload cover photo */}
+        {/* Dark strip */}
         <div
-          onClick={() => !coverUrl && coverInputRef.current?.click()}
-          onDragOver={e => { e.preventDefault(); setCoverDragOver(true); }}
-          onDragLeave={() => setCoverDragOver(false)}
-          onDrop={e => { e.preventDefault(); setCoverDragOver(false); const f = e.dataTransfer.files[0]; if (f) handleCoverUpload(f); }}
           style={{
             ...activeCoverStyle,
             position: 'relative',
-            cursor: coverUrl ? 'default' : 'pointer',
+            cursor: 'default',
             outline: coverDragOver ? `2px dashed ${TERRA}` : undefined,
           }}
           className="px-5 sm:px-7 py-5 sm:py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all"
@@ -410,6 +406,7 @@ export default function ProfileClient({ user }: Props) {
             <div
               onClick={e => { e.stopPropagation(); photoInputRef.current?.click(); }}
               title="Click to change photo"
+              className="group"
               style={{ position: 'relative', width: 72, height: 72, borderRadius: 14, border: '2px solid rgba(255,255,255,0.3)', overflow: 'hidden', background: '#1F242D', cursor: 'pointer', flexShrink: 0 }}
             >
               {photoUrl ? (
@@ -420,9 +417,16 @@ export default function ProfileClient({ user }: Props) {
                   {(heroName[0] ?? '?').toUpperCase()}
                 </div>
               )}
-              {photoUploading && (
+              {photoUploading ? (
                 <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg className="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+                </div>
+              ) : (
+                <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s' }}
+                  className="group-hover:bg-black/40">
+                  <svg className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 012.828 2.828L11.828 15.828a4 4 0 01-1.414.828l-3 1 1-3a4 4 0 01.828-1.414z"/>
+                  </svg>
                 </div>
               )}
               <span style={{ position: 'absolute', bottom: 4, right: 4, width: 16, height: 16, borderRadius: '50%', background: '#22c55e', border: `2px solid ${DARK}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 8, fontWeight: 900 }}>✓</span>
@@ -460,35 +464,19 @@ export default function ProfileClient({ user }: Props) {
           <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-2.5 relative z-10">
             {/* Cover controls */}
             <div className="flex items-center gap-2">
-              {!coverUrl ? (
-                <button
-                  type="button"
-                  onClick={e => { e.stopPropagation(); setCoverThemeIdx(i => (i + 1) % COVER_THEMES.length); openToast('Cover style updated.'); }}
-                  className="text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
-                  style={{ color: 'rgba(255,255,255,0.45)' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-                  onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.45)')}
-                >
-                  <svg className="w-3.5 h-3.5" style={{ color: TERRA }} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                  </svg>
-                  <span>Cycle cover style</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={e => { e.stopPropagation(); coverInputRef.current?.click(); }}
-                  className="text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
-                  style={{ color: 'rgba(255,255,255,0.45)' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-                  onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.45)')}
-                >
-                  <svg className="w-3.5 h-3.5" style={{ color: TERRA }} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                  </svg>
-                  <span>Change cover photo</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={e => { e.stopPropagation(); coverInputRef.current?.click(); }}
+                className="text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+                style={{ color: 'rgba(255,255,255,0.45)' }}
+                onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
+                onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.45)')}
+              >
+                <svg className="w-3.5 h-3.5" style={{ color: TERRA }} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>{coverUrl ? 'Change cover photo' : 'Choose cover photo'}</span>
+              </button>
             </div>
 
             {/* Stat strip + share */}
