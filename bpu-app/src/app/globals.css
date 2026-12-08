@@ -291,7 +291,7 @@ body {
 /* Page body offset: content clears the top bar + bottom bar */
 .app-page {
   min-height: 100vh;
-  padding-top: 56px;              /* top bar */
+  padding-top: 80px;              /* SiteHeader fixed 64px + 16px breathing room */
   padding-bottom: calc(60px + env(safe-area-inset-bottom)); /* bottom bar, mobile */
 }
 @media (min-width: 768px) {

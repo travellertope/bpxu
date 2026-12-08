@@ -1,6 +1,6 @@
 import { getBPUSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import AppNav from '@/components/AppNav';
+import SiteHeader from '@/components/SiteHeader';
 import MemberDashboardShell from './MemberDashboardShell';
 
 export default async function MemberLayout({ children }: { children: React.ReactNode }) {
@@ -18,12 +18,7 @@ export default async function MemberLayout({ children }: { children: React.React
 
   return (
     <>
-      <AppNav user={{
-        display_name: user.display_name,
-        username:     user.username,
-        photo_url:    user.photo_url,
-        is_pro:       user.is_pro,
-      }} />
+      <SiteHeader />
       <MemberDashboardShell>
         {children}
       </MemberDashboardShell>
