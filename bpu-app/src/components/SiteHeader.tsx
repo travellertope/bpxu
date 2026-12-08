@@ -162,7 +162,7 @@ export default function SiteHeader() {
                     <a href="/dashboard" className="block px-4 py-3 font-bold text-sm hover:bg-hp-dark hover:text-white transition-colors">
                       Dashboard
                     </a>
-                    <a href="/paired/profile" className="block px-4 py-3 font-bold text-sm hover:bg-hp-dark hover:text-white transition-colors border-t-2 border-hp-dark/10">
+                    <a href="/profile" className="block px-4 py-3 font-bold text-sm hover:bg-hp-dark hover:text-white transition-colors border-t-2 border-hp-dark/10">
                       My Profile
                     </a>
                     <a href="/api/auth/logout" className="block px-4 py-3 font-bold text-sm text-red-600 hover:bg-red-600 hover:text-white transition-colors border-t-2 border-hp-dark/10">
@@ -244,7 +244,7 @@ export default function SiteHeader() {
           {authUser ? (
             <div className="flex flex-col">
               <a href="/dashboard" className="block py-4 border-b-2 border-hp-dark">Dashboard</a>
-              <a href="/paired/profile"   className="block py-4 border-b-2 border-hp-dark">My Profile</a>
+              <a href="/profile" className="block py-4 border-b-2 border-hp-dark">My Profile</a>
               <div className="p-4">
                 <a
                   href="/api/auth/logout"
