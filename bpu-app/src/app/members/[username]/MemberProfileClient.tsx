@@ -943,22 +943,6 @@ export default function MemberProfileClient({ member: initialMember, username, i
         </div>
       </main>
 
-      {/* ── Footer ── */}
-      <footer className="mt-10 pt-6 pb-6 border-t-4" style={{ background: DARK, borderColor: TERRA, color: PAPER }}>
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded flex items-center justify-center font-black text-xs"
-              style={{ background: PAPER, color: DARK, border: `2px solid ${DARK}` }}>B</span>
-            <span className="text-xs font-black tracking-wider uppercase">Black Professionals UK</span>
-          </div>
-          <p className="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">© 2026 Black Professionals United Kingdom. All rights reserved.</p>
-          <div className="flex items-center gap-4 text-[11px] font-semibold text-neutral-300">
-            <Link href="/members" className="hover:text-white">Member Directory</Link>
-            <span>·</span>
-            <Link href="/" className="hover:text-white">Portal Home</Link>
-          </div>
-        </div>
-      </footer>
 
 
       {/* ── Modals ── */}
