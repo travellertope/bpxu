@@ -115,162 +115,243 @@ function Toast({ msg, onClose }: { msg: string; onClose: () => void }) {
   );
 }
 
-/* ── Download passport as PNG via Canvas (portrait) ── */
+/* ── Download passport as PNG via Canvas (square) ── */
 function downloadPassport(m: PublicMemberProfile) {
-  const W = 800, H = 1130;
+  const S = 900; // square
+  const PAD = 44;
   const profileUrl = `https://web.blackprofessionals.uk/members/${m.username}`;
+  const name = m.display_name || m.username;
+  const pNo = passportNo(m.id);
 
   QRCodeLib.toDataURL(profileUrl, {
-    width: 180, margin: 1,
-    color: { dark: SLATE, light: '#ffffff' },
+    width: 160, margin: 1,
+    color: { dark: SLATE, light: '#F3ECE0' },
     errorCorrectionLevel: 'M',
   }).then((qrDataUrl: string) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = W; canvas.height = H;
-      const ctx = canvas.getContext('2d')!;
+    const canvas = document.createElement('canvas');
+    canvas.width = S; canvas.height = S;
+    const ctx = canvas.getContext('2d')!;
 
-      // ── Background ──
-      ctx.fillStyle = '#F7F7F5';
-      ctx.fillRect(0, 0, W, H);
+    // ── Background (paper) ──
+    ctx.fillStyle = '#F3ECE0';
+    ctx.fillRect(0, 0, S, S);
 
-      // ── Dark header band ──
-      ctx.fillStyle = SLATE;
-      ctx.fillRect(0, 0, W, 160);
+    // ── Outer border ──
+    ctx.strokeStyle = SLATE;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, S - 6, S - 6);
 
-      // ── Terracotta accent stripe ──
-      ctx.fillStyle = BPU_RED;
-      ctx.fillRect(0, 155, W, 8);
+    // ── Header band ──
+    const hH = 80;
+    ctx.fillStyle = SLATE;
+    ctx.fillRect(0, 0, S, hH);
 
-      // ── Header text ──
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 13px monospace';
-      ctx.letterSpacing = '0.12em';
-      ctx.fillText('BLACK PROFESSIONALS UNITED KINGDOM', 36, 72);
-      ctx.fillStyle = 'rgba(255,255,255,0.5)';
-      ctx.font = '700 11px monospace';
-      ctx.fillText('VERIFIED DIGITAL PASSPORT', 36, 100);
-      ctx.fillStyle = BPU_RED;
-      ctx.font = '800 13px monospace';
-      ctx.fillText(passportNo(m.id), 36, 125);
+    // Header text
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.font = '700 11px monospace';
+    ctx.letterSpacing = '0.12em';
+    ctx.fillText('BLACK PROFESSIONALS UK  ·  DIGITAL PASSPORT', PAD, 32);
 
-      // ── Main white card ──
-      const cx = 36, cy = 184, cw = W - 72, ch = H - 220;
-      ctx.fillStyle = '#ffffff';
+    // Status badge
+    const statusText = deriveStatus(m);
+    ctx.fillStyle = BPU_RED;
+    const sbW = 160, sbH = 24, sbX = PAD, sbY = 42;
+    roundRect(ctx, sbX, sbY, sbW, sbH, 4);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 10px monospace';
+    ctx.letterSpacing = '0.08em';
+    ctx.fillText(statusText, sbX + 10, sbY + 16);
+
+    // Passport number top-right
+    ctx.fillStyle = BPU_RED;
+    ctx.font = '900 16px monospace';
+    ctx.letterSpacing = '0';
+    ctx.textAlign = 'right';
+    ctx.fillText(pNo, S - PAD, 60);
+    ctx.textAlign = 'left';
+
+    // ── Load avatar, then draw rest ──
+    const avatarImg = new Image();
+    avatarImg.crossOrigin = 'anonymous';
+    avatarImg.onload = () => {
+      // ── Avatar (square, clipped to rounded rect) ──
+      const avSize = 110;
+      const avX = PAD;
+      const avY = hH + PAD;
+      ctx.save();
+      roundRect(ctx, avX, avY, avSize, avSize, 10);
+      ctx.clip();
+      ctx.drawImage(avatarImg, avX, avY, avSize, avSize);
+      ctx.restore();
       ctx.strokeStyle = SLATE;
-      ctx.lineWidth = 3;
-      roundRect(ctx, cx, cy, cw, ch, 16);
-      ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, avX, avY, avSize, avSize, 10);
+      ctx.stroke();
 
       // ── Name ──
-      const name = m.display_name || m.username;
+      const nameX = avX + avSize + 20;
+      const maxNameW = S - nameX - PAD;
       ctx.fillStyle = SLATE;
-      ctx.font = '900 38px "Inter", Arial, sans-serif';
+      ctx.font = '900 32px "Inter", Arial, sans-serif';
       ctx.letterSpacing = '-0.01em';
-      ctx.fillText(name.toUpperCase(), cx + 32, cy + 68);
+      // truncate name if too long
+      let displayName = name.toUpperCase();
+      while (ctx.measureText(displayName).width > maxNameW && displayName.length > 2) {
+        displayName = displayName.slice(0, -1);
+      }
+      ctx.fillText(displayName, nameX, avY + 36);
 
-      // ── Title / employer ──
+      // Job title · employer
       const titleLine = [m.job_title, m.current_employer ? `at ${m.current_employer}` : ''].filter(Boolean).join(' · ');
-      ctx.fillStyle = BPU_RED;
-      ctx.font = '700 18px "Inter", Arial, sans-serif';
-      ctx.letterSpacing = '0';
-      ctx.fillText(titleLine || 'BPU Verified Professional', cx + 32, cy + 102);
-
-      // ── Divider ──
-      ctx.strokeStyle = '#e5e7eb';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(cx + 32, cy + 122); ctx.lineTo(cx + cw - 32, cy + 122); ctx.stroke();
-
-      // ── Fields grid ──
-      const fields: [string, string][] = [
-        ['Location', [m.location_city, m.where_in_the_uk].filter(Boolean).join(', ') || 'United Kingdom'],
-        ['Sector', m.industry || 'Professional'],
-        ['Status', deriveStatus(m)],
-        ['Membership', 'Verified Member'],
-      ];
-      fields.forEach(([label, value], i) => {
-        const col = i % 2, row = Math.floor(i / 2);
-        const fx = cx + 32 + col * (cw / 2 - 16);
-        const fy = cy + 158 + row * 76;
-        ctx.fillStyle = '#9ca3af';
-        ctx.font = '700 10px monospace';
-        ctx.letterSpacing = '0.1em';
-        ctx.fillText(label.toUpperCase(), fx, fy);
-        ctx.fillStyle = SLATE;
-        ctx.font = '700 15px "Inter", Arial, sans-serif';
+      if (titleLine) {
+        ctx.fillStyle = `${SLATE}99`;
+        ctx.font = '600 14px "Inter", Arial, sans-serif';
         ctx.letterSpacing = '0';
-        ctx.fillText(value, fx, fy + 24);
+        ctx.fillText(titleLine, nameX, avY + 62);
+      }
+
+      // Headline
+      if (m.profile_headline) {
+        ctx.fillStyle = `${SLATE}77`;
+        ctx.font = 'italic 500 12px "Inter", Arial, sans-serif';
+        ctx.fillText(`"${m.profile_headline}"`, nameX, avY + 84);
+      }
+
+      // ── Divider 1 ──
+      const d1Y = hH + PAD + avSize + 24;
+      ctx.strokeStyle = `${SLATE}20`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(PAD, d1Y); ctx.lineTo(S - PAD, d1Y); ctx.stroke();
+
+      // ── 3-col data row ──
+      const dataY = d1Y + 20;
+      const loc = [m.location_city, m.where_in_the_uk].filter(Boolean).join(', ') || [m.location_city, m.country_location !== 'United Kingdom' ? m.country_location : undefined].filter(Boolean).join(', ') || '';
+      const cleanIndustry = (v?: string | null) => (!v || /^others?$/i.test(v.trim()) || /others?\s*\(input below\)/i.test(v) ? '' : v);
+      const sector =
+        (/others?\s*\(input below\)/i.test(m.industryfield_of_expertise || '') && m.expertise_not_listed)
+          ? m.expertise_not_listed
+          : cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry) || '';
+
+      const dataCols: [string, string][] = [
+        ['Location', loc || '—'],
+        ['Sector', sector || '—'],
+        ['Experience', m.years_of_experience ? `${m.years_of_experience} years` : '—'],
+      ];
+      const colW = (S - PAD * 2) / 3;
+      dataCols.forEach(([label, value], i) => {
+        const cx2 = PAD + i * colW;
+        ctx.fillStyle = `${SLATE}66`;
+        ctx.font = '700 9px monospace';
+        ctx.letterSpacing = '0.1em';
+        ctx.fillText(label.toUpperCase(), cx2, dataY);
+        ctx.fillStyle = SLATE;
+        ctx.font = '800 13px "Inter", Arial, sans-serif';
+        ctx.letterSpacing = '0';
+        ctx.fillText(value, cx2, dataY + 22);
       });
 
-      // ── Skills ──
-      const skills = (m.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 6);
-      if (skills.length) {
-        ctx.fillStyle = '#9ca3af';
-        ctx.font = '700 10px monospace';
-        ctx.letterSpacing = '0.1em';
-        ctx.fillText('SKILLS', cx + 32, cy + 322);
-        ctx.fillStyle = SLATE;
-        ctx.font = '700 14px "Inter", Arial, sans-serif';
-        ctx.letterSpacing = '0';
-        ctx.fillText(skills.join('  ·  '), cx + 32, cy + 348);
-      }
-
-      // ── Open to opportunities badge ──
-      if (m.open_to_opportunities === 'Yes' || m.open_to_opportunities === 'Passive') {
-        ctx.fillStyle = '#dcfce7';
-        ctx.strokeStyle = '#16a34a';
-        ctx.lineWidth = 2;
-        roundRect(ctx, cx + 32, cy + 378, 260, 38, 8);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#16a34a';
-        ctx.font = '800 12px monospace';
-        ctx.letterSpacing = '0.06em';
-        ctx.fillText('✓ OPEN TO OPPORTUNITIES', cx + 48, cy + 403);
-      }
-
-      // ── Divider before QR section ──
-      const qrY = cy + 460;
-      ctx.strokeStyle = '#e5e7eb';
+      // ── Divider 2 ──
+      const d2Y = dataY + 44;
+      ctx.strokeStyle = `${SLATE}20`;
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(cx + 32, qrY - 10); ctx.lineTo(cx + cw - 32, qrY - 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(PAD, d2Y); ctx.lineTo(S - PAD, d2Y); ctx.stroke();
 
-      // ── QR code ──
+      // ── Skills chips ──
+      const skills = (m.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 6);
+      let skillsRowH = 0;
+      if (skills.length) {
+        const skY = d2Y + 18;
+        ctx.fillStyle = `${SLATE}66`;
+        ctx.font = '700 9px monospace';
+        ctx.letterSpacing = '0.1em';
+        ctx.fillText('SKILLS', PAD, skY);
+        let sx = PAD;
+        const skChipY = skY + 10;
+        ctx.font = '700 11px monospace';
+        ctx.letterSpacing = '0';
+        skills.forEach(sk => {
+          const tw = ctx.measureText(sk).width + 20;
+          ctx.fillStyle = `${SLATE}12`;
+          ctx.strokeStyle = `${SLATE}30`;
+          ctx.lineWidth = 1;
+          roundRect(ctx, sx, skChipY, tw, 22, 4);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = SLATE;
+          ctx.fillText(sk, sx + 10, skChipY + 15);
+          sx += tw + 6;
+        });
+        skillsRowH = 48;
+      }
+
+      // ── QR + footer area ──
+      const footerBandY = S - 70;
+      ctx.fillStyle = SLATE;
+      ctx.fillRect(0, footerBandY, S, 70);
+
+      // Open to opps badge
+      if (m.open_to_opportunities === 'Yes' || m.open_to_opportunities === 'Passive') {
+        ctx.fillStyle = '#16a34a';
+        const badgeW = 190, badgeH = 22;
+        const badgeY2 = footerBandY - skillsRowH - 44;
+        roundRect(ctx, PAD, badgeY2, badgeW, badgeH, 4);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = '800 10px monospace';
+        ctx.letterSpacing = '0.06em';
+        ctx.fillText('✓ OPEN TO OPPORTUNITIES', PAD + 10, badgeY2 + 15);
+      }
+
+      // QR code in footer
       const qrImg = new Image();
       qrImg.onload = () => {
-        ctx.drawImage(qrImg, cx + 32, qrY + 8, 160, 160);
+        const qrSize = 54;
+        const qrX = PAD;
+        const qrY2 = footerBandY + 8;
+        ctx.drawImage(qrImg, qrX, qrY2, qrSize, qrSize);
 
-        // QR label
-        ctx.fillStyle = '#9ca3af';
-        ctx.font = '700 10px monospace';
-        ctx.letterSpacing = '0.1em';
-        ctx.fillText('SCAN TO VERIFY', cx + 32, qrY + 184);
-
-        // Profile URL beside QR
-        ctx.fillStyle = SLATE;
-        ctx.font = '800 13px monospace';
-        ctx.letterSpacing = '0';
-        ctx.fillText(profileUrl, cx + 212, qrY + 72);
-        ctx.fillStyle = '#9ca3af';
-        ctx.font = '600 11px "Inter", Arial, sans-serif';
-        ctx.fillText('Scan the QR code or visit the URL above', cx + 212, qrY + 96);
-        ctx.fillText('to view and verify this member\'s profile.', cx + 212, qrY + 114);
-
-        // ── Bottom strip ──
-        const bY = H - 52;
-        ctx.fillStyle = SLATE;
-        ctx.fillRect(0, bY, W, 52);
         ctx.fillStyle = 'rgba(255,255,255,0.4)';
-        ctx.font = '600 10px monospace';
+        ctx.font = '600 9px monospace';
         ctx.letterSpacing = '0.08em';
-        ctx.fillText('web.blackprofessionals.uk  ·  MEMBER ID: ' + passportNo(m.id), 36, bY + 30);
+        ctx.fillText('web.blackprofessionals.uk  ·  MEMBER ID: ' + pNo, qrX + qrSize + 12, footerBandY + 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.3)';
+        ctx.font = '500 9px monospace';
+        ctx.fillText(profileUrl, qrX + qrSize + 12, footerBandY + 48);
 
-        // ── Download ──
+        // ── Verification tick ──
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#22c55e';
+        ctx.font = '800 10px monospace';
+        ctx.letterSpacing = '0.06em';
+        ctx.fillText('✓ AUTHENTICATED BPU RECORD', S - PAD, footerBandY + 38);
+        ctx.textAlign = 'left';
+
         const link = document.createElement('a');
         link.download = `BPU-Passport-${name.replace(/\s+/g, '-')}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
       };
       qrImg.src = qrDataUrl;
-    });
+    };
+    avatarImg.onerror = () => {
+      // fallback: draw initials
+      const avSize = 110;
+      const avX = PAD;
+      const avY = hH + PAD;
+      ctx.fillStyle = SLATE;
+      roundRect(ctx, avX, avY, avSize, avSize, 10);
+      ctx.fill();
+      ctx.fillStyle = '#F3ECE0';
+      ctx.font = '900 42px "Inter", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((name[0] || '?').toUpperCase(), avX + avSize / 2, avY + avSize / 2 + 15);
+      ctx.textAlign = 'left';
+      // re-fire the same body
+      avatarImg.dispatchEvent(new Event('load'));
+    };
+    const avatarSrc = m.photo_url || `https://www.gravatar.com/avatar/${encodeURIComponent(m.username)}?s=220&d=mp`;
+    avatarImg.src = avatarSrc;
+  });
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
