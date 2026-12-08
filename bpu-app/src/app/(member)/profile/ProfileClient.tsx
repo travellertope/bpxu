@@ -213,13 +213,36 @@ export default function ProfileClient({ user }: Props) {
   /* ── completion meter ── */
   const { missingFields, completionPercent } = useMemo(() => {
     const missing: string[] = [];
+    // Identity
+    if (!user.photo_url) missing.push('Profile photo');
+    if (!(editForm.first_name as string)?.trim()) missing.push('First name');
+    if (!(editForm.last_name as string)?.trim()) missing.push('Last name');
+    // Location
+    if (!(editForm.country_location as string)?.trim()) missing.push('Country');
+    if (!(editForm.location_city as string)?.trim()) missing.push('City');
+    // Professional
     if (!(editForm.job_title as string)?.trim()) missing.push('Job title');
     if (!(editForm.current_employer as string)?.trim()) missing.push('Current employer');
+    if (!(editForm.profile_headline as string)?.trim()) missing.push('Professional headline');
     if (!(editForm.linkedin_url as string)?.trim()) missing.push('LinkedIn URL');
+    // Career
+    if (!(editForm.industry as string)?.trim()) missing.push('Industry');
+    if (!(editForm.industryfield_of_expertise as string)?.trim()) missing.push('Field of expertise');
+    if (!(editForm.years_of_experience as string)?.trim()) missing.push('Years of experience');
+    if (!(editForm.skills_separate as string)?.trim()) missing.push('Skills');
+    // Bio
     if (!(editForm.user_bio as string)?.trim()) missing.push('Professional bio');
-    const pct = 56 + (4 - missing.length) * 11;
+    const total = 14;
+    const pct = Math.round(((total - missing.length) / total) * 100);
     return { missingFields: missing, completionPercent: pct };
-  }, [editForm.job_title, editForm.current_employer, editForm.linkedin_url, editForm.user_bio]);
+  }, [
+    user.photo_url,
+    editForm.first_name, editForm.last_name,
+    editForm.country_location, editForm.location_city,
+    editForm.job_title, editForm.current_employer, editForm.profile_headline, editForm.linkedin_url,
+    editForm.industry, editForm.industryfield_of_expertise, editForm.years_of_experience, editForm.skills_separate,
+    editForm.user_bio,
+  ]);
 
   const handleProfileSave = async () => {
     setSaving(true);
@@ -376,7 +399,7 @@ export default function ProfileClient({ user }: Props) {
   const fstyle: React.CSSProperties = { borderColor: DARK };
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', padding: '24px 20px', fontFamily: '"Inter", sans-serif' }}>
+    <div style={{ maxWidth: 1380, margin: '0 auto', padding: '0 20px 24px', fontFamily: '"Inter", sans-serif' }}>
 
       {/* ═══════════════════════════════════════
           HERO IDENTITY BANNER
@@ -1125,50 +1148,8 @@ export default function ProfileClient({ user }: Props) {
           </section>
 
           {/* PassportCard */}
-          <PassportCard user={liveUser} />
+          <PassportCard user={liveUser} completionPercent={completionPercent} missingFields={missingFields} />
 
-          {/* Quick actions */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              onClick={copyProfileLink}
-              className="py-2.5 px-3 rounded-xl text-white text-xs font-black uppercase tracking-wider transition-all"
-              style={{ background: DARK, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
-              onMouseEnter={e => (e.currentTarget.style.background = TERRA)}
-              onMouseLeave={e => (e.currentTarget.style.background = DARK)}
-            >
-              Copy Passport Link
-            </button>
-            <a
-              href={profileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all text-center"
-              style={{ background: PAPER, color: DARK, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
-            >
-              View Public Profile
-            </a>
-          </div>
-
-          {/* Verification status */}
-          <section style={{ ...brutalCard, padding: '14px 18px' }}>
-            <div className="flex items-center justify-between pb-2.5 mb-2.5" style={{ borderBottom: `2px solid ${DARK}` }}>
-              <span className="text-xs font-black uppercase tracking-widest" style={{ color: DARK }}>Verification &amp; Status</span>
-              <span className="w-2 h-2 rounded-full" style={{ background: '#22c55e' }} />
-            </div>
-            <dl className="space-y-2">
-              {[
-                ['Membership', user.is_pro ? 'Pro Member' : 'Verified Member'],
-                ['Sector', (editForm.industry as string) || '—'],
-                ['Status', (editForm.current_employment_status as string) || '—'],
-                ['Open To', (editForm.open_to_opportunities as string) || '—'],
-              ].map(([label, val]) => (
-                <div key={label} className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid #e5e7eb' }}>
-                  <dt className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: '#9ca3af' }}>{label}</dt>
-                  <dd className="text-xs font-extrabold text-right max-w-[55%] overflow-hidden text-ellipsis whitespace-nowrap" style={{ color: DARK }}>{val}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
         </aside>
 
       </div>
@@ -1179,7 +1160,7 @@ export default function ProfileClient({ user }: Props) {
           <h2 className="text-xs font-black uppercase tracking-widest" style={{ color: DARK }}>My Digital Passport</h2>
           <span className="text-[11px]" style={{ color: '#9ca3af' }}>Shareable identity card</span>
         </div>
-        <PassportCard user={liveUser} />
+        <PassportCard user={liveUser} completionPercent={completionPercent} missingFields={missingFields} />
         <button
           onClick={copyProfileLink}
           className="py-3 px-4 rounded-xl text-white text-xs font-black uppercase tracking-wider"
