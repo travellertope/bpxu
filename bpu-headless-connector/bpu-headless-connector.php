@@ -1010,6 +1010,18 @@ class BPU_Headless_Connector {
         ) );
 
         // ──────────────────────────────────────────────────────
+        // 9a-single. Single Event by ID
+        // ──────────────────────────────────────────────────────
+        register_rest_route( $this->namespace, '/events/(?P<id>\d+)', array(
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => array( $this, 'get_event_by_id' ),
+            'permission_callback' => '__return_true',
+            'args'                => array(
+                'id' => array( 'validate_callback' => 'is_numeric' ),
+            ),
+        ) );
+
+        // ──────────────────────────────────────────────────────
         // 9b. Member Registered Events (JWT Bearer)
         // ──────────────────────────────────────────────────────
         register_rest_route( $this->namespace, '/member/registered-events', array(
@@ -6789,6 +6801,36 @@ Rules:
         }
 
         return new WP_REST_Response( array( 'success' => true, 'events' => $events ), 200 );
+    }
+
+    public function get_event_by_id( WP_REST_Request $request ) {
+        $id   = (int) $request->get_param( 'id' );
+        $post = get_post( $id );
+
+        if ( ! $post || $post->post_type !== 'tribe_events' || $post->post_status !== 'publish' ) {
+            return new WP_Error( 'not_found', 'Event not found', array( 'status' => 404 ) );
+        }
+
+        $post_id = $post->ID;
+        $event   = array(
+            'id'           => $post_id,
+            'title'        => get_the_title( $post_id ),
+            'description'  => wp_strip_all_tags( get_the_excerpt( $post ) ),
+            'start_date'   => get_post_meta( $post_id, '_EventStartDate', true ),
+            'end_date'     => get_post_meta( $post_id, '_EventEndDate',   true ),
+            'venue'        => get_post_meta( $post_id, '_EventVenueID', true )
+                ? tribe_get_venue( $post_id )
+                : '',
+            'cost'         => get_post_meta( $post_id, '_EventCost', true ) ?: 'Free',
+            'url'          => get_permalink( $post_id ),
+            'image'        => get_the_post_thumbnail_url( $post_id, 'medium' ) ?: '',
+            'is_virtual'   => (bool) get_post_meta( $post_id, '_tribe_events_venue_show_map', true ),
+            'register_url' => function_exists( 'tribe_get_tickets_link' )
+                ? tribe_get_tickets_link( $post_id )
+                : get_permalink( $post_id ),
+        );
+
+        return new WP_REST_Response( array( 'success' => true, 'event' => $event ), 200 );
     }
 
     public function get_events( WP_REST_Request $request ) {
