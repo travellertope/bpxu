@@ -117,7 +117,7 @@ function Accordion({
   const [open, setOpen] = useState(defaultOpen ?? false);
   return (
     <div
-      className={fullWidth ? 'md:col-span-2' : ''}
+      className={fullWidth ? '[column-span:all]' : 'break-inside-avoid'}
       style={{ ...brutalCard, border: `2px solid ${accentBorder ? TERRA : DARK}` }}
     >
       <button
@@ -588,7 +588,7 @@ export default function ProfileClient({ user }: Props) {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+            <div className="columns-1 md:columns-2 gap-3">
               {/* Account */}
               <Accordion label="Account" hint={user.display_name}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -945,9 +945,9 @@ export default function ProfileClient({ user }: Props) {
           </div>
 
           {/* ── WORK HISTORY & CREDENTIALS section ── */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+          <div className="columns-1 md:columns-2 gap-5">
 
-            <div className="flex flex-col gap-3">
+            <div className="break-inside-avoid flex flex-col gap-3">
               <h2 className="text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5" style={{ color: TERRA }}>
                 <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
                 Work History &amp; Credentials
@@ -1060,7 +1060,7 @@ export default function ProfileClient({ user }: Props) {
             </div>
 
             {/* ── PREFERENCES column ── */}
-            <div className="flex flex-col gap-3">
+            <div className="break-inside-avoid flex flex-col gap-3">
               <h2 className="text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5" style={{ color: TERRA }}>
                 <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
                 Preferences
