@@ -361,7 +361,7 @@ export default function EventDetailClient({ event: ev, relatedEvents }: Props) {
                   ev.venue ? ['Location', ev.venue] : null,
                   ev.start_date ? ['Starts', fmtDay(ev.start_date)] : null,
                   ev.end_date ? ['Ends', fmtDay(ev.end_date)] : null,
-                ].filter(Boolean).map(([label, val]) => (
+                ].filter((x): x is string[] => x !== null).map(([label, val]) => (
                   <div key={label as string} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 16px', borderBottom: '1px solid #f3f4f6' }}>
                     <dt style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#9ca3af' }}>{label}</dt>
                     <dd style={{ fontSize: 11, fontWeight: 700, color: DARK, textAlign: 'right', maxWidth: '55%' }}>{val}</dd>
