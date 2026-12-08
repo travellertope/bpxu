@@ -555,7 +555,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }} className="bpu-focus-grid">
                   {[
                     { label: 'Primary Craft', value: m.job_title || industry || '—' },
-                    { label: 'Operating Style', value: m.current_employment_status || '—' },
+                    { label: 'Operating Style', value: m.mentorship_status || m.placement_scheme || '—' },
                     { label: 'Regions', value: location || 'United Kingdom' },
                     { label: 'Availability', value: m.open_to_opportunities === 'Yes' ? 'Open' : m.open_to_opportunities === 'Passive' ? 'Selective' : 'Not Active' },
                   ].map(item => (
