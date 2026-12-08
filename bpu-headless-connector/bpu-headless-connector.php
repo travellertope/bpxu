@@ -86,6 +86,14 @@ class BPU_Headless_Connector {
         add_action( 'woocommerce_subscription_status_expired',    array( $this, 'on_subscription_deactivated' ) );
         add_action( 'woocommerce_subscription_status_on-hold',    array( $this, 'on_subscription_deactivated' ) );
 
+        // Sync WooCommerce billing name → WP first_name / last_name
+        add_action( 'woocommerce_created_customer',           array( $this, 'sync_woo_customer_name' ), 10, 3 );
+        add_action( 'woocommerce_checkout_order_processed',   array( $this, 'sync_order_customer_name' ), 10, 3 );
+
+        // One-time backfill: populate first_name/last_name from display_name for
+        // existing accounts that were created without those meta fields.
+        add_action( 'admin_init', array( $this, 'backfill_missing_names_once' ) );
+
         // Job platform CPTs and roles
         add_action( 'init', array( $this, 'register_job_post_type' ) );
         add_action( 'init', array( $this, 'register_job_application_post_type' ) );
@@ -559,6 +567,92 @@ class BPU_Headless_Connector {
     }
 
     /** Auto-assign bpu_pro role when a WooCommerce Subscription becomes active. */
+    // ── Name sync helpers ─────────────────────────────────────────────────────
+
+    /**
+     * WooCommerce creates a new customer account at checkout — copy the billing
+     * name into WP first_name / last_name if they are not already set.
+     */
+    public function sync_woo_customer_name( $customer_id, $new_customer_data, $password_generated ) {
+        $first = sanitize_text_field( $new_customer_data['first_name'] ?? '' );
+        $last  = sanitize_text_field( $new_customer_data['last_name']  ?? '' );
+        if ( $first || $last ) {
+            $this->maybe_set_wp_name( $customer_id, $first, $last );
+        }
+    }
+
+    /**
+     * When an order is placed, ensure the billing name makes it into the WP
+     * user record — catches existing customers who had no name on their account.
+     */
+    public function sync_order_customer_name( $order_id, $posted_data, $order ) {
+        if ( ! is_a( $order, 'WC_Order' ) ) {
+            return;
+        }
+        $user_id = $order->get_user_id();
+        if ( ! $user_id ) {
+            return;
+        }
+        $first = sanitize_text_field( $order->get_billing_first_name() );
+        $last  = sanitize_text_field( $order->get_billing_last_name() );
+        if ( $first || $last ) {
+            $this->maybe_set_wp_name( $user_id, $first, $last );
+        }
+    }
+
+    /**
+     * Set first_name / last_name on a WP user only when both are currently empty,
+     * to avoid overwriting names the user has already set through the BPU profile.
+     */
+    private function maybe_set_wp_name( $user_id, $first, $last ) {
+        if ( get_user_meta( $user_id, 'first_name', true ) || get_user_meta( $user_id, 'last_name', true ) ) {
+            return;
+        }
+        $display = trim( "$first $last" ) ?: get_userdata( $user_id )->user_login;
+        wp_update_user( array(
+            'ID'           => $user_id,
+            'first_name'   => $first,
+            'last_name'    => $last,
+            'display_name' => $display,
+        ) );
+    }
+
+    /**
+     * One-time admin_init backfill: for every user whose first_name meta is blank
+     * but whose display_name looks like a real name, split the display_name and
+     * write it into first_name / last_name. Runs once then sets a year-long flag.
+     */
+    public function backfill_missing_names_once() {
+        if ( get_transient( 'bpu_name_backfill_v1' ) ) {
+            return;
+        }
+        $users = get_users( array(
+            'number'     => 1000,
+            'meta_query' => array(
+                'relation' => 'OR',
+                array( 'key' => 'first_name', 'value' => '',  'compare' => '=' ),
+                array( 'key' => 'first_name', 'compare' => 'NOT EXISTS' ),
+            ),
+        ) );
+        foreach ( $users as $user ) {
+            if ( ! empty( $user->first_name ) ) {
+                continue;
+            }
+            $display = trim( $user->display_name );
+            if ( ! $display ) {
+                continue;
+            }
+            // Skip if the display_name is just the login or looks like an email
+            if ( $display === $user->user_login || strpos( $display, '@' ) !== false ) {
+                continue;
+            }
+            $parts = explode( ' ', $display, 2 );
+            update_user_meta( $user->ID, 'first_name', $parts[0] );
+            update_user_meta( $user->ID, 'last_name',  $parts[1] ?? '' );
+        }
+        set_transient( 'bpu_name_backfill_v1', 1, YEAR_IN_SECONDS );
+    }
+
     public function on_subscription_activated( $subscription ) {
         $user_id = is_callable( array( $subscription, 'get_user_id' ) )
             ? $subscription->get_user_id()
@@ -10199,7 +10293,13 @@ jQuery(function($){
 
         $user = new WP_User( $user_id );
         $user->set_role( 'bpu_employer' );
-        wp_update_user( array( 'ID' => $user_id, 'display_name' => $contact_name ) );
+        $name_parts = explode( ' ', trim( $contact_name ), 2 );
+        wp_update_user( array(
+            'ID'           => $user_id,
+            'display_name' => $contact_name,
+            'first_name'   => $name_parts[0],
+            'last_name'    => $name_parts[1] ?? '',
+        ) );
         update_user_meta( $user_id, '_bpu_company_name', $company_name );
         update_user_meta( $user_id, '_bpu_contact_name', $contact_name );
 
