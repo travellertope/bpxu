@@ -329,6 +329,27 @@ export class BPUApi {
         }
     }
 
+    static async getEventById(id: number): Promise<EventItem | null> {
+        try {
+            // Try single-event endpoint first
+            const res = await fetch(
+                `${WP_BACKEND_URL}/wp-json/bpu/v1/events/${id}`,
+                { cache: 'no-store' }
+            );
+            if (res.ok) {
+                const data = await res.json();
+                return data.event ?? data ?? null;
+            }
+        } catch { /* fall through to list scan */ }
+        // Fallback: scan the full list
+        try {
+            const events = await BPUApi.getEvents(100);
+            return events.find(e => e.id === id) ?? null;
+        } catch {
+            return null;
+        }
+    }
+
     static async getRegisteredEvents(jwt: string): Promise<EventItem[]> {
         try {
             const response = await fetch(

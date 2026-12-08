@@ -146,26 +146,30 @@ function EventCard({ ev, onRegister }: { ev: EventItem; onRegister: (ev: EventIt
           {/* Action row */}
           <div style={{ marginTop: 'auto', paddingTop: 10, borderTop: '1px solid #e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
             {ev.past ? (
-              <span style={{ padding: '6px 12px', borderRadius: 8, background: '#f3f4f6', border: '1px solid #e5e7eb', fontFamily: 'monospace', fontWeight: 700, fontSize: 10, color: '#9ca3af', textTransform: 'uppercase' }}>
-                Event Concluded
-              </span>
+              <a
+                href={`/events/${ev.id}`}
+                style={{ padding: '6px 12px', borderRadius: 8, background: '#f3f4f6', border: '1px solid #e5e7eb', fontFamily: 'monospace', fontWeight: 700, fontSize: 10, color: '#9ca3af', textTransform: 'uppercase', textDecoration: 'none' }}
+              >
+                View Archive →
+              </a>
             ) : (
-              <button
-                onClick={() => onRegister(ev)}
+              <a
+                href={`/events/${ev.id}`}
                 style={{
                   padding: '7px 16px', borderRadius: 10,
                   background: RED, color: '#fff',
                   border: `2px solid ${NAV}`, boxShadow: `2px 2px 0 ${NAV}`,
                   fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 900, fontSize: 10,
-                  textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer',
+                  textTransform: 'uppercase', letterSpacing: '0.08em', textDecoration: 'none', display: 'inline-block',
                 }}
               >
                 View Event →
-              </button>
+              </a>
             )}
             <button
               onClick={() => {
-                navigator.clipboard?.writeText(ev.url || '');
+                const detailUrl = `${window.location.origin}/events/${ev.id}`;
+                navigator.clipboard?.writeText(detailUrl);
               }}
               style={{ padding: '6px 12px', borderRadius: 8, background: 'transparent', border: '1px solid transparent', fontWeight: 700, fontSize: 10, color: '#6b7280', cursor: 'pointer', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
             >
