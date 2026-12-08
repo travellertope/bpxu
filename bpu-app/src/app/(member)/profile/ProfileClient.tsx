@@ -1150,48 +1150,6 @@ export default function ProfileClient({ user }: Props) {
           {/* PassportCard */}
           <PassportCard user={liveUser} completionPercent={completionPercent} missingFields={missingFields} />
 
-          {/* Quick actions */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              onClick={copyProfileLink}
-              className="py-2.5 px-3 rounded-xl text-white text-xs font-black uppercase tracking-wider transition-all"
-              style={{ background: DARK, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
-              onMouseEnter={e => (e.currentTarget.style.background = TERRA)}
-              onMouseLeave={e => (e.currentTarget.style.background = DARK)}
-            >
-              Copy Passport Link
-            </button>
-            <a
-              href={profileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all text-center"
-              style={{ background: PAPER, color: DARK, border: `2px solid ${DARK}`, boxShadow: `2px 2px 0 ${DARK}` }}
-            >
-              View Public Profile
-            </a>
-          </div>
-
-          {/* Verification status */}
-          <section style={{ ...brutalCard, padding: '14px 18px' }}>
-            <div className="flex items-center justify-between pb-2.5 mb-2.5" style={{ borderBottom: `2px solid ${DARK}` }}>
-              <span className="text-xs font-black uppercase tracking-widest" style={{ color: DARK }}>Verification &amp; Status</span>
-              <span className="w-2 h-2 rounded-full" style={{ background: '#22c55e' }} />
-            </div>
-            <dl className="space-y-2">
-              {[
-                ['Membership', user.is_pro ? 'Pro Member' : 'Verified Member'],
-                ['Sector', (editForm.industry as string) || '—'],
-                ['Status', (editForm.current_employment_status as string) || '—'],
-                ['Open To', (editForm.open_to_opportunities as string) || '—'],
-              ].map(([label, val]) => (
-                <div key={label} className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid #e5e7eb' }}>
-                  <dt className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: '#9ca3af' }}>{label}</dt>
-                  <dd className="text-xs font-extrabold text-right max-w-[55%] overflow-hidden text-ellipsis whitespace-nowrap" style={{ color: DARK }}>{val}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
         </aside>
 
       </div>
