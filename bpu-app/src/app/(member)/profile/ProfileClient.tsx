@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { BPUUser, ACFProfile, WorkExperience, Education, Certification } from '@/lib/auth';
 import { BPUApi } from '@/lib/api';
 import PassportCard from './PassportCard';
@@ -180,6 +180,7 @@ export default function ProfileClient({ user }: Props) {
   const coverInputRef = React.useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const prevCompletionRef = useRef<number | null>(null);
   const [coverThemeIdx, setCoverThemeIdx] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -245,6 +246,8 @@ export default function ProfileClient({ user }: Props) {
   ]);
 
   const handleProfileSave = async () => {
+    const prevPct = prevCompletionRef.current ?? completionPercent;
+    prevCompletionRef.current = completionPercent;
     setSaving(true);
     setSaveMsg(null);
     try {
@@ -258,6 +261,9 @@ export default function ProfileClient({ user }: Props) {
       setProfile({ ...profile, ...editForm });
       setSaveMsg({ type: 'ok', text: 'Profile saved successfully.' });
       openToast('Profile saved & synced with Digital Passport!');
+      if (prevPct < 100 && completionPercent >= 100) {
+        fetch('/api/member/passport-unlocked', { method: 'POST' }).catch(() => {});
+      }
     } catch (err: unknown) {
       setSaveMsg({ type: 'err', text: err instanceof Error ? err.message : 'Could not save profile.' });
     } finally {

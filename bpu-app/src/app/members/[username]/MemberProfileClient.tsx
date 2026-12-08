@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import QRCode from '@/components/QRCode';
 import QRCodeLib from 'qrcode';
 import Link from 'next/link';
@@ -395,6 +395,27 @@ export default function MemberProfileClient({ member: initialMember, username, i
   const [connectNote, setConnectNote] = useState('');
   const [connectSubmitting, setConnectSubmitting] = useState(false);
 
+  const completionPercent = useMemo(() => {
+    const m = member;
+    if (!m) return 0;
+    let done = 0;
+    if (m.photo_url) done++;
+    if (m.first_name?.trim()) done++;
+    if (m.last_name?.trim()) done++;
+    if ((m as any).country_location?.trim()) done++;
+    if ((m as any).location_city?.trim() || m.location?.trim()) done++;
+    if (m.job_title?.trim()) done++;
+    if ((m as any).current_employer?.trim()) done++;
+    if (m.profile_headline?.trim()) done++;
+    if (m.linkedin_url?.trim()) done++;
+    if (m.industry?.trim()) done++;
+    if ((m as any).industryfield_of_expertise?.trim()) done++;
+    if ((m as any).years_of_experience?.trim()) done++;
+    if (m.skills?.length) done++;
+    if (m.bio?.trim()) done++;
+    return Math.round((done / 14) * 100);
+  }, [member]);
+
   useEffect(() => {
     if (initialMember) return;
     fetch(`/api/members/${encodeURIComponent(username)}`)
@@ -706,6 +727,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 )}
                 {isOwner && (
                   <>
+                    {completionPercent >= 100 ? (
                     <button
                       onClick={() => downloadPassport(m)}
                       className="px-5 py-2.5 rounded-xl text-white text-xs font-extrabold uppercase tracking-wider"
@@ -713,6 +735,16 @@ export default function MemberProfileClient({ member: initialMember, username, i
                     >
                       ↓ Passport
                     </button>
+                    ) : (
+                    <Link
+                      href="/profile"
+                      className="px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+                      style={{ background: '#e5e7eb', color: '#6b7280', border: `2px solid #d1d5db`, boxShadow: `2px 2px 0 #d1d5db`, cursor: 'not-allowed', pointerEvents: 'none', opacity: 0.6 }}
+                      title={`Complete your profile to unlock (${completionPercent}%)`}
+                    >
+                      🔒 Passport
+                    </Link>
+                    )}
                     <Link
                       href="/profile"
                       className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider"
@@ -1043,6 +1075,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 </svg>
               </button>
               {isOwner && (
+                completionPercent >= 100 ? (
                 <button
                   onClick={() => downloadPassport(m)}
                   className="mt-2 w-full py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider"
@@ -1050,6 +1083,16 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 >
                   ↓ Download Passport PNG
                 </button>
+                ) : (
+                <Link
+                  href="/profile"
+                  className="mt-2 w-full py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5"
+                  style={{ background: '#f3f4f6', color: '#9ca3af', border: `1px solid #d1d5db`, boxShadow: `2px 2px 0 #d1d5db` }}
+                  title="Complete your profile to unlock passport download"
+                >
+                  🔒 Complete profile to download ({completionPercent}%)
+                </Link>
+                )
               )}
             </section>
 
