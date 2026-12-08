@@ -2050,6 +2050,12 @@ class BPU_Headless_Connector {
             'permission_callback' => array( $this, 'check_jwt_bearer_auth' ),
         ) );
 
+        register_rest_route( $this->namespace, '/member/cover-photo', array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => array( $this, 'upload_member_cover_photo' ),
+            'permission_callback' => array( $this, 'check_jwt_bearer_auth' ),
+        ) );
+
         // Work history, education & certifications (JWT-authenticated)
         register_rest_route( $this->namespace, '/member/history', array(
             'methods'             => WP_REST_Server::CREATABLE,
@@ -5315,7 +5321,8 @@ Rules:
         $is_paired_mentor = in_array( 'mentor', $roles, true ); // Paired-specific role
 
         // Profile photo: custom upload first, then null (let front-end fall back to Gravatar)
-        $photo_url = get_user_meta( $user_id, '_bpu_photo_url', true ) ?: null;
+        $photo_url       = get_user_meta( $user_id, '_bpu_photo_url',       true ) ?: null;
+        $cover_photo_url = get_user_meta( $user_id, '_bpu_cover_photo_url', true ) ?: null;
 
         // Display name: prefer first+last, fall back to user_login
         $first = $get( 'first_name' ) ?: $user->first_name;
@@ -5331,6 +5338,7 @@ Rules:
             'user_login'              => $user->user_login,
             'display_name'            => $display_name,
             'photo_url'               => $photo_url,
+            'cover_photo_url'         => $cover_photo_url,
             // Passport
             'job_title'               => $get( 'job_title' ),
             'current_employer'        => $get( 'current_employer' ),
@@ -5561,6 +5569,57 @@ Rules:
         return new WP_REST_Response( array(
             'success'   => true,
             'photo_url' => $photo_url,
+        ), 200 );
+    }
+
+    public function upload_member_cover_photo( WP_REST_Request $request ) {
+        $payload = $this->verify_jwt_bearer( $request );
+        if ( ! $payload || empty( $payload['user_id'] ) ) {
+            return new WP_Error( 'sso_invalid_token', __( 'Invalid token.', 'bpu' ), array( 'status' => 401 ) );
+        }
+
+        $user_id = intval( $payload['user_id'] );
+        $files   = $request->get_file_params();
+
+        if ( empty( $files['cover_photo'] ) || $files['cover_photo']['error'] !== UPLOAD_ERR_OK ) {
+            return new WP_Error( 'bpu_no_cover_photo', __( 'No cover photo file received.', 'bpu' ), array( 'status' => 400 ) );
+        }
+
+        $file          = $files['cover_photo'];
+        $mime          = mime_content_type( $file['tmp_name'] );
+        $allowed_mimes = array( 'image/jpeg', 'image/png', 'image/webp' );
+
+        if ( ! in_array( $mime, $allowed_mimes, true ) ) {
+            return new WP_Error( 'bpu_invalid_cover_type', __( 'Cover photo must be a JPEG, PNG, or WebP.', 'bpu' ), array( 'status' => 400 ) );
+        }
+
+        if ( $file['size'] > 8 * 1024 * 1024 ) {
+            return new WP_Error( 'bpu_cover_too_large', __( 'Cover photo must be under 8 MB.', 'bpu' ), array( 'status' => 400 ) );
+        }
+
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+
+        $attachment_id = media_handle_sideload( $file, 0, sanitize_text_field( $user_id . '-cover-photo' ) );
+
+        if ( is_wp_error( $attachment_id ) ) {
+            return new WP_Error( 'bpu_cover_upload_failed', $attachment_id->get_error_message(), array( 'status' => 500 ) );
+        }
+
+        // Delete previous cover photo attachment
+        $old_id = get_user_meta( $user_id, '_bpu_cover_photo_attachment_id', true );
+        if ( $old_id && intval( $old_id ) !== $attachment_id ) {
+            wp_delete_attachment( intval( $old_id ), true );
+        }
+
+        $cover_url = wp_get_attachment_url( $attachment_id );
+        update_user_meta( $user_id, '_bpu_cover_photo_url',           $cover_url );
+        update_user_meta( $user_id, '_bpu_cover_photo_attachment_id', $attachment_id );
+
+        return new WP_REST_Response( array(
+            'success'         => true,
+            'cover_photo_url' => $cover_url,
         ), 200 );
     }
 
