@@ -255,17 +255,171 @@ export default function ProfileClient({ user }: Props) {
   // keep a live copy of the user object so PassportCard reflects unsaved edits
   const liveUser: BPUUser = { ...user, profile: { ...user.profile, ...editForm }, photo_url: photoUrl ?? undefined };
 
-  return (
-    <div className="wrap-sm fade-up" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+  const passportNo = `BPU-${String(user.id).slice(-4).padStart(4, '0')}`;
+  const heroName = [(editForm.first_name as string), (editForm.last_name as string)].filter(Boolean).join(' ') || user.display_name || 'Your Name';
+  const heroTitle = (editForm.job_title as string) || '';
+  const heroEmployer = (editForm.current_employer as string) || '';
+  const heroLocation = [(editForm.location_city as string), (editForm.country_location as string)].filter(Boolean).join(', ');
 
-      {/* Always visible: Digital Passport */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-base font-black">My Digital Passport</h2>
-          <span className="text-[11px] text-text-3">Shareable identity card</span>
+  const [heroCopied, setHeroCopied] = React.useState(false);
+  const profileUrl = `https://web.blackprofessionals.uk/members/${user.username}`;
+  const copyProfileLink = async () => {
+    await navigator.clipboard.writeText(profileUrl).catch(() => {});
+    setHeroCopied(true);
+    setTimeout(() => setHeroCopied(false), 2000);
+  };
+
+  return (
+    <div className="fade-up" style={{ maxWidth: '1380px', margin: '0 auto' }}>
+
+      {/* ── COMPACT IDENTITY HERO BANNER ── */}
+      <section
+        className="rounded-2xl overflow-hidden mb-5"
+        style={{ border: '2px solid #111317', boxShadow: '4px 4px 0 #111317', background: '#fff' }}
+      >
+        {/* Dark cover-photo strip */}
+        <div
+          onClick={() => coverInputRef.current?.click()}
+          onDragOver={e => { e.preventDefault(); setCoverDragOver(true); }}
+          onDragLeave={() => setCoverDragOver(false)}
+          onDrop={e => { e.preventDefault(); setCoverDragOver(false); const f = e.dataTransfer.files[0]; if (f) handleCoverUpload(f); }}
+          style={{
+            position: 'relative',
+            minHeight: 80,
+            cursor: 'pointer',
+            backgroundColor: '#111317',
+            backgroundImage: 'radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px)',
+            backgroundSize: '10px 10px',
+            outline: coverDragOver ? '2px dashed var(--brand)' : undefined,
+          }}
+        >
+          {coverUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={coverUrl} alt="Cover" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.6 }} />
+          )}
+          {coverUploading && (
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.5)' }}>
+              <svg className="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+            </div>
+          )}
+          <div style={{ position: 'relative', padding: '14px 20px 32px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ padding: '3px 8px', borderRadius: 5, background: 'var(--brand)', color: '#fff', fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', border: '1px solid rgba(0,0,0,0.3)' }}>
+                Official BPU UK Profile
+              </span>
+              <span style={{ color: 'rgba(255,255,255,0.65)', fontSize: 11, fontFamily: 'monospace', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'var(--hero-sub-display, none)' }}>
+                • Member Directory
+              </span>
+            </div>
+            {(editForm.open_to_opportunities === 'Yes' || editForm.open_to_opportunities === 'Passive') && (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '3px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.1)', color: '#fff', fontSize: 10, fontFamily: 'monospace' }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4ade80', animation: 'pulse 2s infinite' }} />
+                OPEN TO OPPORTUNITIES
+              </span>
+            )}
+            <span style={{ position: 'absolute', bottom: 6, right: 10, color: 'rgba(255,255,255,0.35)', fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              {coverUrl ? 'Click to change cover' : 'Click or drag to add cover photo'}
+            </span>
+          </div>
         </div>
-        <PassportCard user={liveUser} />
-      </div>
+
+        {/* Lower white content area */}
+        <div style={{ padding: '0 20px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
+          {/* Avatar + name block */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 14, marginTop: -40 }}>
+            {/* Profile photo — click to upload */}
+            <div
+              onClick={() => photoInputRef.current?.click()}
+              title="Click to change photo"
+              style={{ position: 'relative', width: 88, height: 88, borderRadius: 14, border: '3px solid #111317', overflow: 'hidden', background: '#111317', cursor: 'pointer', flexShrink: 0 }}
+            >
+              {photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photoUrl} alt={heroName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 900, color: '#fff' }}>
+                  {(heroName[0] ?? '?').toUpperCase()}
+                </div>
+              )}
+              {photoUploading ? (
+                <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg className="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+                </div>
+              ) : (
+                <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.15s' }}
+                  onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
+                  onMouseLeave={e => (e.currentTarget.style.opacity = '0')}
+                >
+                  <span style={{ color: '#fff', fontSize: 10, fontWeight: 700, textAlign: 'center', lineHeight: 1.3 }}>Change<br/>Photo</span>
+                </div>
+              )}
+              {/* Verified badge */}
+              <span style={{ position: 'absolute', bottom: 5, right: 5, width: 18, height: 18, borderRadius: '50%', background: '#16a34a', border: '2px solid #111317', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 9, fontWeight: 900 }}>✓</span>
+            </div>
+
+            {/* Name + title */}
+            <div style={{ paddingBottom: 2, minWidth: 0 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.02em', textTransform: 'uppercase', color: '#111317', lineHeight: 1 }}>
+                  {heroName}
+                </h1>
+                <span style={{ padding: '2px 7px', borderRadius: 5, background: '#dcfce7', color: '#166534', border: '1px solid rgba(22,101,52,0.25)', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  ✓ BPU Verified
+                </span>
+              </div>
+              {(heroTitle || heroEmployer) && (
+                <p style={{ marginTop: 4, fontSize: 12, fontWeight: 700, color: '#374151' }}>
+                  {heroTitle}{heroEmployer ? <span style={{ color: '#6b7280' }}> · {heroEmployer}</span> : null}
+                </p>
+              )}
+              {heroLocation && (
+                <p style={{ marginTop: 2, fontSize: 11, color: '#6b7280', display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'monospace' }}>
+                  <svg style={{ width: 12, height: 12, color: 'var(--brand)', flexShrink: 0 }} fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd"/></svg>
+                  {heroLocation}
+                </p>
+              )}
+              {photoMsg && <div style={{ marginTop: 4, fontSize: 11, fontWeight: 700, color: photoMsg.type === 'ok' ? '#16a34a' : '#dc2626' }}>{photoMsg.text}</div>}
+              {coverMsg && <div style={{ marginTop: 2, fontSize: 11, fontWeight: 700, color: coverMsg.type === 'ok' ? '#16a34a' : '#dc2626' }}>{coverMsg.text}</div>}
+            </div>
+          </div>
+
+          {/* Stat strip + CTA */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+            {/* Horizontal stat strip */}
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${(editForm.years_of_experience as string) ? 3 : 2}, 1fr)`, border: '2px solid #111317', borderRadius: 10, overflow: 'hidden', background: '#f7f7f5', textAlign: 'center' }}>
+              {(editForm.years_of_experience as string) && (
+                <div style={{ padding: '5px 12px', borderRight: '2px solid #111317' }}>
+                  <div style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#9ca3af' }}>Exp</div>
+                  <div style={{ fontSize: 12, fontWeight: 900, fontFamily: 'monospace', color: 'var(--brand)' }}>{(editForm.years_of_experience as string)} YRS</div>
+                </div>
+              )}
+              <div style={{ padding: '5px 12px', borderRight: '2px solid #111317' }}>
+                <div style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#9ca3af' }}>Sector</div>
+                <div style={{ fontSize: 10, fontWeight: 900, fontFamily: 'monospace', color: '#111317', maxWidth: 70, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(editForm.industry as string) || '—'}</div>
+              </div>
+              <div style={{ padding: '5px 12px' }}>
+                <div style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#9ca3af' }}>ID</div>
+                <div style={{ fontSize: 12, fontWeight: 900, fontFamily: 'monospace', color: 'var(--brand)' }}>{passportNo}</div>
+              </div>
+            </div>
+
+            {/* Share CTA */}
+            <button
+              onClick={copyProfileLink}
+              style={{ padding: '8px 16px', borderRadius: 10, background: heroCopied ? '#111317' : '#fff', color: heroCopied ? '#fff' : '#111317', border: '2px solid #111317', boxShadow: '2px 2px 0 #111317', fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all 0.12s' }}
+            >
+              <svg style={{ width: 13, height: 13 }} fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              {heroCopied ? 'Copied!' : 'Share'}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2-COLUMN GRID: forms left, passport right ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
+
+        {/* LEFT: edit forms */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
 
       {/* Always visible: CV upload */}
       <InlineCVUpload cvUrl={user.cv_url} cvParsedAt={cvParsedAt} onParsed={() => window.location.reload()} />
@@ -717,6 +871,51 @@ export default function ProfileClient({ user }: Props) {
           <p className="text-sm text-text-2">Add a phone number above to enable SMS notifications.</p>
         )}
       </Accordion>
+
+        </div>{/* end LEFT column */}
+
+        {/* RIGHT: sticky passport sidebar */}
+        <aside className="hidden lg:flex flex-col gap-5" style={{ position: 'sticky', top: '4.5rem' }}>
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-xs font-black uppercase tracking-widest" style={{ color: '#111317' }}>My Digital Passport</h2>
+              <span className="text-[11px] text-text-3">Shareable identity card</span>
+            </div>
+            <PassportCard user={liveUser} />
+          </div>
+
+          {/* Quick verification summary */}
+          <div className="card card-p" style={{ fontSize: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10, marginBottom: 10, borderBottom: '2px solid #111317' }}>
+              <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#111317' }}>Verification & Status</span>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
+            </div>
+            <dl style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {[
+                ['Membership', user.is_pro ? 'Pro Member' : 'Verified Member'],
+                ['Sector', (editForm.industry as string) || '—'],
+                ['Status', (editForm.current_employment_status as string) || '—'],
+                ['Open To', (editForm.open_to_opportunities as string) || '—'],
+              ].map(([label, val]) => (
+                <div key={label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 7, borderBottom: '1px solid var(--border)' }}>
+                  <dt style={{ fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#9ca3af' }}>{label}</dt>
+                  <dd style={{ fontWeight: 800, color: '#111317', maxWidth: 130, textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{val}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </aside>
+
+      </div>{/* end 2-col grid */}
+
+      {/* Mobile-only passport (below forms) */}
+      <div className="lg:hidden mt-4">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-xs font-black uppercase tracking-widest" style={{ color: '#111317' }}>My Digital Passport</h2>
+          <span className="text-[11px] text-text-3">Shareable identity card</span>
+        </div>
+        <PassportCard user={liveUser} />
+      </div>
 
     </div>
   );
