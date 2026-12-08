@@ -3,7 +3,6 @@
 import React, { useRef } from 'react';
 import { BPUUser } from '@/lib/auth';
 import QRCode from '@/components/QRCode';
-import { profileCompletion } from '@/lib/profileCompleteness';
 
 interface Props {
   user: BPUUser;
@@ -35,8 +34,6 @@ export default function PassportCard({ user }: Props) {
   const p = user.profile;
   const t = THEMES[theme];
   const status = derivePassportStatus(user);
-  const { score, missing } = profileCompletion(user);
-
   const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || user.display_name || 'Your Name';
   const title = p.job_title || 'Add your job title';
   const employer = p.current_employer ? `at ${p.current_employer}` : '';
@@ -65,31 +62,6 @@ export default function PassportCard({ user }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* Completion bar */}
-      <div className="card card-p space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-text-3">Passport Completion</p>
-            <p className="text-sm font-semibold mt-0.5">{score}% complete</p>
-          </div>
-          <span className={`text-xs font-bold px-2 py-1 rounded ${score === 100 ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
-            {score === 100 ? 'Ready to share' : `${missing.length} field${missing.length !== 1 ? 's' : ''} missing`}
-          </span>
-        </div>
-        <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{ width: `${score}%`, background: score === 100 ? '#16a34a' : ACCENT }}
-          />
-        </div>
-        {missing.length > 0 && (
-          <p className="text-xs text-text-3">
-            Missing: <span className="font-semibold text-text-2">{missing.slice(0, 3).join(', ')}{missing.length > 3 ? ` +${missing.length - 3} more` : ''}</span>
-            <span className="ml-1">— fill in the form below.</span>
-          </p>
-        )}
-      </div>
-
       {/* Passport card render */}
       <div
         ref={cardRef}
