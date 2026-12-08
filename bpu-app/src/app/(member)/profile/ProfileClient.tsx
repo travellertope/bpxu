@@ -213,16 +213,36 @@ export default function ProfileClient({ user }: Props) {
   /* ── completion meter ── */
   const { missingFields, completionPercent } = useMemo(() => {
     const missing: string[] = [];
+    // Identity
     if (!user.photo_url) missing.push('Profile photo');
+    if (!(editForm.first_name as string)?.trim()) missing.push('First name');
+    if (!(editForm.last_name as string)?.trim()) missing.push('Last name');
+    // Location
+    if (!(editForm.country_location as string)?.trim()) missing.push('Country');
+    if (!(editForm.location_city as string)?.trim()) missing.push('City');
+    // Professional
     if (!(editForm.job_title as string)?.trim()) missing.push('Job title');
     if (!(editForm.current_employer as string)?.trim()) missing.push('Current employer');
-    if (!(editForm.linkedin_url as string)?.trim()) missing.push('LinkedIn URL');
     if (!(editForm.profile_headline as string)?.trim()) missing.push('Professional headline');
+    if (!(editForm.linkedin_url as string)?.trim()) missing.push('LinkedIn URL');
+    // Career
+    if (!(editForm.industry as string)?.trim()) missing.push('Industry');
+    if (!(editForm.industryfield_of_expertise as string)?.trim()) missing.push('Field of expertise');
+    if (!(editForm.years_of_experience as string)?.trim()) missing.push('Years of experience');
+    if (!(editForm.skills_separate as string)?.trim()) missing.push('Skills');
+    // Bio
     if (!(editForm.user_bio as string)?.trim()) missing.push('Professional bio');
-    const total = 6;
+    const total = 14;
     const pct = Math.round(((total - missing.length) / total) * 100);
     return { missingFields: missing, completionPercent: pct };
-  }, [user.photo_url, editForm.job_title, editForm.current_employer, editForm.linkedin_url, editForm.profile_headline, editForm.user_bio]);
+  }, [
+    user.photo_url,
+    editForm.first_name, editForm.last_name,
+    editForm.country_location, editForm.location_city,
+    editForm.job_title, editForm.current_employer, editForm.profile_headline, editForm.linkedin_url,
+    editForm.industry, editForm.industryfield_of_expertise, editForm.years_of_experience, editForm.skills_separate,
+    editForm.user_bio,
+  ]);
 
   const handleProfileSave = async () => {
     setSaving(true);
@@ -1128,7 +1148,7 @@ export default function ProfileClient({ user }: Props) {
           </section>
 
           {/* PassportCard */}
-          <PassportCard user={liveUser} />
+          <PassportCard user={liveUser} completionPercent={completionPercent} missingFields={missingFields} />
 
           {/* Quick actions */}
           <div className="grid grid-cols-2 gap-2.5">
@@ -1182,7 +1202,7 @@ export default function ProfileClient({ user }: Props) {
           <h2 className="text-xs font-black uppercase tracking-widest" style={{ color: DARK }}>My Digital Passport</h2>
           <span className="text-[11px]" style={{ color: '#9ca3af' }}>Shareable identity card</span>
         </div>
-        <PassportCard user={liveUser} />
+        <PassportCard user={liveUser} completionPercent={completionPercent} missingFields={missingFields} />
         <button
           onClick={copyProfileLink}
           className="py-3 px-4 rounded-xl text-white text-xs font-black uppercase tracking-wider"
