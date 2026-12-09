@@ -330,20 +330,46 @@ export class BPUApi {
     }
 
     static async getEventById(id: number): Promise<EventItem | null> {
+        // 1. Try custom BPU single-event endpoint (requires updated plugin)
         try {
-            // Try single-event endpoint first
             const res = await fetch(
                 `${WP_BACKEND_URL}/wp-json/bpu/v1/events/${id}`,
                 { cache: 'no-store' }
             );
             if (res.ok) {
                 const data = await res.json();
-                // WordPress may wrap in { event: {...} } or return the object directly
                 const ev = data.event ?? data;
                 if (ev && (ev.id || ev.title)) return ev as EventItem;
             }
-        } catch { /* fall through to list scan */ }
-        // Fallback: scan the full list (compare as strings to handle WP returning numeric ids as strings)
+        } catch { /* fall through */ }
+
+        // 2. Try The Events Calendar native REST API (built-in, works for past events)
+        try {
+            const res = await fetch(
+                `${WP_BACKEND_URL}/wp-json/tribe/events/v1/events/${id}`,
+                { cache: 'no-store' }
+            );
+            if (res.ok) {
+                const d = await res.json();
+                if (d && d.id) {
+                    return {
+                        id: d.id,
+                        title: d.title ?? '',
+                        description: (d.description ?? '').replace(/<[^>]+>/g, '').trim(),
+                        start_date: d.start_date ?? '',
+                        end_date: d.end_date ?? '',
+                        venue: d.venue?.venue ?? '',
+                        cost: d.cost ?? 'Free',
+                        url: d.url ?? '',
+                        image: d.image?.url ?? '',
+                        is_virtual: d.is_virtual ?? false,
+                        register_url: d.url ?? '',
+                    };
+                }
+            }
+        } catch { /* fall through */ }
+
+        // 3. Last resort: scan upcoming list (won't find past events)
         try {
             const events = await BPUApi.getEvents(100);
             return events.find(e => String(e.id) === String(id)) ?? null;
