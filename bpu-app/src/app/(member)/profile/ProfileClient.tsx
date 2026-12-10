@@ -919,10 +919,9 @@ export default function ProfileClient({ user }: Props) {
                 </div>
               </Accordion>
 
-              {/* Bio — full width */}
+              {/* Bio */}
               <Accordion
                 label="Bio"
-                fullWidth
                 badge={profile.user_bio ? <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold" style={{ background: '#dcfce7', color: '#166534' }}>Added</span> : undefined}
               >
                 <div>
