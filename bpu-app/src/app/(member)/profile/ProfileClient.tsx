@@ -215,7 +215,7 @@ export default function ProfileClient({ user }: Props) {
   const { missingFields, completionPercent } = useMemo(() => {
     const missing: string[] = [];
     // Identity
-    if (!user.photo_url) missing.push('Profile photo');
+    if (!photoUrl) missing.push('Profile photo');
     if (!(editForm.first_name as string)?.trim()) missing.push('First name');
     if (!(editForm.last_name as string)?.trim()) missing.push('Last name');
     // Location
@@ -237,7 +237,7 @@ export default function ProfileClient({ user }: Props) {
     const pct = Math.round(((total - missing.length) / total) * 100);
     return { missingFields: missing, completionPercent: pct };
   }, [
-    user.photo_url,
+    photoUrl,
     editForm.first_name, editForm.last_name,
     editForm.country_location, editForm.location_city,
     editForm.job_title, editForm.current_employer, editForm.profile_headline, editForm.linkedin_url,
@@ -714,6 +714,73 @@ export default function ProfileClient({ user }: Props) {
                 </div>
               </Accordion>
 
+              {/* Career */}
+              <Accordion label="Career" hint={profile.industryfield_of_expertise || undefined}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className={FL} style={{ color: '#6b7280' }}>Employment status</label>
+                    <select className={F} style={fstyle} value={(editForm.current_employment_status as string) || ''} onChange={e => setEditForm(f => ({ ...f, current_employment_status: e.target.value }))}>
+                      <option value="">Select…</option>
+                      {['Employed Full-Time','Employed Part-Time','Self-employed','Not employed but looking for work','Not employed and not looking for work','Retired','Student','Prefer Not to Answer'].map(o => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={FL} style={{ color: '#6b7280' }}>Industry</label>
+                    <select className={F} style={fstyle} value={(editForm.industry as string) || ''} onChange={e => setEditForm(f => ({ ...f, industry: e.target.value }))}>
+                      <option value="">Select…</option>
+                      {['Accounting','Administration & Office Support','Advertising, Arts & Media','Banking & Financial Services','Call Centre & Customer Service','Community Services & Development','Construction','Consulting & Strategy','Education & Training','Engineering','Farming, Animals & Conservation','Government & Defence','Healthcare & Medical','Hospitality & Tourism','Human Resources & Recruitment','Information & Communication Technology','Insurance & Superannuation','Legal','Manufacturing, Transport & Logistics','Marketing & Communications','Mining, Resources & Energy','Real Estate & Property','Retail & Consumer Products','Sales','Science & Technology','Self Employment','Sport & Recreation','Trades & Services','Other'].map(o => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={FL} style={{ color: '#6b7280' }}>Field of expertise</label>
+                    <select className={F} style={fstyle} value={(editForm.industryfield_of_expertise as string) || ''} onChange={e => setEditForm(f => ({ ...f, industryfield_of_expertise: e.target.value }))}>
+                      <option value="">Select…</option>
+                      {['Accounting & Finance','Administration','Arts & Design','Business Development','Consulting','Customer Service','Data & Analytics','Education','Engineering','Healthcare','HR & Recruitment','IT & Software','Law & Legal Services','Logistics & Supply Chain','Management','Marketing & Communications','Media & Journalism','Operations','Policy & Government','Project Management','Property & Real Estate','Research & Science','Sales','Social Work & Community','Sport & Fitness','Other'].map(o => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={FL} style={{ color: '#6b7280' }}>Years of experience</label>
+                    <select className={F} style={fstyle} value={(editForm.years_of_experience as string) || ''} onChange={e => setEditForm(f => ({ ...f, years_of_experience: e.target.value }))}>
+                      <option value="">Select…</option>
+                      {[...Array.from({ length: 40 }, (_, i) => String(i + 1)), '40+'].map(o => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  </div>
+                  {editForm.industryfield_of_expertise === 'Other' && (
+                    <div className="sm:col-span-2">
+                      <label className={FL} style={{ color: '#6b7280' }}>Specify field</label>
+                      <input className={F} style={fstyle} placeholder="Your field…" value={(editForm.expertise_not_listed as string) || ''} onChange={e => setEditForm(f => ({ ...f, expertise_not_listed: e.target.value }))} />
+                    </div>
+                  )}
+                  <div className="sm:col-span-2">
+                    <label className={FL} style={{ color: '#6b7280' }}>Skills (comma-separated)</label>
+                    <input className={F} style={fstyle} placeholder="e.g. React, Product Strategy, SQL" value={(editForm.skills_separate as string) || ''} onChange={e => setEditForm(f => ({ ...f, skills_separate: e.target.value }))} />
+                  </div>
+                </div>
+                <div className="flex justify-end pt-3 mt-1" style={{ borderTop: '1px solid #e5e7eb' }}>
+                  <button onClick={handleProfileSave} disabled={saving} style={btnSave}>{saving ? 'Saving…' : 'Save changes'}</button>
+                </div>
+              </Accordion>
+
+              {/* Bio */}
+              <Accordion
+                label="Bio"
+                badge={profile.user_bio ? <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold" style={{ background: '#dcfce7', color: '#166534' }}>Added</span> : undefined}
+              >
+                <div>
+                  <label className={FL} style={{ color: '#6b7280' }}>Professional biography</label>
+                  <textarea
+                    className={F}
+                    style={{ ...fstyle, minHeight: 80, resize: 'vertical' }}
+                    placeholder="Write a short professional bio…"
+                    value={(editForm.user_bio as string) || ''}
+                    onChange={e => setEditForm(f => ({ ...f, user_bio: e.target.value }))}
+                  />
+                </div>
+                <div className="flex justify-end pt-3 mt-1" style={{ borderTop: '1px solid #e5e7eb' }}>
+                  <button onClick={handleProfileSave} disabled={saving} style={btnSave}>{saving ? 'Saving…' : 'Save changes'}</button>
+                </div>
+              </Accordion>
+
               {/* Passport Details — accent border, default open */}
               <Accordion
                 label="Passport Details"
@@ -730,68 +797,57 @@ export default function ProfileClient({ user }: Props) {
 
                 {/* Profile + cover photos */}
                 <div className="mb-3">
-                  <label className={FL} style={{ color: '#6b7280' }}>Profile photo</label>
-                  <div className="flex items-start gap-3 flex-wrap">
-                    <div
-                      className="relative flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden cursor-pointer group"
-                      style={{ border: `2px solid ${DARK}`, background: DARK }}
-                      onClick={() => photoInputRef.current?.click()}
-                    >
-                      {photoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={photoUrl} alt="Profile" className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-2xl font-black text-white select-none">{(user.display_name?.[0] ?? '?').toUpperCase()}</div>
-                      )}
-                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span className="text-white text-[10px] font-bold text-center leading-tight px-1">Change<br/>Photo</span>
-                      </div>
-                      {photoUploading && (
-                        <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                          <svg className="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+                  <div className="flex items-start gap-3 flex-wrap mb-1">
+                    <div>
+                      <label className={FL} style={{ color: '#6b7280' }}>Profile photo</label>
+                      <div
+                        className="relative flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden cursor-pointer group"
+                        style={{ border: `2px solid ${DARK}`, background: DARK }}
+                        onClick={() => photoInputRef.current?.click()}
+                      >
+                        {photoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={photoUrl} alt="Profile" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-2xl font-black text-white select-none">{(user.display_name?.[0] ?? '?').toUpperCase()}</div>
+                        )}
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <span className="text-white text-[10px] font-bold text-center leading-tight px-1">Change<br/>Photo</span>
                         </div>
-                      )}
-                    </div>
-                    <div
-                      className={`flex-1 min-w-[140px] border-2 border-dashed rounded-xl p-3 flex flex-col items-center justify-center gap-1 cursor-pointer text-center transition-colors ${photoDragOver ? 'bg-orange-50' : 'bg-white hover:bg-neutral-50'}`}
-                      style={{ borderColor: photoDragOver ? TERRA : '#d1d5db' }}
-                      onClick={() => photoInputRef.current?.click()}
-                      onDragOver={e => { e.preventDefault(); setPhotoDragOver(true); }}
-                      onDragLeave={() => setPhotoDragOver(false)}
-                      onDrop={e => { e.preventDefault(); setPhotoDragOver(false); const f = e.dataTransfer.files[0]; if (f) handlePhotoUpload(f); }}
-                    >
-                      <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ color: '#9ca3af' }}><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                      <p className="text-[10px] font-bold" style={{ color: '#9ca3af' }}>{photoUploading ? 'Uploading…' : 'Drop or click to browse'}</p>
-                      <p className="text-[10px]" style={{ color: '#9ca3af' }}>JPEG, PNG, WebP · max 5 MB</p>
-                    </div>
-                  </div>
-                  {photoMsg && <div className={`mt-1.5 text-[10px] font-bold ${photoMsg.type === 'ok' ? 'text-green-700' : 'text-red-600'}`}>{photoMsg.text}</div>}
-                </div>
-
-                <div className="mb-3">
-                  <label className={FL} style={{ color: '#6b7280' }}>Cover photo</label>
-                  <div
-                    className={`relative w-full rounded-xl overflow-hidden border-2 border-dashed cursor-pointer transition-colors ${coverDragOver ? 'bg-orange-50' : 'bg-white hover:bg-neutral-50'}`}
-                    style={{ aspectRatio: '4/1', minHeight: 60, borderColor: coverDragOver ? TERRA : '#d1d5db' }}
-                    onClick={() => coverInputRef.current?.click()}
-                    onDragOver={e => { e.preventDefault(); setCoverDragOver(true); }}
-                    onDragLeave={() => setCoverDragOver(false)}
-                    onDrop={e => { e.preventDefault(); setCoverDragOver(false); const f = e.dataTransfer.files[0]; if (f) handleCoverUpload(f); }}
-                  >
-                    {coverUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={coverUrl} alt="Cover" className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center p-3" style={{ background: DARK }}>
-                        <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                        <p className="text-[10px] font-bold text-neutral-500">Drop cover photo or click to browse</p>
-                        <p className="text-[9px] text-neutral-600">JPEG, PNG, WebP · max 8 MB · 1200×300</p>
+                        {photoUploading && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                            <svg className="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+                          </div>
+                        )}
                       </div>
-                    )}
-                    {coverUrl && <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"><span className="text-white text-xs font-bold">Change Cover Photo</span></div>}
-                    {coverUploading && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><svg className="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg></div>}
+                      {photoMsg && <div className={`mt-1 text-[10px] font-bold ${photoMsg.type === 'ok' ? 'text-green-700' : 'text-red-600'}`}>{photoMsg.text}</div>}
+                    </div>
+                    <div className="flex-1 min-w-[140px]">
+                      <label className={FL} style={{ color: '#6b7280' }}>Cover photo</label>
+                      <div
+                        className={`relative w-full rounded-xl overflow-hidden border-2 border-dashed cursor-pointer transition-colors ${coverDragOver ? 'bg-orange-50' : 'bg-white hover:bg-neutral-50'}`}
+                        style={{ height: 80, borderColor: coverDragOver ? TERRA : '#d1d5db' }}
+                        onClick={() => coverInputRef.current?.click()}
+                        onDragOver={e => { e.preventDefault(); setCoverDragOver(true); }}
+                        onDragLeave={() => setCoverDragOver(false)}
+                        onDrop={e => { e.preventDefault(); setCoverDragOver(false); const f = e.dataTransfer.files[0]; if (f) handleCoverUpload(f); }}
+                      >
+                        {coverUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={coverUrl} alt="Cover" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center p-2" style={{ background: DARK }}>
+                            <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            <p className="text-[10px] font-bold text-neutral-500">Cover photo</p>
+                            <p className="text-[9px] text-neutral-600">1200×300 · max 8 MB</p>
+                          </div>
+                        )}
+                        {coverUrl && <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"><span className="text-white text-xs font-bold">Change Cover</span></div>}
+                        {coverUploading && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><svg className="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg></div>}
+                      </div>
+                      {coverMsg && <div className={`mt-1 text-[10px] font-bold ${coverMsg.type === 'ok' ? 'text-green-700' : 'text-red-600'}`}>{coverMsg.text}</div>}
+                    </div>
                   </div>
-                  {coverMsg && <div className={`mt-1.5 text-[10px] font-bold ${coverMsg.type === 'ok' ? 'text-green-700' : 'text-red-600'}`}>{coverMsg.text}</div>}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -872,72 +928,6 @@ export default function ProfileClient({ user }: Props) {
                 </div>
               </Accordion>
 
-              {/* Career */}
-              <Accordion label="Career" hint={profile.industryfield_of_expertise || undefined}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className={FL} style={{ color: '#6b7280' }}>Employment status</label>
-                    <select className={F} style={fstyle} value={(editForm.current_employment_status as string) || ''} onChange={e => setEditForm(f => ({ ...f, current_employment_status: e.target.value }))}>
-                      <option value="">Select…</option>
-                      {['Employed Full-Time','Employed Part-Time','Self-employed','Not employed but looking for work','Not employed and not looking for work','Retired','Student','Prefer Not to Answer'].map(o => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className={FL} style={{ color: '#6b7280' }}>Industry</label>
-                    <select className={F} style={fstyle} value={(editForm.industry as string) || ''} onChange={e => setEditForm(f => ({ ...f, industry: e.target.value }))}>
-                      <option value="">Select…</option>
-                      {['Accounting','Administration & Office Support','Advertising, Arts & Media','Banking & Financial Services','Call Centre & Customer Service','Community Services & Development','Construction','Consulting & Strategy','Education & Training','Engineering','Farming, Animals & Conservation','Government & Defence','Healthcare & Medical','Hospitality & Tourism','Human Resources & Recruitment','Information & Communication Technology','Insurance & Superannuation','Legal','Manufacturing, Transport & Logistics','Marketing & Communications','Mining, Resources & Energy','Real Estate & Property','Retail & Consumer Products','Sales','Science & Technology','Self Employment','Sport & Recreation','Trades & Services','Other'].map(o => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className={FL} style={{ color: '#6b7280' }}>Field of expertise</label>
-                    <select className={F} style={fstyle} value={(editForm.industryfield_of_expertise as string) || ''} onChange={e => setEditForm(f => ({ ...f, industryfield_of_expertise: e.target.value }))}>
-                      <option value="">Select…</option>
-                      {['Accounting & Finance','Administration','Arts & Design','Business Development','Consulting','Customer Service','Data & Analytics','Education','Engineering','Healthcare','HR & Recruitment','IT & Software','Law & Legal Services','Logistics & Supply Chain','Management','Marketing & Communications','Media & Journalism','Operations','Policy & Government','Project Management','Property & Real Estate','Research & Science','Sales','Social Work & Community','Sport & Fitness','Other'].map(o => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className={FL} style={{ color: '#6b7280' }}>Years of experience</label>
-                    <select className={F} style={fstyle} value={(editForm.years_of_experience as string) || ''} onChange={e => setEditForm(f => ({ ...f, years_of_experience: e.target.value }))}>
-                      <option value="">Select…</option>
-                      {[...Array.from({ length: 40 }, (_, i) => String(i + 1)), '40+'].map(o => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  </div>
-                  {editForm.industryfield_of_expertise === 'Other' && (
-                    <div className="sm:col-span-2">
-                      <label className={FL} style={{ color: '#6b7280' }}>Specify field</label>
-                      <input className={F} style={fstyle} placeholder="Your field…" value={(editForm.expertise_not_listed as string) || ''} onChange={e => setEditForm(f => ({ ...f, expertise_not_listed: e.target.value }))} />
-                    </div>
-                  )}
-                  <div className="sm:col-span-2">
-                    <label className={FL} style={{ color: '#6b7280' }}>Skills (comma-separated)</label>
-                    <input className={F} style={fstyle} placeholder="e.g. React, Product Strategy, SQL" value={(editForm.skills_separate as string) || ''} onChange={e => setEditForm(f => ({ ...f, skills_separate: e.target.value }))} />
-                  </div>
-                </div>
-                <div className="flex justify-end pt-3 mt-1" style={{ borderTop: '1px solid #e5e7eb' }}>
-                  <button onClick={handleProfileSave} disabled={saving} style={btnSave}>{saving ? 'Saving…' : 'Save changes'}</button>
-                </div>
-              </Accordion>
-
-              {/* Bio */}
-              <Accordion
-                label="Bio"
-                badge={profile.user_bio ? <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold" style={{ background: '#dcfce7', color: '#166534' }}>Added</span> : undefined}
-              >
-                <div>
-                  <label className={FL} style={{ color: '#6b7280' }}>Professional biography</label>
-                  <textarea
-                    className={F}
-                    style={{ ...fstyle, minHeight: 80, resize: 'vertical' }}
-                    placeholder="Write a short professional bio…"
-                    value={(editForm.user_bio as string) || ''}
-                    onChange={e => setEditForm(f => ({ ...f, user_bio: e.target.value }))}
-                  />
-                </div>
-                <div className="flex justify-end pt-3 mt-1" style={{ borderTop: '1px solid #e5e7eb' }}>
-                  <button onClick={handleProfileSave} disabled={saving} style={btnSave}>{saving ? 'Saving…' : 'Save changes'}</button>
-                </div>
-              </Accordion>
             </div>
           </div>
 
