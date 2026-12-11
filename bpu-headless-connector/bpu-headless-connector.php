@@ -6278,13 +6278,13 @@ Rules:
             $user_args['search_columns'] = array( 'display_name', 'user_login', 'user_email' );
         }
 
-        // If filtering by industry via ACF meta
+        // If filtering by industry via ACF meta — use LIKE for partial/accent-safe matching
         if ( ! empty( $industry ) ) {
             $user_args['meta_query'] = array(
                 array(
                     'key'     => 'industry',
                     'value'   => $industry,
-                    'compare' => '=',
+                    'compare' => 'LIKE',
                 ),
             );
         }
