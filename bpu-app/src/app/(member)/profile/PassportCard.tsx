@@ -167,24 +167,21 @@ export async function exportPortraitPassportPng(
   ctx.strokeStyle = '#171717';
   ctx.stroke();
 
-  // Brand logo block (top-left)
-  roundRect(pad, pad, 50, 50, 10);
-  ctx.fillStyle = '#1B3664';
-  ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#171717';
-  ctx.stroke();
-
-  // Draw real BPU logo (inverted white) inside the blue box
+  // Brand logo (top-left) — full logo image, no text overlay
+  const logoBoxH = 48;
+  const logoBoxW = 160;
   await new Promise<void>((resolve) => {
     const logoImg = new Image();
     logoImg.onload = () => {
       ctx.save();
-      roundRect(pad, pad, 50, 50, 10);
+      roundRect(pad, pad, logoBoxW, logoBoxH, 10);
       ctx.clip();
-      const lPad = 8;
-      ctx.filter = 'brightness(0) invert(1)';
-      ctx.drawImage(logoImg, pad + lPad, pad + lPad, 50 - lPad * 2, 50 - lPad * 2);
+      if (themeKey !== 'heritageCream') {
+        ctx.filter = 'brightness(0) invert(1)';
+      }
+      // maintain aspect ratio, fit inside box with padding
+      const lPad = 6;
+      ctx.drawImage(logoImg, pad + lPad, pad + lPad, logoBoxW - lPad * 2, logoBoxH - lPad * 2);
       ctx.filter = 'none';
       ctx.restore();
       resolve();
@@ -192,13 +189,6 @@ export async function exportPortraitPassportPng(
     logoImg.onerror = () => resolve();
     logoImg.src = '/images/bpu-logo.png';
   });
-
-  ctx.fillStyle = theme.canvasText;
-  ctx.font = '800 13px Inter, sans-serif';
-  ctx.fillText('BLACK PROFESSIONALS', pad + 62, pad + 21);
-  ctx.fillStyle = theme.canvasAccent;
-  ctx.font = '800 12px Inter, sans-serif';
-  ctx.fillText('UNITED KINGDOM', pad + 62, pad + 40);
 
   // Passport ID pill (top-right)
   const idBoxW = 138;
@@ -234,9 +224,10 @@ export async function exportPortraitPassportPng(
   ctx.stroke();
 
   if (data.avatarUrl) {
+    // Proxy through Next.js to avoid canvas CORS taint
+    const proxiedUrl = `/api/proxy-image?url=${encodeURIComponent(data.avatarUrl)}`;
     await new Promise<void>((resolve) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
       img.onload = () => {
         ctx.save();
         roundRect(photoX, photoY, photoW, photoH, 20);
@@ -246,7 +237,7 @@ export async function exportPortraitPassportPng(
         resolve();
       };
       img.onerror = () => resolve();
-      img.src = data.avatarUrl!;
+      img.src = proxiedUrl;
     });
   } else {
     ctx.fillStyle = '#171717';
@@ -416,16 +407,14 @@ export default function PassportCard({ user, completionPercent, missingFields }:
         >
           {/* Header */}
           <div className={`flex items-center justify-between gap-2 pb-3.5 mb-5 border-b-2 ${t.borderDivider}`}>
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded bg-[#1B3664] flex items-center justify-center border border-[#171717] overflow-hidden p-0.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/bpu-logo.png" alt="BPU" className="w-full h-full object-contain" style={{ filter: 'brightness(0) invert(1)' }} />
-              </div>
-              <div className="leading-none">
-                <div className="text-[9px] font-extrabold uppercase">Black</div>
-                <div className="text-[9px] font-extrabold uppercase">Professionals</div>
-                <div className={`text-[8px] font-bold uppercase ${t.accentText}`}>United Kingdom</div>
-              </div>
+            <div className="flex items-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/bpu-logo.png"
+                alt="Black Professionals UK"
+                className="h-9 w-auto object-contain"
+                style={{ filter: themeKey === 'heritageCream' ? 'none' : 'brightness(0) invert(1)' }}
+              />
             </div>
             <span className={`px-2.5 py-1 rounded ${t.badgeBg} ${t.badgeText} font-mono text-xs font-black border border-[#171717]`}>
               {memberId}
