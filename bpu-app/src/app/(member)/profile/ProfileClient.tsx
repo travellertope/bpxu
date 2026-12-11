@@ -472,7 +472,7 @@ export default function ProfileClient({ user }: Props) {
   const fstyle: React.CSSProperties = { borderColor: DARK };
 
   return (
-    <div style={{ maxWidth: 1380, margin: '0 auto', padding: '0 20px 24px', fontFamily: '"Inter", sans-serif' }}>
+    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 20px 24px', fontFamily: '"Inter", sans-serif' }}>
 
       {/* ═══════════════════════════════════════
           HERO IDENTITY BANNER
@@ -630,10 +630,10 @@ export default function ProfileClient({ user }: Props) {
       {/* ═══════════════════════════════════════
           12-COL WORKSPACE
       ═══════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 items-start">
 
-        {/* ══ LEFT (7 cols): form accordions ══ */}
-        <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
+        {/* ══ LEFT: form accordions ══ */}
+        <div className="flex flex-col gap-5 min-w-0">
 
           {/* CV upload bar */}
           <InlineCVUpload cvUrl={user.cv_url} cvParsedAt={cvParsedAt} onParsed={() => window.location.reload()} />
@@ -655,12 +655,8 @@ export default function ProfileClient({ user }: Props) {
 
             <div className="columns-1 md:columns-2 gap-3">
               {/* Account */}
-              <Accordion label="Account" hint={user.display_name}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className={FL} style={{ color: '#6b7280' }}>Display name</label>
-                    <input className={F} style={fstyle} value={user.display_name} disabled readOnly />
-                  </div>
+              <Accordion label="Account" hint={user.email}>
+                <div className="grid grid-cols-1 gap-3">
                   <div>
                     <label className={FL} style={{ color: '#6b7280' }}>Email</label>
                     <input className={F} style={fstyle} value={user.email} disabled readOnly />
@@ -1170,8 +1166,8 @@ export default function ProfileClient({ user }: Props) {
 
         </div>{/* end LEFT col */}
 
-        {/* ══ RIGHT (5 cols): sticky passport sidebar ══ */}
-        <aside className="hidden lg:flex flex-col gap-4 lg:col-span-5 min-w-0" style={{ position: 'sticky', top: '4.5rem' }}>
+        {/* ══ RIGHT: sticky passport sidebar ══ */}
+        <aside className="hidden lg:flex flex-col gap-4 w-[380px] shrink-0" style={{ position: 'sticky', top: '4.5rem' }}>
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-black uppercase tracking-widest" style={{ color: DARK }}>My Digital Passport</h2>
             <span className="text-[11px]" style={{ color: '#9ca3af' }}>Shareable identity card</span>

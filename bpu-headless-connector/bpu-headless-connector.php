@@ -2425,7 +2425,7 @@ class BPU_Headless_Connector {
         register_rest_route( $this->namespace, '/member/change-username', array(
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => array( $this, 'member_change_username' ),
-            'permission_callback' => array( $this, 'check_jwt_auth' ),
+            'permission_callback' => array( $this, 'check_jwt_bearer_auth' ),
         ) );
     }
 

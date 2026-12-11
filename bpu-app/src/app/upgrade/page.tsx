@@ -42,6 +42,7 @@ export const metadata = { title: 'Upgrade to BPU Pro' };
 
 export default async function UpgradePage() {
     const session = await getBPUSession();
+    const isLoggedIn = session.authenticated && !!session.user;
     const isPro = session.user?.is_pro ?? false;
 
     return (
@@ -60,13 +61,22 @@ export default async function UpgradePage() {
                         Unlock AI-powered job matching, human CV reviews, and personalised mentor recommendations
                         — everything you need to accelerate your career.
                     </p>
-                    {!isPro && (
+                    {!isPro && !isLoggedIn && (
                         <a
                             href="/register"
                             className="btn btn-amber"
                             style={{ fontSize: '1rem', padding: '0.75rem 2rem' }}
                         >
-                            Get BPU Pro →
+                            Create a free account →
+                        </a>
+                    )}
+                    {!isPro && isLoggedIn && (
+                        <a
+                            href="/contact"
+                            className="btn btn-amber"
+                            style={{ fontSize: '1rem', padding: '0.75rem 2rem' }}
+                        >
+                            Contact us to upgrade →
                         </a>
                     )}
                 </div>
@@ -107,12 +117,14 @@ export default async function UpgradePage() {
                                 </li>
                             ))}
                         </ul>
-                        {!isPro && (
-                            <a
-                                href="/register"
-                                className="btn btn-amber btn-sm w-full text-center"
-                            >
-                                Upgrade now →
+                        {!isPro && !isLoggedIn && (
+                            <a href="/register" className="btn btn-amber btn-sm w-full text-center">
+                                Create a free account →
+                            </a>
+                        )}
+                        {!isPro && isLoggedIn && (
+                            <a href="/contact" className="btn btn-amber btn-sm w-full text-center">
+                                Contact us to upgrade →
                             </a>
                         )}
                     </div>

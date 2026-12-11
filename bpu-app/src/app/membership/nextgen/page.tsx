@@ -11,7 +11,7 @@ const WP = 'https://blackprofessionals.uk/wp-content/uploads';
 const STATS = [
     {
         value: '91%',
-        label: 'of apprentices either secure employment',
+        label: 'of apprentices either secure employment or progress to further training',
         photo: `${WP}/2025/09/area-1.png`,
     },
     {
@@ -32,14 +32,14 @@ const INFO_PANELS = [
         image: `${WP}/elementor/thumbs/photo-group-black-teenage-freshy-student-university-generative-ai_35887-16973-rpvfdhgxvjv0qzan43320a3czx5u5q2zv7rv132lzw.avif`,
         imageAlt: 'Young apprentices working together',
         desc: 'Young individuals between the ages of 16 and 19 who are passionate, motivated, and eager to develop their careers. Whether in high school, college, or exploring post-education options, this programme provides real-world experience in a supportive and inclusive environment.',
-        cta: { label: 'Learn More', href: '/membership/nextgen' },
+        cta: null,
     },
     {
         title: 'Apprenticeship Areas',
         image: `${WP}/elementor/thumbs/Next-Gen-builders-rpvfdhgxvjv0qzan43320a3czx5u5q2zv7rv132lzw.png`,
         imageAlt: 'Apprenticeship programme areas',
         desc: 'Our apprenticeship programme spans a variety of sectors, including but not limited to: Business Administration, Digital Marketing, Engineering, Finance, Human Resources, Project Management, Technology & IT, Customer Service, Healthcare, Media and creative industries.',
-        cta: { label: 'Learn More', href: '/membership/nextgen' },
+        cta: null,
     },
     {
         title: 'Who Can Register?',
@@ -209,12 +209,14 @@ export default function NextGenPage() {
                                     <div className="p-6 flex flex-col flex-1 space-y-3">
                                         <p className="font-black uppercase tracking-tight text-sm">{p.title}</p>
                                         <p className="text-sm text-text-2 leading-relaxed flex-1">{p.desc}</p>
-                                        <a
-                                            href={p.cta.href}
-                                            className="text-xs font-black uppercase tracking-widest text-hp-accent hover:underline"
-                                        >
-                                            {p.cta.label} &rsaquo;
-                                        </a>
+                                        {p.cta && (
+                                            <a
+                                                href={p.cta.href}
+                                                className="text-xs font-black uppercase tracking-widest text-hp-accent hover:underline"
+                                            >
+                                                {p.cta.label} &rsaquo;
+                                            </a>
+                                        )}
                                     </div>
                                 </div>
                             ))}
@@ -267,6 +269,7 @@ export default function NextGenPage() {
                 {/* ── Partner logos ── */}
                 <section className="py-10 bg-hp-dark border-t border-white/10">
                     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <p className="text-xs font-black uppercase tracking-widest text-white/40 text-center mb-6">Partners &amp; Affiliates</p>
                         <div className="flex flex-wrap items-center justify-center gap-8">
                             {PARTNER_LOGOS.map((logo, i) => (
                                 // eslint-disable-next-line @next/next/no-img-element
