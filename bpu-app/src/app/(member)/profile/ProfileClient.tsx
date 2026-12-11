@@ -96,6 +96,73 @@ function InlineCVUpload({ cvUrl, cvParsedAt, onParsed }: { cvUrl?: string; cvPar
   );
 }
 
+/* ── Username editor ── */
+function UsernameEditor({ currentUsername }: { currentUsername: string }) {
+  const [value, setValue] = useState(currentUsername);
+  const [status, setStatus] = useState<'idle' | 'saving' | 'ok' | 'err'>('idle');
+  const [msg, setMsg] = useState('');
+
+  const validate = (v: string) => /^[a-zA-Z0-9._\-]{3,30}$/.test(v);
+  const changed = value !== currentUsername;
+  const valid = validate(value);
+
+  const handleSave = async () => {
+    if (!changed || !valid) return;
+    setStatus('saving');
+    setMsg('');
+    try {
+      const res = await fetch('/api/member/username', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: value }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update');
+      setStatus('ok');
+      setMsg('Username updated. Your profile URL has changed — you may need to log in again.');
+    } catch (err) {
+      setStatus('err');
+      setMsg(err instanceof Error ? err.message : 'Failed to update username');
+    }
+  };
+
+  return (
+    <div className="mt-3 pt-3" style={{ borderTop: '1px solid #e5e7eb' }}>
+      <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: '#6b7280' }}>Username</label>
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-mono" style={{ background: '#f3f4f6', border: '1.5px solid #e5e7eb', color: '#6b7280', whiteSpace: 'nowrap' }}>
+          /members/
+        </div>
+        <input
+          className="flex-1 min-w-0 text-xs font-mono px-2.5 py-1.5 rounded-xl"
+          style={{ border: `1.5px solid ${!changed ? '#e5e7eb' : !valid ? '#ef4444' : '#22c55e'}`, outline: 'none', background: '#fafafa' }}
+          value={value}
+          onChange={e => { setValue(e.target.value); setStatus('idle'); setMsg(''); }}
+          placeholder="yourname"
+          maxLength={30}
+          spellCheck={false}
+        />
+        {changed && (
+          <button
+            onClick={handleSave}
+            disabled={!valid || status === 'saving'}
+            className="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0"
+            style={{ background: valid ? DARK : '#e5e7eb', color: valid ? '#fff' : '#9ca3af', border: `2px solid ${valid ? DARK : '#e5e7eb'}`, cursor: valid ? 'pointer' : 'not-allowed' }}
+          >
+            {status === 'saving' ? 'Saving…' : 'Save'}
+          </button>
+        )}
+      </div>
+      {!valid && value.length > 0 && (
+        <p className="text-[11px] mt-1" style={{ color: '#ef4444' }}>3–30 characters: letters, numbers, dots, hyphens, underscores only.</p>
+      )}
+      {msg && (
+        <p className={`text-[11px] mt-1 font-medium ${status === 'ok' ? 'text-green-700' : 'text-red-600'}`}>{msg}</p>
+      )}
+    </div>
+  );
+}
+
 /* ── Accordion ── brutal card style with independent state ── */
 function Accordion({
   label,
@@ -599,6 +666,7 @@ export default function ProfileClient({ user }: Props) {
                     <input className={F} style={fstyle} value={user.email} disabled readOnly />
                   </div>
                 </div>
+                <UsernameEditor currentUsername={user.username} />
               </Accordion>
 
               {/* Personal Details */}

@@ -2421,6 +2421,12 @@ class BPU_Headless_Connector {
                 'id' => array( 'required' => true, 'sanitize_callback' => 'absint' ),
             ),
         ) );
+
+        register_rest_route( $this->namespace, '/member/change-username', array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => array( $this, 'member_change_username' ),
+            'permission_callback' => array( $this, 'check_jwt_auth' ),
+        ) );
     }
 
     /**
@@ -18772,6 +18778,69 @@ PROMPT;
             'status' => get_post_meta( $post_id, '_bpu_sr_status', true ),
             'note'   => $appended_note,
         ), 200 );
+    }
+
+    /**
+     * POST /bpu/v1/member/change-username
+     * Allows an authenticated member to change their own WordPress user_login.
+     */
+    public function member_change_username( WP_REST_Request $request ) {
+        $user_id = get_current_user_id();
+        if ( ! $user_id ) {
+            return new WP_Error( 'not_authenticated', 'Not authenticated.', array( 'status' => 401 ) );
+        }
+
+        $body        = $request->get_json_params();
+        $new_username = isset( $body['username'] ) ? trim( sanitize_user( $body['username'] ) ) : '';
+
+        if ( empty( $new_username ) ) {
+            return new WP_Error( 'missing_username', 'Username is required.', array( 'status' => 400 ) );
+        }
+
+        // Format: 3–30 chars, letters/numbers/dots/hyphens/underscores only
+        if ( ! preg_match( '/^[a-zA-Z0-9._\-]{3,30}$/', $new_username ) ) {
+            return new WP_Error( 'invalid_username', 'Username must be 3–30 characters and contain only letters, numbers, dots, hyphens or underscores.', array( 'status' => 400 ) );
+        }
+
+        // Block URL-shaped usernames
+        if ( preg_match( '/\.(com|uk|net|org|io|co|info|biz|xyz)\b/i', $new_username ) || preg_match( '#https?://#i', $new_username ) ) {
+            return new WP_Error( 'invalid_username', 'That username is not allowed.', array( 'status' => 400 ) );
+        }
+
+        // Check uniqueness (excluding the current user)
+        $existing = get_user_by( 'login', $new_username );
+        if ( $existing && (int) $existing->ID !== $user_id ) {
+            return new WP_Error( 'username_taken', 'That username is already taken.', array( 'status' => 409 ) );
+        }
+
+        // No change needed
+        $current_user = get_userdata( $user_id );
+        if ( $current_user->user_login === $new_username ) {
+            return new WP_REST_Response( array( 'success' => true, 'username' => $new_username ), 200 );
+        }
+
+        // WordPress doesn't expose user_login via wp_update_user normally;
+        // use direct DB update then bust the user cache.
+        global $wpdb;
+        $updated = $wpdb->update(
+            $wpdb->users,
+            array(
+                'user_login'    => $new_username,
+                'user_nicename' => sanitize_title( $new_username ),
+            ),
+            array( 'ID' => $user_id ),
+            array( '%s', '%s' ),
+            array( '%d' )
+        );
+
+        if ( false === $updated ) {
+            return new WP_Error( 'db_error', 'Failed to update username. Please try again.', array( 'status' => 500 ) );
+        }
+
+        // Bust WordPress's user object cache
+        clean_user_cache( $user_id );
+
+        return new WP_REST_Response( array( 'success' => true, 'username' => $new_username ), 200 );
     }
 
 } // end class BPU_Headless_Connector
