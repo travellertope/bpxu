@@ -215,7 +215,7 @@ export default function ProfileClient({ user }: Props) {
   const { missingFields, completionPercent } = useMemo(() => {
     const missing: string[] = [];
     // Identity
-    if (!user.photo_url) missing.push('Profile photo');
+    if (!photoUrl) missing.push('Profile photo');
     if (!(editForm.first_name as string)?.trim()) missing.push('First name');
     if (!(editForm.last_name as string)?.trim()) missing.push('Last name');
     // Location
@@ -237,7 +237,7 @@ export default function ProfileClient({ user }: Props) {
     const pct = Math.round(((total - missing.length) / total) * 100);
     return { missingFields: missing, completionPercent: pct };
   }, [
-    user.photo_url,
+    photoUrl,
     editForm.first_name, editForm.last_name,
     editForm.country_location, editForm.location_city,
     editForm.job_title, editForm.current_employer, editForm.profile_headline, editForm.linkedin_url,
