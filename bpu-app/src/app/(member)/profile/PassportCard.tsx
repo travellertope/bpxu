@@ -381,7 +381,7 @@ export default function PassportCard({ user, completionPercent, missingFields }:
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 max-w-[360px]">
       {/* Theme & Layout toolbar */}
       <div className="flex items-center justify-between bg-white border-2 border-[#171717] rounded-xl p-2.5 shadow-[3px_3px_0px_0px_#171717]">
         <div className="flex items-center gap-2">
