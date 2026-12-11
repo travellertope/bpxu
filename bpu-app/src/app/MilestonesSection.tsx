@@ -15,7 +15,7 @@ const MILESTONES = [
     year: 2017,
     era: 'Community',
     title: 'Mentorship Takes Shape',
-    desc: 'The Mentorship Programme launches — creating structured one-to-one connections between experienced professionals and those starting out.',
+    desc: 'The Mentorship Programme launches, creating structured one-to-one connections between experienced professionals and those starting out.',
     dark: false,
   },
   {
@@ -29,7 +29,7 @@ const MILESTONES = [
     year: 2019,
     era: 'Official',
     title: 'EBP Incorporated',
-    desc: 'Edinburgh Black Professionals formally incorporates — transforming from a grassroots network into a recognised organisation with legal standing.',
+    desc: 'Edinburgh Black Professionals formally incorporates, transforming from a grassroots network into a recognised organisation with legal standing.',
     dark: false,
   },
   {
@@ -52,14 +52,14 @@ const MILESTONES = [
     year: 2022,
     era: 'Recognition',
     title: 'The Black Scottish Awards',
-    desc: 'The Black Scottish Awards launch — the first ceremony of its kind in Scotland, celebrating exceptional Black professionals and the organisations championing them.',
+    desc: 'The Black Scottish Awards launch, the first ceremony of its kind in Scotland, celebrating exceptional Black professionals and the organisations championing them.',
     dark: false,
   },
   {
     year: 2023,
     era: 'Next Generation',
     title: 'Young Black Future',
-    desc: 'Young Black Future launches to support the next generation entering the workforce — equipping students and early-career professionals with skills and connections.',
+    desc: 'Young Black Future launches to support the next generation entering the workforce, equipping students and early-career professionals with skills and connections.',
     dark: false,
   },
   {
@@ -73,7 +73,7 @@ const MILESTONES = [
     year: 2025,
     era: 'Scale',
     title: '7,000 Strong',
-    desc: 'Membership hits 7,000 — a community of Black professionals spanning every major UK city and sector, from finance and tech to law and healthcare.',
+    desc: 'Membership hits 7,000, a community of Black professionals spanning every major UK city and sector, from finance and tech to law and healthcare.',
     dark: false,
     stat: '7,000',
     statLabel: 'members',
@@ -82,7 +82,7 @@ const MILESTONES = [
     year: 2026,
     era: '10th Anniversary',
     title: 'A Decade of Impact',
-    desc: 'Our Founder is awarded an Honorary Doctorate — a fitting crown on 10 years of transformative work for Black professionals across the UK.',
+    desc: 'Our Founder is awarded an Honorary Doctorate, a fitting crown on 10 years of transformative work for Black professionals across the UK.',
     dark: true,
   },
 ];

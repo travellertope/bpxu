@@ -59,7 +59,7 @@ export default function ExperiencedTalentPage() {
                             Helping UK organisations connect with highly skilled Black and ethnic minority professionals ready to contribute from day one.
                         </p>
                         <p className="text-base text-white/70 max-w-3xl leading-relaxed">
-                            Many Black and ethnic minority professionals entering the UK workforce bring deep international experience, qualifications, and leadership potential. However, due to a lack of local work history or networks, their talents are underutilised — leaving a gap between available expertise and the UK's growing demand for skilled talent. This programme bridges that gap.
+                            Many Black and ethnic minority professionals entering the UK workforce bring deep international experience, qualifications, and leadership potential. However, due to a lack of local work history or networks, their talents are underutilised, leaving a gap between available expertise and the UK's growing demand for skilled talent. This programme bridges that gap.
                         </p>
                     </div>
                 </section>

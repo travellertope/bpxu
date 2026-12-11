@@ -381,7 +381,7 @@ export default function EventBoard({ events }: Props) {
               Events &amp; Gatherings
             </h1>
             <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)', lineHeight: 1.6, maxWidth: 480 }}>
-              Networking events, workshops, panel discussions, and community meetups — all curated for Black professionals across the UK.
+              Networking events, workshops, panel discussions, and community meetups, all curated for Black professionals across the UK.
             </p>
           </div>
 
