@@ -781,11 +781,11 @@ export default function ProfileClient({ user }: Props) {
                 </div>
               </Accordion>
 
-              {/* Passport Details — accent border, default open */}
+              {/* Passport Details — accent border, default open only when incomplete */}
               <Accordion
                 label="Passport Details"
                 accentBorder
-                defaultOpen
+                defaultOpen={completionPercent < 100}
                 badge={
                   missingFields.length === 0
                     ? <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold" style={{ background: '#dcfce7', color: '#166534' }}>Complete</span>
@@ -1109,8 +1109,8 @@ export default function ProfileClient({ user }: Props) {
             <span className="text-[11px]" style={{ color: '#9ca3af' }}>Shareable identity card</span>
           </div>
 
-          {/* Completion meter */}
-          <section style={{ ...brutalCard, padding: '14px 18px' }}>
+          {/* Completion meter — hidden once fully complete */}
+          {completionPercent < 100 && <section style={{ ...brutalCard, padding: '14px 18px' }}>
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <div>
                 <div className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: '#9ca3af' }}>Passport Completion</div>
@@ -1138,7 +1138,7 @@ export default function ProfileClient({ user }: Props) {
                 Missing: <strong style={{ color: DARK }}>{missingFields.join(', ')}</strong> — fill in the form to reach 100%.
               </p>
             )}
-          </section>
+          </section>}
 
           {/* PassportCard */}
           <PassportCard user={liveUser} completionPercent={completionPercent} missingFields={missingFields} />
