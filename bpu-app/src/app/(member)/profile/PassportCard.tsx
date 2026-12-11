@@ -1,8 +1,328 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import { BPUUser } from '@/lib/auth';
-import QRCode from '@/components/QRCode';
+
+export type PassportThemeKey = 'heritageCream' | 'obsidianGold' | 'royalNavy';
+
+interface PassportTheme {
+  label: string;
+  cardBg: string;
+  textPrimary: string;
+  textMuted: string;
+  borderDivider: string;
+  badgeBg: string;
+  badgeText: string;
+  accentText: string;
+  canvasBg: string;
+  canvasText: string;
+  canvasMuted: string;
+  canvasAccent: string;
+  swatch: string;
+}
+
+const THEMES: Record<PassportThemeKey, PassportTheme> = {
+  heritageCream: {
+    label: 'Heritage Cream',
+    cardBg: 'bg-[#FBF3E4]',
+    textPrimary: 'text-[#171717]',
+    textMuted: 'text-neutral-600',
+    borderDivider: 'border-[#171717]/15',
+    badgeBg: 'bg-[#C82333]',
+    badgeText: 'text-white',
+    accentText: 'text-[#D15435]',
+    canvasBg: '#FBF3E4',
+    canvasText: '#171717',
+    canvasMuted: '#525252',
+    canvasAccent: '#D15435',
+    swatch: '#FBF3E4',
+  },
+  obsidianGold: {
+    label: 'Obsidian Gold',
+    cardBg: 'bg-[#171717]',
+    textPrimary: 'text-white',
+    textMuted: 'text-neutral-300',
+    borderDivider: 'border-white/15',
+    badgeBg: 'bg-[#D15435]',
+    badgeText: 'text-white',
+    accentText: 'text-amber-400',
+    canvasBg: '#171717',
+    canvasText: '#FFFFFF',
+    canvasMuted: '#D4D4D4',
+    canvasAccent: '#FBBF24',
+    swatch: '#171717',
+  },
+  royalNavy: {
+    label: 'Royal Navy',
+    cardBg: 'bg-[#1B3664]',
+    textPrimary: 'text-white',
+    textMuted: 'text-blue-100',
+    borderDivider: 'border-white/15',
+    badgeBg: 'bg-[#D15435]',
+    badgeText: 'text-white',
+    accentText: 'text-amber-300',
+    canvasBg: '#1B3664',
+    canvasText: '#FFFFFF',
+    canvasMuted: '#DBEAFE',
+    canvasAccent: '#FCD34D',
+    swatch: '#1B3664',
+  },
+};
+
+export interface PassportExportData {
+  memberId: string;
+  fullName: string;
+  jobTitle?: string;
+  sector: string;
+  employer?: string;
+  location: string;
+  experienceYears: string;
+  avatarUrl?: string | null;
+}
+
+export async function exportPortraitPassportPng(
+  data: PassportExportData,
+  options: { themeKey?: PassportThemeKey; compact?: boolean } = {}
+): Promise<void> {
+  const themeKey = options.themeKey ?? 'heritageCream';
+  const compact = options.compact ?? false;
+  const theme = THEMES[themeKey];
+
+  const scale = 2;
+  const width = 640;
+  const pad = 44;
+
+  const cleanName = (data.fullName || 'VERIFIED MEMBER').trim();
+  const cleanSector = (data.sector || 'Professional').trim();
+  const cleanLocation = (data.location || 'United Kingdom').trim();
+  const cleanExp = (data.experienceYears || '1').trim();
+  const memberId = (data.memberId || 'BPU-0001').trim();
+
+  const wrapText = (ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] => {
+    const words = text.split(' ');
+    const lines: string[] = [];
+    let current = '';
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines.length ? lines : [''];
+  };
+
+  const measureCanvas = document.createElement('canvas');
+  const mCtx = measureCanvas.getContext('2d');
+  if (!mCtx) return;
+
+  const textAreaWidth = width - pad * 2;
+  mCtx.font = '900 34px Inter, sans-serif';
+  const nameLines = wrapText(mCtx, cleanName.toUpperCase(), textAreaWidth);
+
+  const roleDisplay = `${data.jobTitle?.trim() || 'Verified Member'} · ${cleanSector}`;
+  mCtx.font = '700 19px Inter, sans-serif';
+  const roleLines = wrapText(mCtx, roleDisplay, textAreaWidth);
+
+  const employerDisplay = data.employer?.trim() || 'Black Professionals UK Network';
+  mCtx.font = '600 17px Inter, sans-serif';
+  const employerLines = wrapText(mCtx, employerDisplay, textAreaWidth);
+
+  const headerHeight = 96;
+  const photoSectionHeight = 250;
+  const textSectionHeight =
+    36 + nameLines.length * 40 + roleLines.length * 26 + employerLines.length * 24 + 34;
+  const footerHeight = compact ? 24 : 118;
+  const totalHeight = pad + headerHeight + photoSectionHeight + textSectionHeight + footerHeight + pad;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width * scale;
+  canvas.height = totalHeight * scale;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(scale, scale);
+
+  const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  };
+
+  // Card base
+  roundRect(4, 4, width - 8, totalHeight - 8, 28);
+  ctx.fillStyle = theme.canvasBg;
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#171717';
+  ctx.stroke();
+
+  // Brand logo block (top-left)
+  roundRect(pad, pad, 50, 50, 10);
+  ctx.fillStyle = '#1B3664';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#171717';
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '900 19px Inter, sans-serif';
+  ctx.fillText('BP', pad + 10, pad + 32);
+
+  ctx.fillStyle = theme.canvasText;
+  ctx.font = '800 13px Inter, sans-serif';
+  ctx.fillText('BLACK PROFESSIONALS', pad + 62, pad + 21);
+  ctx.fillStyle = theme.canvasAccent;
+  ctx.font = '800 12px Inter, sans-serif';
+  ctx.fillText('UNITED KINGDOM', pad + 62, pad + 40);
+
+  // Passport ID pill (top-right)
+  const idBoxW = 138;
+  roundRect(width - pad - idBoxW, pad + 4, idBoxW, 40, 10);
+  ctx.fillStyle = '#C82333';
+  ctx.fill();
+  ctx.strokeStyle = '#171717';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 17px "Space Mono", monospace';
+  ctx.fillText(memberId, width - pad - idBoxW + 25, pad + 30);
+
+  // Divider
+  const div1Y = pad + 72;
+  ctx.beginPath();
+  ctx.moveTo(pad, div1Y);
+  ctx.lineTo(width - pad, div1Y);
+  ctx.strokeStyle = themeKey === 'heritageCream' ? 'rgba(23,23,23,0.16)' : 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Portrait photo frame
+  const photoW = 184;
+  const photoH = 216;
+  const photoX = (width - photoW) / 2;
+  const photoY = div1Y + 26;
+  roundRect(photoX, photoY, photoW, photoH, 20);
+  ctx.fillStyle = '#D4D4D4';
+  ctx.fill();
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = '#171717';
+  ctx.stroke();
+
+  if (data.avatarUrl) {
+    await new Promise<void>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.save();
+        roundRect(photoX, photoY, photoW, photoH, 20);
+        ctx.clip();
+        ctx.drawImage(img, photoX, photoY, photoW, photoH);
+        ctx.restore();
+        resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = data.avatarUrl!;
+    });
+  } else {
+    ctx.fillStyle = '#171717';
+    ctx.font = '900 72px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(cleanName.charAt(0).toUpperCase(), width / 2, photoY + 130);
+    ctx.textAlign = 'left';
+  }
+
+  // Identity details (centered)
+  ctx.textAlign = 'center';
+  const centerX = width / 2;
+  let cursorY = photoY + photoH + 24;
+
+  // "VERIFIED MEMBER" badge
+  const badgeW = 160;
+  roundRect(centerX - badgeW / 2, cursorY, badgeW, 26, 6);
+  ctx.fillStyle = '#C82333';
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 11px Inter, sans-serif';
+  ctx.fillText('VERIFIED MEMBER', centerX, cursorY + 17);
+
+  cursorY += 62;
+  ctx.fillStyle = theme.canvasText;
+  ctx.font = '900 34px Inter, sans-serif';
+  for (const line of nameLines) {
+    ctx.fillText(line, centerX, cursorY);
+    cursorY += 40;
+  }
+
+  ctx.fillStyle = theme.canvasAccent;
+  ctx.font = '700 19px Inter, sans-serif';
+  for (const line of roleLines) {
+    ctx.fillText(line, centerX, cursorY);
+    cursorY += 26;
+  }
+
+  ctx.fillStyle = theme.canvasMuted;
+  ctx.font = '600 17px Inter, sans-serif';
+  for (const line of employerLines) {
+    ctx.fillText(line, centerX, cursorY);
+    cursorY += 24;
+  }
+
+  cursorY += 6;
+  ctx.fillStyle = theme.canvasMuted;
+  ctx.font = '600 15px "Space Mono", monospace';
+  ctx.fillText(`📍 ${cleanLocation}`, centerX, cursorY);
+  ctx.textAlign = 'left';
+
+  // Verification footer + QR (full mode only)
+  if (!compact) {
+    const div2Y = cursorY + 26;
+    ctx.beginPath();
+    ctx.moveTo(pad, div2Y);
+    ctx.lineTo(width - pad, div2Y);
+    ctx.strokeStyle = themeKey === 'heritageCream' ? 'rgba(23,23,23,0.16)' : 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const metaY = div2Y + 30;
+    ctx.font = '700 13px "Space Mono", monospace';
+    ctx.fillStyle = theme.canvasMuted;
+    ctx.fillText(`EXPERIENCE: ${cleanExp} YEARS`, pad, metaY);
+    ctx.fillText('STATUS: ACTIVE DIRECTORY', pad, metaY + 24);
+    ctx.fillText('REGISTRY: UK-BPU-2026', pad, metaY + 48);
+
+    const qrSize = 76;
+    const qrX = width - pad - qrSize;
+    const qrY = div2Y + 14;
+    roundRect(qrX, qrY, qrSize, qrSize, 10);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.strokeStyle = '#171717';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#171717';
+    ctx.fillRect(qrX + 10, qrY + 10, 18, 18);
+    ctx.fillRect(qrX + 48, qrY + 10, 18, 18);
+    ctx.fillRect(qrX + 10, qrY + 48, 18, 18);
+    ctx.fillRect(qrX + 34, qrY + 34, 12, 12);
+    ctx.fillRect(qrX + 50, qrY + 50, 14, 14);
+  }
+
+  const dataUrl = canvas.toDataURL('image/png');
+  const link = document.createElement('a');
+  link.download = `BPU-Passport-${cleanName.replace(/\s+/g, '-')}-${memberId}.png`;
+  link.href = dataUrl;
+  link.click();
+}
 
 interface Props {
   user: BPUUser;
@@ -10,203 +330,162 @@ interface Props {
   missingFields: string[];
 }
 
-type Theme = 'paper' | 'dark' | 'emerald' | 'ochre';
-
-const THEMES: Record<Theme, { bg: string; text: string; accent: string; sub: string; headerBg: string; headerText: string; chipBg: string }> = {
-  paper:   { bg: '#F3ECE0', text: '#111317', accent: '#C8102E', sub: 'rgba(17,19,23,0.5)',  headerBg: '#111317', headerText: '#F3ECE0', chipBg: 'rgba(17,19,23,0.08)' },
-  dark:    { bg: '#111317', text: '#F3ECE0', accent: '#C8102E', sub: 'rgba(243,236,224,0.5)', headerBg: '#000000', headerText: '#F3ECE0', chipBg: 'rgba(255,255,255,0.1)' },
-  emerald: { bg: '#0A3925', text: '#F3ECE0', accent: '#86efac', sub: 'rgba(243,236,224,0.5)', headerBg: '#062618', headerText: '#F3ECE0', chipBg: 'rgba(255,255,255,0.1)' },
-  ochre:   { bg: '#C5491F', text: '#FFFFFF', accent: '#FFEDD5', sub: 'rgba(255,255,255,0.6)', headerBg: '#7c2d12', headerText: '#FFFFFF', chipBg: 'rgba(255,255,255,0.15)' },
-};
-
-function derivePassportStatus(user: BPUUser): string {
-  if (user.roles?.includes('bpu_mentor') || user.roles?.includes('mentor')) return 'ALUMNI MENTOR';
-  if (user.is_pro) return 'PRO MEMBER';
-  return 'VERIFIED MEMBER';
-}
-
 export default function PassportCard({ user, completionPercent, missingFields }: Props) {
-  const [theme, setTheme] = React.useState<Theme>('paper');
-  const [copied, setCopied] = React.useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const [themeKey, setThemeKey] = useState<PassportThemeKey>('heritageCream');
+  const [compact, setCompact] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const p = user.profile;
-  const t = THEMES[theme];
-  const status = derivePassportStatus(user);
-  const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || user.display_name || 'Your Name';
-  const title = p.job_title || '';
-  const employer = p.current_employer ? `at ${p.current_employer}` : '';
-  const location = [p.location_city, p.where_in_the_uk].filter(Boolean).join(', ') || [p.location_city, p.country_location].filter(Boolean).join(', ') || '';
-  const sector = p.industry || p.industryfield_of_expertise || '';
-  const skills = (p.skills_separate || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 5);
-  const certCount = user.certifications?.length ?? 0;
-  const yoe = p.years_of_experience;
-
-  const passportNo = `BPU-${String(user.id).slice(-4).padStart(4, '0')}`;
-  const profileUrl = `https://web.blackprofessionals.uk/members/${user.username}`;
-  const avatarSrc = user.photo_url || `https://www.gravatar.com/avatar/${encodeURIComponent(user.email)}?s=300&d=mp`;
-
+  const t = THEMES[themeKey];
   const isLocked = completionPercent < 100;
 
-  const copyLink = async () => {
-    await navigator.clipboard.writeText(profileUrl).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const fullName = [p.first_name, p.last_name].filter(Boolean).join(' ') || user.display_name || 'Your Name';
+  const memberId = `BPU-${String(user.id).slice(-4).padStart(4, '0')}`;
+  const sector = p.industryfield_of_expertise || p.industry || '';
+  const location = [p.location_city, p.where_in_the_uk].filter(Boolean).join(', ') || p.country_location || 'United Kingdom';
+
+  const handleDownload = async () => {
+    setIsExporting(true);
+    try {
+      await exportPortraitPassportPng(
+        {
+          memberId,
+          fullName,
+          jobTitle: p.job_title,
+          sector,
+          employer: p.current_employer,
+          location,
+          experienceYears: p.years_of_experience || '0',
+          avatarUrl: user.photo_url || null,
+        },
+        { themeKey, compact }
+      );
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
     <div className="space-y-3">
-      {/* Card */}
+      {/* Theme & Layout toolbar */}
+      <div className="flex items-center justify-between bg-white border-2 border-[#171717] rounded-xl p-2.5 shadow-[3px_3px_0px_0px_#171717]">
+        <div className="flex items-center gap-2">
+          {(Object.keys(THEMES) as PassportThemeKey[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              title={THEMES[key].label}
+              onClick={() => setThemeKey(key)}
+              className={`w-6 h-6 rounded-full border-2 border-[#171717] transition-transform ${
+                themeKey === key ? 'scale-110 ring-2 ring-[#D15435]' : 'opacity-80'
+              }`}
+              style={{ background: THEMES[key].swatch }}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setCompact((prev) => !prev)}
+          className="px-2.5 py-1 rounded-lg border-2 border-[#171717] bg-[#F7F7F5] text-[10px] font-black uppercase tracking-wider hover:bg-neutral-200"
+        >
+          {compact ? 'Full Card' : 'Compact'}
+        </button>
+      </div>
+
+      {/* Passport card */}
       <div className="relative">
         <div
-          ref={cardRef}
-          className={`rounded-xl overflow-hidden transition-all${isLocked ? ' blur-sm pointer-events-none select-none' : ''}`}
-          style={{
-            background: t.bg,
-            border: `3px solid ${t.text}`,
-            boxShadow: `5px 5px 0 ${t.text}`,
-            fontFamily: '"Inter", "Plus Jakarta Sans", sans-serif',
-          }}
+          className={`w-full rounded-[22px] ${t.cardBg} ${t.textPrimary} border-[2.5px] border-[#171717] shadow-[6px_6px_0px_0px_#171717] p-5 transition-colors duration-200${
+            isLocked ? ' blur-sm pointer-events-none select-none' : ''
+          }`}
         >
-          {/* ── Header strip ── */}
-          <div
-            className="flex items-center justify-between px-4 py-2.5"
-            style={{ background: t.headerBg, borderBottom: `2px solid ${t.text}` }}
-          >
+          {/* Header */}
+          <div className={`flex items-center justify-between gap-2 pb-3.5 mb-5 border-b-2 ${t.borderDivider}`}>
             <div className="flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/bpu-logo.png"
-                alt="BPU"
-                className="h-5 w-auto"
-                style={{ filter: 'brightness(0) invert(1)' }}
-              />
-              <span className="font-mono text-[9px] font-bold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.5)' }}>
-                Digital Passport
-              </span>
+              <div className="w-7 h-7 rounded bg-[#1B3664] text-white font-black text-xs flex items-center justify-center border border-[#171717]">
+                BP
+              </div>
+              <div className="leading-none">
+                <div className="text-[9px] font-extrabold uppercase">Black</div>
+                <div className="text-[9px] font-extrabold uppercase">Professionals</div>
+                <div className={`text-[8px] font-bold uppercase ${t.accentText}`}>United Kingdom</div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[9px] font-extrabold px-1.5 py-0.5 rounded text-white" style={{ background: t.accent }}>
-                {status}
-              </span>
-              <span className="font-mono text-[10px] font-black" style={{ color: t.accent }}>{passportNo}</span>
-            </div>
+            <span className={`px-2.5 py-1 rounded ${t.badgeBg} ${t.badgeText} font-mono text-xs font-black border border-[#171717]`}>
+              {memberId}
+            </span>
           </div>
 
-          {/* ── Identity row ── */}
-          <div className="flex items-start gap-3 px-4 pt-4 pb-3">
+          {/* Portrait body */}
+          <div className="flex flex-col items-center text-center">
+            <div className={`text-[9px] font-mono font-bold uppercase tracking-[0.2em] ${t.textMuted} mb-3`}>
+              Official Digital Passport
+            </div>
+
             {/* Avatar */}
-            <div
-              className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden"
-              style={{ border: `2px solid ${t.text}` }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={avatarSrc} alt={name} className="w-full h-full object-cover" />
+            <div className="w-28 h-32 rounded-2xl bg-[#D4D4D4] border-[2.5px] border-[#171717] shadow-[3px_3px_0px_0px_#171717] flex items-center justify-center overflow-hidden mb-4">
+              {user.photo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={user.photo_url} alt={fullName} className="w-full h-full object-cover" />
+              ) : (
+                <svg className="w-20 h-20 text-white mt-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z" />
+                </svg>
+              )}
             </div>
 
-            {/* Name block */}
-            <div className="flex-1 min-w-0">
-              <h2
-                className="font-black text-lg uppercase tracking-tight leading-none truncate"
-                style={{ color: t.text }}
-              >
-                {name}
-              </h2>
-              {(title || employer) && (
-                <p className="text-[11px] font-bold mt-0.5 truncate" style={{ color: t.sub }}>
-                  {[title, employer].filter(Boolean).join(' ')}
-                </p>
-              )}
-              {p.profile_headline && (
-                <p className="text-[10px] italic mt-0.5 leading-snug line-clamp-2" style={{ color: t.sub }}>
-                  &ldquo;{p.profile_headline}&rdquo;
-                </p>
-              )}
+            <span className="inline-block px-2.5 py-0.5 rounded bg-[#C82333] text-white text-[9px] font-extrabold uppercase tracking-wider mb-2">
+              Verified Member
+            </span>
+            <h2 className="text-xl font-black uppercase tracking-tight leading-snug break-words w-full">
+              {fullName}
+            </h2>
+            <div className={`text-xs font-bold ${t.accentText} mt-1 break-words w-full`}>
+              {p.job_title || 'Verified Member'}{sector ? ` · ${sector}` : ''}
+            </div>
+            {p.current_employer && (
+              <div className={`text-[11px] font-semibold ${t.textMuted} mt-0.5 w-full`}>
+                {p.current_employer}
+              </div>
+            )}
+            <div className={`text-[11px] font-mono ${t.textMuted} mt-2`}>
+              📍 {location}
             </div>
           </div>
 
-          {/* ── Data row ── */}
-          <div
-            className="grid px-4 py-2.5 gap-3"
-            style={{
-              borderTop: `1.5px solid ${t.text}20`,
-              borderBottom: `1.5px solid ${t.text}20`,
-              gridTemplateColumns: location && sector ? '1fr 1fr' : '1fr',
-            }}
-          >
-            {location && (
-              <div>
-                <div className="font-mono text-[8px] font-bold uppercase tracking-widest" style={{ color: t.sub }}>Location</div>
-                <div className="font-black text-[11px] mt-0.5 truncate" style={{ color: t.text }}>{location}</div>
+          {/* Footer (full mode) */}
+          {!compact && (
+            <div className={`mt-5 pt-4 border-t-2 ${t.borderDivider} flex items-center justify-between gap-3`}>
+              <div className="space-y-1 text-[10px] font-mono">
+                <div className={`${t.textMuted} uppercase`}>
+                  Exp: <strong>{p.years_of_experience || '—'} YRS</strong>
+                </div>
+                <div className={`${t.textMuted} uppercase`}>
+                  Status: <strong className={themeKey === 'heritageCream' ? 'text-[#166534]' : 'text-emerald-400'}>ACTIVE</strong>
+                </div>
+                <div className={`${t.textMuted} uppercase`}>UK-BPU-2026</div>
               </div>
-            )}
-            {sector && (
-              <div>
-                <div className="font-mono text-[8px] font-bold uppercase tracking-widest" style={{ color: t.sub }}>Sector</div>
-                <div className="font-black text-[11px] mt-0.5 truncate" style={{ color: t.text }}>{sector}</div>
-              </div>
-            )}
-          </div>
 
-          {/* ── Skills chips ── */}
-          {skills.length > 0 && (
-            <div className="px-4 py-2.5" style={{ borderBottom: `1.5px solid ${t.text}20` }}>
-              <div className="font-mono text-[8px] font-bold uppercase tracking-widest mb-1.5" style={{ color: t.sub }}>Skills</div>
-              <div className="flex flex-wrap gap-1">
-                {skills.map(s => (
-                  <span
-                    key={s}
-                    className="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded"
-                    style={{ background: t.chipBg, color: t.text, border: `1px solid ${t.text}30` }}
-                  >
-                    {s}
-                  </span>
-                ))}
+              <div className="w-14 h-14 p-1 bg-white border-2 border-[#171717] rounded-lg shrink-0">
+                <svg viewBox="0 0 100 100" className="w-full h-full text-[#171717]" fill="currentColor">
+                  <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M20,20 h5 v5 h-5 z" />
+                  <path d="M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M75,20 h5 v5 h-5 z" />
+                  <path d="M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M20,75 h5 v5 h-5 z" />
+                  <rect x="42" y="12" width="8" height="8" />
+                  <rect x="44" y="42" width="12" height="12" />
+                  <rect x="65" y="45" width="10" height="8" />
+                  <rect x="45" y="68" width="14" height="8" />
+                  <rect x="70" y="70" width="16" height="16" />
+                </svg>
               </div>
             </div>
           )}
-
-          {/* ── Footer: QR + impact ── */}
-          <div className="flex items-center justify-between px-4 py-3 gap-3">
-            <div className="space-y-1 flex-1 min-w-0">
-              {(yoe || certCount > 0 || p.open_to_opportunities === 'Yes') && (
-                <>
-                  <div className="font-mono text-[8px] font-bold uppercase tracking-widest" style={{ color: t.sub }}>Verified Impact</div>
-                  <div className="font-black text-[10px] truncate" style={{ color: t.text }}>
-                    {[
-                      yoe ? `${yoe} Yrs Exp` : null,
-                      certCount > 0 ? `${certCount} Cert${certCount > 1 ? 's' : ''}` : null,
-                    ].filter(Boolean).join(' · ') || ''}
-                  </div>
-                </>
-              )}
-              {p.open_to_opportunities === 'Yes' && (
-                <span
-                  className="inline-block font-mono text-[8px] font-bold uppercase px-1.5 py-0.5 rounded mt-0.5"
-                  style={{ background: '#16a34a', color: '#fff' }}
-                >
-                  ✓ Open to Opps
-                </span>
-              )}
-            </div>
-
-            {/* QR */}
-            <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 text-center">
-              <div
-                className="w-10 h-10 p-0.5 flex items-center justify-center"
-                style={{ background: '#fff', border: `1.5px solid ${t.text}` }}
-              >
-                <QRCode value={profileUrl} size={36} fgColor={t.text === '#F3ECE0' ? '#111317' : t.text} bgColor="#ffffff" />
-              </div>
-              <span className="font-mono text-[7px] font-bold uppercase block mt-0.5" style={{ color: t.sub }}>Verify</span>
-            </a>
-          </div>
         </div>
 
-        {/* ── Locked overlay ── */}
+        {/* Locked overlay */}
         {isLocked && (
           <div
-            className="absolute inset-0 rounded-xl flex flex-col items-center justify-center gap-3 px-4 text-center"
+            className="absolute inset-0 rounded-[22px] flex flex-col items-center justify-center gap-3 px-4 text-center"
             style={{ background: 'rgba(23,23,23,0.85)', backdropFilter: 'blur(2px)' }}
           >
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F3ECE0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -238,39 +517,16 @@ export default function PassportCard({ user, completionPercent, missingFields }:
         )}
       </div>
 
-      {/* ── Controls — only when unlocked ── */}
+      {/* Download button (unlocked only) */}
       {!isLocked && (
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wide text-neutral-400">Theme:</span>
-            {(['paper', 'dark', 'emerald', 'ochre'] as Theme[]).map(th => (
-              <button
-                key={th}
-                onClick={() => setTheme(th)}
-                title={th}
-                className="w-4 h-4 rounded-full border-2 transition-transform hover:scale-110"
-                style={{
-                  background: THEMES[th].bg,
-                  borderColor: theme === th ? '#D15435' : '#ccc',
-                  boxShadow: theme === th ? '0 0 0 2px #D15435' : 'none',
-                }}
-              />
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <button onClick={copyLink} className="btn btn-outline btn-sm">
-              {copied ? '✓ Copied' : '🔗 Copy link'}
-            </button>
-            <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-amber btn-sm flex items-center gap-1.5">
-              View profile
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/>
-                <line x1="10" y1="14" x2="21" y2="3"/>
-              </svg>
-            </a>
-          </div>
-        </div>
+        <button
+          type="button"
+          disabled={isExporting}
+          onClick={handleDownload}
+          className="w-full py-3 px-4 rounded-xl bg-[#D15435] hover:bg-[#B34327] text-white text-xs font-black uppercase tracking-wider border-2 border-[#171717] shadow-[3px_3px_0px_0px_#171717] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all disabled:opacity-60"
+        >
+          {isExporting ? 'Generating PNG...' : 'Download Portrait Passport PNG'}
+        </button>
       )}
     </div>
   );
