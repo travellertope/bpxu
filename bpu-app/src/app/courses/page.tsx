@@ -38,7 +38,7 @@ export default async function CoursesPage() {
                             Professional<br />Development Courses
                         </h1>
                         <p className="text-lg max-w-3xl mx-auto font-medium leading-relaxed" style={{ color: 'rgba(255,255,255,0.7)' }}>
-                            Whether you seek career advancement, a new path, or entrepreneurial ventures —
+                            Whether you seek career advancement, a new path, or entrepreneurial ventures,
                             continuous learning is the key to success. Propel your career forward with free
                             accredited courses exclusively for BPU members.
                         </p>

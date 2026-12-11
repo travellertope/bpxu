@@ -211,7 +211,7 @@ export default function PartnershipPage() {
                                 <div className="text-4xl">🎉</div>
                                 <h3 className="text-xl font-black uppercase text-white">Enquiry Received!</h3>
                                 <p className="text-white/70 text-sm leading-relaxed">
-                                    Thank you for reaching out. Our partnerships team will review your enquiry and get back to you shortly.
+                                    Thank you for reaching out. Our partnerships team will review your enquiry and get back to you within 2 working days.
                                 </p>
                             </div>
                         ) : (

@@ -179,7 +179,7 @@ export default async function MembershipPage() {
                             </h1>
                             <p className="text-base sm:text-lg font-semibold leading-relaxed" style={{ color: 'var(--text-2)', maxWidth: '56ch', margin: '0 auto' }}>
                                 Discover a community that understands your unique journey as a Black professional in the UK.
-                                We know what you need to thrive — and our platform is designed to provide essential support
+                                We know what you need to thrive, and our platform is designed to provide essential support
                                 and opportunities to help you succeed.
                             </p>
                             {!session.authenticated && (

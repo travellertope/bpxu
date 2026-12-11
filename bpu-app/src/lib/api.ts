@@ -232,14 +232,14 @@ export class BPUApi {
                 id: c.id as number,
                 title: c.title as string,
                 excerpt: (c.excerpt as string) || '',
-                provider: (c.provider as string) || 'BPU Partner',
+                provider: (c.provider != null && typeof c.provider !== 'object' ? String(c.provider) : '') || 'BPU Partner',
                 category: (c.category as string) || 'Professional Development',
-                categories: (c.categories as string[]) || [],
-                tags: (c.tags as string[]) || [],
+                categories: Array.isArray(c.categories) ? (c.categories as string[]) : [],
+                tags: Array.isArray(c.tags) ? (c.tags as string[]) : [],
                 learn_more_url: (c.learn_more_url as string) || '#',
                 image: (c.image as string) || '',
-                duration: (c.duration as string) || '',
-                level: (c.level as string) || '',
+                duration: (c.duration != null && typeof c.duration !== 'object' ? String(c.duration) : ''),
+                level: (c.level != null && typeof c.level !== 'object' ? String(c.level) : ''),
                 status: 'Not Started' as const,
                 progress: 0,
             }));
@@ -261,14 +261,14 @@ export class BPUApi {
                 id: c.id as number,
                 title: c.title as string,
                 excerpt: (c.excerpt as string) || '',
-                provider: (c.provider as string) || 'BPU Partner',
+                provider: (c.provider != null && typeof c.provider !== 'object' ? String(c.provider) : '') || 'BPU Partner',
                 category: (c.category as string) || 'Professional Development',
-                categories: (c.categories as string[]) || [],
-                tags: (c.tags as string[]) || [],
+                categories: Array.isArray(c.categories) ? (c.categories as string[]) : [],
+                tags: Array.isArray(c.tags) ? (c.tags as string[]) : [],
                 learn_more_url: (c.learn_more_url as string) || '#',
                 image: (c.image as string) || '',
-                duration: (c.duration as string) || '',
-                level: (c.level as string) || '',
+                duration: (c.duration != null && typeof c.duration !== 'object' ? String(c.duration) : ''),
+                level: (c.level != null && typeof c.level !== 'object' ? String(c.level) : ''),
                 status: (c.status as CourseItem['status']) || 'Enrolled',
                 progress: (c.progress as number) || 0,
             }));
@@ -430,6 +430,19 @@ export class BPUApi {
             if (!res.ok) return [];
             const data = await res.json();
             return data.tickets || [];
+        } catch {
+            return [];
+        }
+    }
+
+    static async getPendingServiceRequests(jwt: string): Promise<{ id: number; type: string; status: string; created_at: string }[]> {
+        try {
+            const res = await fetch(`${WP_BACKEND_URL}/wp-json/bpu/v1/member/interview-prep-submit`, {
+                headers: { Authorization: `Bearer ${jwt}`, 'Cache-Control': 'no-store' },
+            });
+            if (!res.ok) return [];
+            const data = await res.json();
+            return (data.requests || []).filter((r: { status: string }) => r.status === 'pending' || r.status === 'in_progress');
         } catch {
             return [];
         }

@@ -58,7 +58,7 @@ export default function AboutPage() {
                             About Black<br />Professionals UK
                         </h1>
                         <p className="text-lg sm:text-xl font-semibold text-white/80 max-w-2xl leading-relaxed">
-                            Our journey began in 2016 with Edinburgh Black Professionals — a networking platform fuelled by engaging, speaker-led events.
+                            Our journey began in 2016 with Edinburgh Black Professionals, a networking platform fuelled by engaging, speaker-led events.
                         </p>
                     </div>
                 </section>
@@ -131,7 +131,7 @@ export default function AboutPage() {
                             Built for Individuals &amp; Organisations
                         </h2>
                         <p className="text-base text-text-2 leading-relaxed max-w-2xl mx-auto">
-                            Our updated platform has been designed with both individuals and organisations in mind. It seeks to harness the power of diversity and inclusion — which are essential for success in the modern workplace — connecting talent with opportunity at every level.
+                            Our updated platform has been designed with both individuals and organisations in mind. It seeks to harness the power of diversity and inclusion, which is essential for success in the modern workplace, connecting talent with opportunity at every level.
                         </p>
                     </div>
                 </section>

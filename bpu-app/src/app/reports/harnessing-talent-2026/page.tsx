@@ -59,7 +59,7 @@ const FINDINGS = [
         Icon: Globe,
         stat: '58%',
         label: 'First-Generation Immigrants',
-        desc: '58% are first-generation immigrants, bringing global skills — an enormous asset to organisations seeking international competitiveness.',
+        desc: '58% are first-generation immigrants, bringing global skills, an enormous asset to organisations seeking international competitiveness.',
     },
     {
         Icon: MapPin,
@@ -183,7 +183,7 @@ export default function HarnessingTalentPage() {
                                 The data tells a clear story
                             </h2>
                             <p className="mt-4 text-base text-white/60 max-w-2xl mx-auto leading-relaxed">
-                                Our members are among the most qualified professionals in Scotland. The systemic gaps between their credentials and their career outcomes are not a reflection of their ability — they are a reflection of structural inequality.
+                                Our members are among the most qualified professionals in Scotland. The systemic gaps between their credentials and their career outcomes are not a reflection of their ability, they are a reflection of structural inequality.
                             </p>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

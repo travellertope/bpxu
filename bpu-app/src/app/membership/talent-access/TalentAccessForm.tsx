@@ -62,7 +62,7 @@ export default function TalentAccessForm() {
                 <div className="w-16 h-16 rounded-full border-brutal shadow-brutal-sm bg-hp-accent text-white flex items-center justify-center text-2xl mx-auto">✓</div>
                 <h3 className="font-black uppercase text-xl tracking-tight">Interest Registered</h3>
                 <p className="text-text-2 max-w-sm mx-auto">
-                    Thank you for registering your interest in BPU Talent Access. Our partnerships team will be in touch shortly.
+                    Thank you for registering your interest in BPU Talent Access. Our partnerships team will get back to you within 2 working days.
                 </p>
             </div>
         );

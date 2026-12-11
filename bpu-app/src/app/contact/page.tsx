@@ -147,7 +147,7 @@ export default function ContactPage() {
                                         <div className="text-4xl">✅</div>
                                         <h3 className="text-xl font-black uppercase">Message Sent!</h3>
                                         <p className="text-text-2 text-sm leading-relaxed">
-                                            Thanks for reaching out. We'll get back to you as soon as possible.
+                                            Thanks for reaching out. We'll get back to you within 2 working days.
                                         </p>
                                     </div>
                                 ) : (

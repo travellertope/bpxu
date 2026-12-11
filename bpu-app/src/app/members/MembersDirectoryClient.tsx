@@ -397,7 +397,8 @@ function MemberCard({ member: m }: { member: PublicMemberProfile }) {
         {/* Square photo */}
         <div style={{ position: 'relative', aspectRatio: '1', background: '#111317', flexShrink: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo} alt={m.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          <img src={photo} alt={m.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            onError={e => { (e.currentTarget as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(m.display_name)}&background=111317&color=F3ECE0&bold=true&size=200`; }} />
           {/* Status pill overlay */}
           <span style={{
             position: 'absolute', bottom: 6, left: 6,

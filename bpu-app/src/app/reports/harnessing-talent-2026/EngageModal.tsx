@@ -107,9 +107,9 @@ export default function EngageModal() {
                                     <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto">
                                         <PaperPlaneTilt size={28} weight="bold" className="text-green-600" />
                                     </div>
-                                    <p className="font-black uppercase tracking-tight text-hp-dark">Submission received</p>
+                                    <p className="font-black uppercase tracking-tight text-hp-dark">Submission Received</p>
                                     <p className="text-sm text-text-2 leading-relaxed max-w-xs mx-auto">
-                                        Thank you for reaching out. A member of the BPU team will be in touch with you shortly.
+                                        Thank you for reaching out. A member of the BPU team will review your enquiry and get back to you within 2 working days.
                                     </p>
                                     <button onClick={() => setOpen(false)} className="mt-4 px-6 py-3 bg-hp-dark text-white font-black uppercase text-sm rounded-xl border-brutal shadow-brutal">
                                         Close

@@ -9,6 +9,9 @@ import {
 } from '@phosphor-icons/react';
 import { BPUUser, ACFProfile } from '@/lib/auth';
 import { JobListing, CourseItem, CVReview, EventItem } from '@/lib/api';
+import { SupportTicket } from '@/app/(member)/support/support-types';
+
+interface ServiceRequest { id: number; type: string; status: string; created_at: string }
 
 interface Props {
   user: BPUUser;
@@ -16,6 +19,8 @@ interface Props {
   courses: CourseItem[];
   reviews: CVReview[];
   events: EventItem[];
+  tickets: SupportTicket[];
+  serviceRequests: ServiceRequest[];
 }
 
 const NAV_SECTIONS = [
@@ -101,7 +106,7 @@ function QuickAccess() {
   );
 }
 
-export default function DashboardOverview({ user, jobs, courses, reviews, events }: Props) {
+export default function DashboardOverview({ user, jobs, courses, reviews, events, tickets, serviceRequests }: Props) {
   const isPro = user.is_pro;
   const profile: ACFProfile = user.profile;
   const cvUrl = user.cv_url || '';
@@ -164,6 +169,35 @@ export default function DashboardOverview({ user, jobs, courses, reviews, events
         <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl" style={{ background: '#fff7ed', border: '1px solid #fed7aa' }}>
           <p className="text-xs font-semibold" style={{ color: '#92400e' }}>⚡ Unlock AI-powered career tools</p>
           <a href="/upgrade" className="text-xs font-black px-3 py-1 rounded-lg shrink-0" style={{ background: '#b45309', color: '#fff' }}>Upgrade →</a>
+        </div>
+      )}
+
+      {/* Pending requests banner */}
+      {(tickets.some(t => t.status === 'open' || t.status === 'in_progress') || serviceRequests.length > 0) && (
+        <div className="card card-p space-y-2">
+          <p className="section-title">Pending requests</p>
+          {tickets.filter(t => t.status === 'open' || t.status === 'in_progress').map(t => (
+            <a key={t.id} href="/support" className="flex items-center justify-between gap-3 py-2 border-b border-border last:border-0 hover:bg-black/5 rounded px-1 -mx-1" style={{ textDecoration: 'none', color: 'inherit' }}>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold truncate">{t.subject}</p>
+                <p className="text-xs text-text-2 mt-0.5">Support · {t.category}</p>
+              </div>
+              <span className={`badge shrink-0 ${t.status === 'in_progress' ? 'badge-amber' : 'badge-gray'}`}>
+                {t.status === 'in_progress' ? 'In progress' : 'Open'}
+              </span>
+            </a>
+          ))}
+          {serviceRequests.map(r => (
+            <a key={r.id} href="/cv-clinic/interview-prep" className="flex items-center justify-between gap-3 py-2 border-b border-border last:border-0 hover:bg-black/5 rounded px-1 -mx-1" style={{ textDecoration: 'none', color: 'inherit' }}>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold truncate capitalize">{r.type.replace(/_/g, ' ')}</p>
+                <p className="text-xs text-text-2 mt-0.5">Career request</p>
+              </div>
+              <span className="badge badge-amber shrink-0">
+                {r.status === 'in_progress' ? 'In progress' : 'Pending'}
+              </span>
+            </a>
+          ))}
         </div>
       )}
 

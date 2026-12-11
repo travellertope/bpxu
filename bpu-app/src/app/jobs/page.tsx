@@ -51,7 +51,7 @@ export default async function JobsPage() {
                             Find Your Next<br />Opportunity
                         </h1>
                         <p className="text-lg max-w-3xl mx-auto font-medium leading-relaxed" style={{ color: 'rgba(255,255,255,0.7)' }}>
-                            Hundreds of jobs from organisations that prioritise diversity, equity, and inclusion —
+                            Hundreds of jobs from organisations that prioritise diversity, equity, and inclusion,
                             ensuring you have access to opportunities that value your unique skills and experiences.
                         </p>
                     </div>

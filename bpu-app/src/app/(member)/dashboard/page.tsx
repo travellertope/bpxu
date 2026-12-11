@@ -16,11 +16,13 @@ export default async function DashboardPage() {
     const cookieStore = await cookies();
     const jwt = cookieStore.get('bpu_session')?.value ?? '';
 
-    const [jobs, courses, reviews, events] = await Promise.all([
+    const [jobs, courses, reviews, events, tickets, serviceRequests] = await Promise.all([
         BPUApi.getJobRecommendations(user.id, jwt),
         BPUApi.getEnrolledCourses(jwt),
         BPUApi.getCVClinicReviews(jwt),
         BPUApi.getRegisteredEvents(jwt),
+        BPUApi.getSupportTickets(jwt),
+        BPUApi.getPendingServiceRequests(jwt),
     ]);
 
     return (
@@ -30,6 +32,8 @@ export default async function DashboardPage() {
             courses={courses}
             reviews={reviews}
             events={events}
+            tickets={tickets}
+            serviceRequests={serviceRequests}
         />
     );
 }
