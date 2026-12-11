@@ -206,9 +206,9 @@ export default function SafeSpacePage() {
                                 {sent ? (
                                     <div className="text-center py-12 space-y-4">
                                         <div className="text-5xl">✓</div>
-                                        <h3 className="text-xl font-black uppercase tracking-tight">Request Received</h3>
+                                        <h3 className="text-xl font-black uppercase tracking-tight">Submission Received</h3>
                                         <p className="text-gray-600">
-                                            Thank you for reaching out. Your message has been received confidentially. Someone will be in touch with you shortly.
+                                            Thank you for reaching out. Your message has been received confidentially. Someone will get back to you within 2 working days.
                                         </p>
                                     </div>
                                 ) : (
