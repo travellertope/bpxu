@@ -36,8 +36,8 @@ const LEADERSHIP = [
 
 const MILESTONES = [
     { year: '2016', text: 'Founded in Edinburgh as a networking platform fuelled by engaging, speaker-led events.' },
-    { year: '2019', text: 'Expanded to cover the whole of Scotland as Black Professionals Scotland, with a growing membership across major cities.' },
-    { year: '2023', text: 'Extended our reach to the rest of the UK, becoming Black Professionals United Kingdom.' },
+    { year: '2020', text: 'Expanded to cover the whole of Scotland as Black Professionals Scotland, with a growing membership across major cities.' },
+    { year: '2024', text: 'Extended our reach to the rest of the UK, becoming Black Professionals United Kingdom.' },
     { year: 'Today', text: 'A thriving platform serving professionals in Tech, Finance, the Arts, and more across the entire United Kingdom.' },
 ];
 
@@ -178,9 +178,6 @@ export default function AboutPage() {
                                 <p className="text-sm text-white/60 leading-relaxed">
                                     We are honoured to share the awards and achievements that highlight our impactful contributions to the community.
                                 </p>
-                                <a href="/awards" className="inline-block text-sm font-black uppercase tracking-wide text-hp-accent hover:underline">
-                                    Learn More →
-                                </a>
                             </div>
                             <div className="p-6 rounded-2xl border-2 border-white/20 hover:border-white/60 transition-colors space-y-3">
                                 <p className="font-black uppercase tracking-tight text-white">Partnership</p>

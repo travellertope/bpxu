@@ -55,8 +55,8 @@ export default function NextGenApplyClient({ user }: Props) {
             if (cvFile) fd.append('file-cv', cvFile);
 
             const res  = await fetch('/api/programmes/nextgen', { method: 'POST', body: fd });
-            const data = await res.json();
-            if (data.status === 'mail_sent' || data.status === 'success' || res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (res.ok || data.status === 'mail_sent' || data.status === 'success') {
                 setSubmitted(true);
                 setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
             } else {
