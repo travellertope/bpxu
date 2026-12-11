@@ -397,39 +397,53 @@ export default function PassportCard({ user, completionPercent, missingFields }:
   };
 
   return (
-    <div className="space-y-3 max-w-[360px]">
-      {/* Theme & Layout toolbar */}
-      <div className="flex items-center justify-between bg-white border-2 border-[#171717] rounded-xl p-2.5 shadow-[3px_3px_0px_0px_#171717]">
-        <div className="flex items-center gap-2">
-          {(Object.keys(THEMES) as PassportThemeKey[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              title={THEMES[key].label}
-              onClick={() => setThemeKey(key)}
-              className={`w-6 h-6 rounded-full border-2 border-[#171717] transition-transform ${
-                themeKey === key ? 'scale-110 ring-2 ring-[#D15435]' : 'opacity-80'
-              }`}
-              style={{ background: THEMES[key].swatch }}
-            />
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => setCompact((prev) => !prev)}
-          className="px-2.5 py-1 rounded-lg border-2 border-[#171717] bg-[#F7F7F5] text-[10px] font-black uppercase tracking-wider hover:bg-neutral-200"
-        >
-          {compact ? 'Full Card' : 'Compact'}
-        </button>
-      </div>
-
+    <div className="max-w-[360px]">
       {/* Passport card */}
       <div className="relative">
         <div
-          className={`w-full rounded-[22px] ${t.cardBg} ${t.textPrimary} border-[2.5px] border-[#171717] shadow-[6px_6px_0px_0px_#171717] p-5 transition-colors duration-200${
-            isLocked ? ' blur-sm pointer-events-none select-none' : ''
-          }`}
+          className={`w-full rounded-[22px] ${t.cardBg} ${t.textPrimary} border-[2.5px] border-[#171717] shadow-[6px_6px_0px_0px_#171717] p-5 relative transition-colors duration-200`}
         >
+          {/* Subtle micro-controls strip — inside the card, top */}
+          <div className={`flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-current/10 opacity-80 hover:opacity-100 transition-opacity${isLocked ? ' pointer-events-none' : ''}`}>
+            <div className="flex items-center gap-1.5">
+              {(Object.keys(THEMES) as PassportThemeKey[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  title={THEMES[key].label}
+                  onClick={() => setThemeKey(key)}
+                  className={`w-4 h-4 rounded-full border border-current/40 transition-transform ${
+                    themeKey === key ? 'scale-125 ring-1 ring-[#D15435]' : 'opacity-70 hover:opacity-100'
+                  }`}
+                  style={{ background: THEMES[key].swatch }}
+                />
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCompact((prev) => !prev)}
+                className="px-2 py-0.5 rounded-md border border-current/20 hover:border-current/50 text-[9px] font-mono font-bold uppercase tracking-wider transition-colors"
+              >
+                {compact ? 'Full' : 'Compact'}
+              </button>
+              {!isLocked && (
+                <button
+                  type="button"
+                  disabled={isExporting}
+                  onClick={handleDownload}
+                  title="Download Portrait PNG"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-current/20 hover:bg-[#D15435] hover:text-white hover:border-[#D15435] text-[9px] font-mono font-bold uppercase tracking-wider transition-colors disabled:opacity-50"
+                >
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                  </svg>
+                  <span>{isExporting ? '…' : 'PNG'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
           {/* Header */}
           <div className={`flex items-center justify-between gap-2 pb-3.5 mb-5 border-b-2 ${t.borderDivider}`}>
             <div className="flex items-center">
@@ -549,17 +563,6 @@ export default function PassportCard({ user, completionPercent, missingFields }:
         )}
       </div>
 
-      {/* Download button (unlocked only) */}
-      {!isLocked && (
-        <button
-          type="button"
-          disabled={isExporting}
-          onClick={handleDownload}
-          className="w-full py-3 px-4 rounded-xl bg-[#D15435] hover:bg-[#B34327] text-white text-xs font-black uppercase tracking-wider border-2 border-[#171717] shadow-[3px_3px_0px_0px_#171717] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all disabled:opacity-60"
-        >
-          {isExporting ? 'Generating PNG...' : 'Download Portrait Passport PNG'}
-        </button>
-      )}
     </div>
   );
 }
