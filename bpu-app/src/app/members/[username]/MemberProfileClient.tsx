@@ -134,6 +134,7 @@ function downloadPassport(m: PublicMemberProfile) {
       'United Kingdom',
     experienceYears: m.years_of_experience || '0',
     avatarUrl: m.photo_url || `https://www.gravatar.com/avatar/${encodeURIComponent(m.username)}?s=220&d=mp`,
+    profileUrl: `https://web.blackprofessionals.uk/members/${m.username}`,
   });
 }
 

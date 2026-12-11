@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import QRCode from 'qrcode';
 import { BPUUser } from '@/lib/auth';
 
 export type PassportThemeKey = 'heritageCream' | 'obsidianGold' | 'royalNavy';
@@ -78,6 +79,7 @@ export interface PassportExportData {
   location: string;
   experienceYears: string;
   avatarUrl?: string | null;
+  profileUrl?: string;
 }
 
 export async function exportPortraitPassportPng(
@@ -309,18 +311,28 @@ export async function exportPortraitPassportPng(
     const qrSize = 76;
     const qrX = width - pad - qrSize;
     const qrY = div2Y + 14;
+    // Draw white rounded background
     roundRect(qrX, qrY, qrSize, qrSize, 10);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.strokeStyle = '#171717';
     ctx.lineWidth = 2.5;
     ctx.stroke();
-    ctx.fillStyle = '#171717';
-    ctx.fillRect(qrX + 10, qrY + 10, 18, 18);
-    ctx.fillRect(qrX + 48, qrY + 10, 18, 18);
-    ctx.fillRect(qrX + 10, qrY + 48, 18, 18);
-    ctx.fillRect(qrX + 34, qrY + 34, 12, 12);
-    ctx.fillRect(qrX + 50, qrY + 50, 14, 14);
+    // Generate and draw real QR code
+    const qrUrl = data.profileUrl || `https://web.blackprofessionals.uk/members/${data.memberId}`;
+    try {
+      const qrCanvas = document.createElement('canvas');
+      await QRCode.toCanvas(qrCanvas, qrUrl, {
+        width: qrSize * scale,
+        margin: 1,
+        color: { dark: '#171717', light: '#FFFFFF' },
+      });
+      ctx.save();
+      roundRect(qrX + 4, qrY + 4, qrSize - 8, qrSize - 8, 7);
+      ctx.clip();
+      ctx.drawImage(qrCanvas, qrX + 4, qrY + 4, qrSize - 8, qrSize - 8);
+      ctx.restore();
+    } catch { /* fall through — white square remains */ }
   }
 
   const dataUrl = canvas.toDataURL('image/png');
@@ -340,6 +352,7 @@ export default function PassportCard({ user, completionPercent, missingFields }:
   const [themeKey, setThemeKey] = useState<PassportThemeKey>('heritageCream');
   const [compact, setCompact] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
   const p = user.profile;
   const t = THEMES[themeKey];
@@ -349,6 +362,17 @@ export default function PassportCard({ user, completionPercent, missingFields }:
   const memberId = `BPU-${String(user.id).slice(-4).padStart(4, '0')}`;
   const sector = p.industryfield_of_expertise || p.industry || '';
   const location = [p.location_city, p.where_in_the_uk].filter(Boolean).join(', ') || p.country_location || 'United Kingdom';
+  const profileUrl = `https://web.blackprofessionals.uk/members/${user.username}`;
+
+  useEffect(() => {
+    QRCode.toDataURL(profileUrl, {
+      width: 128,
+      margin: 1,
+      color: { dark: '#171717', light: '#FFFFFF' },
+    })
+      .then(setQrDataUrl)
+      .catch(() => {});
+  }, [profileUrl]);
 
   const handleDownload = async () => {
     setIsExporting(true);
@@ -363,6 +387,7 @@ export default function PassportCard({ user, completionPercent, missingFields }:
           location,
           experienceYears: p.years_of_experience || '0',
           avatarUrl: user.photo_url || null,
+          profileUrl,
         },
         { themeKey, compact }
       );
@@ -471,18 +496,20 @@ export default function PassportCard({ user, completionPercent, missingFields }:
                 <div className={`${t.textMuted} uppercase`}>UK-BPU-2026</div>
               </div>
 
-              <div className="w-14 h-14 p-1 bg-white border-2 border-[#171717] rounded-lg shrink-0">
-                <svg viewBox="0 0 100 100" className="w-full h-full text-[#171717]" fill="currentColor">
-                  <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M20,20 h5 v5 h-5 z" />
-                  <path d="M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M75,20 h5 v5 h-5 z" />
-                  <path d="M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M20,75 h5 v5 h-5 z" />
-                  <rect x="42" y="12" width="8" height="8" />
-                  <rect x="44" y="42" width="12" height="12" />
-                  <rect x="65" y="45" width="10" height="8" />
-                  <rect x="45" y="68" width="14" height="8" />
-                  <rect x="70" y="70" width="16" height="16" />
-                </svg>
-              </div>
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-14 h-14 p-1 bg-white border-2 border-[#171717] rounded-lg shrink-0 flex items-center justify-center overflow-hidden"
+                title="Scan to view public profile"
+              >
+                {qrDataUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={qrDataUrl} alt="QR code — scan to view profile" className="w-full h-full" />
+                ) : (
+                  <div className="w-full h-full bg-[#e5e7eb] animate-pulse rounded" />
+                )}
+              </a>
             </div>
           )}
         </div>
