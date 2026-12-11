@@ -174,9 +174,24 @@ export async function exportPortraitPassportPng(
   ctx.lineWidth = 2.5;
   ctx.strokeStyle = '#171717';
   ctx.stroke();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '900 19px Inter, sans-serif';
-  ctx.fillText('BP', pad + 10, pad + 32);
+
+  // Draw real BPU logo (inverted white) inside the blue box
+  await new Promise<void>((resolve) => {
+    const logoImg = new Image();
+    logoImg.onload = () => {
+      ctx.save();
+      roundRect(pad, pad, 50, 50, 10);
+      ctx.clip();
+      const lPad = 8;
+      ctx.filter = 'brightness(0) invert(1)';
+      ctx.drawImage(logoImg, pad + lPad, pad + lPad, 50 - lPad * 2, 50 - lPad * 2);
+      ctx.filter = 'none';
+      ctx.restore();
+      resolve();
+    };
+    logoImg.onerror = () => resolve();
+    logoImg.src = '/images/bpu-logo.png';
+  });
 
   ctx.fillStyle = theme.canvasText;
   ctx.font = '800 13px Inter, sans-serif';
@@ -402,8 +417,9 @@ export default function PassportCard({ user, completionPercent, missingFields }:
           {/* Header */}
           <div className={`flex items-center justify-between gap-2 pb-3.5 mb-5 border-b-2 ${t.borderDivider}`}>
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded bg-[#1B3664] text-white font-black text-xs flex items-center justify-center border border-[#171717]">
-                BP
+              <div className="w-7 h-7 rounded bg-[#1B3664] flex items-center justify-center border border-[#171717] overflow-hidden p-0.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/bpu-logo.png" alt="BPU" className="w-full h-full object-contain" style={{ filter: 'brightness(0) invert(1)' }} />
               </div>
               <div className="leading-none">
                 <div className="text-[9px] font-extrabold uppercase">Black</div>
