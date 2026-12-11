@@ -655,11 +655,11 @@ export default function ProfileClient({ user }: Props) {
 
             <div className="columns-1 md:columns-2 gap-3">
               {/* Account */}
-              <Accordion label="Account" hint={user.display_name}>
+              <Accordion label="Account" hint={[profile.first_name, profile.last_name].filter(Boolean).join(' ') || user.display_name}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className={FL} style={{ color: '#6b7280' }}>Display name</label>
-                    <input className={F} style={fstyle} value={user.display_name} disabled readOnly />
+                    <input className={F} style={fstyle} value={[profile.first_name, profile.last_name].filter(Boolean).join(' ') || user.display_name} disabled readOnly />
                   </div>
                   <div>
                     <label className={FL} style={{ color: '#6b7280' }}>Email</label>

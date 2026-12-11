@@ -91,8 +91,8 @@ export async function exportPortraitPassportPng(
   const theme = THEMES[themeKey];
 
   const scale = 2;
-  const width = 640;
-  const pad = 44;
+  const width = 420;
+  const pad = 36;
 
   const cleanName = (data.fullName || 'VERIFIED MEMBER').trim();
   const cleanSector = (data.sector || 'Professional').trim();
@@ -234,7 +234,24 @@ export async function exportPortraitPassportPng(
         ctx.save();
         roundRect(photoX, photoY, photoW, photoH, 20);
         ctx.clip();
-        ctx.drawImage(img, photoX, photoY, photoW, photoH);
+        // Cover-fit: crop the source image to fill the destination rectangle
+        const natW = img.naturalWidth;
+        const natH = img.naturalHeight;
+        const natRatio = natW / natH;
+        const dstRatio = photoW / photoH;
+        let sx: number, sy: number, sw: number, sh: number;
+        if (natRatio > dstRatio) {
+          sh = natH;
+          sw = natH * dstRatio;
+          sx = (natW - sw) / 2;
+          sy = 0;
+        } else {
+          sw = natW;
+          sh = natW / dstRatio;
+          sx = 0;
+          sy = (natH - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, photoX, photoY, photoW, photoH);
         ctx.restore();
         resolve();
       };
