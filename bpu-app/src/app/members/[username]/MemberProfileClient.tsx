@@ -638,13 +638,13 @@ export default function MemberProfileClient({ member: initialMember, username, i
               </section>
             )}
 
-            {/* VERIFIED BADGES & SKILLS */}
+            {/* BADGES & SKILLS */}
             {skills.length > 0 && (
               <section style={{ ...brutalCard, padding: '20px 24px' }}>
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4" style={{ borderBottom: `2px solid ${DARK}` }}>
                   <h2 className="text-xs font-black uppercase tracking-widest flex items-center gap-2" style={{ color: DARK }}>
                     <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
-                    Verified Badges &amp; Skills
+                    Badges &amp; Skills
                   </h2>
                   <span className="text-[11px] font-mono font-bold text-neutral-500">{skills.length} CAPABILITIES</span>
                 </div>
@@ -1047,7 +1047,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
 
       {/* Passport verify modal */}
       <Modal id="modal-passport" open={showPassport} onClose={() => setShowPassport(false)}>
-        <ModalHeader title="Verified Credential Scanner" onClose={() => setShowPassport(false)} />
+        <ModalHeader title="Credential Scanner" onClose={() => setShowPassport(false)} />
         <div className="p-4 space-y-4">
           <div className="rounded-xl overflow-hidden" style={{ background: PAPER, color: SLATE, border: `4px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}`, fontFamily: 'Inter, sans-serif' }}>
             <div className="flex justify-between items-center px-5 py-3" style={{ borderBottom: `2px solid ${BORDER}` }}>
