@@ -35,7 +35,7 @@ function passportNo(id: number) {
 function deriveStatus(m: PublicMemberProfile) {
   if (m.roles?.includes('bpu_mentor')) return 'ALUMNI MENTOR';
   if (m.is_pro) return 'PRO MEMBER';
-  return 'VERIFIED MEMBER';
+  return 'MEMBER';
 }
 
 function topSkills(m: PublicMemberProfile, max = 3): string[] {
@@ -374,9 +374,9 @@ function MemberCard({ member: m }: { member: PublicMemberProfile }) {
       ? m.expertise_not_listed
       : cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
   const subtitle = m.job_title || industry || '';
-  const statusShort = status === 'VERIFIED MEMBER' ? 'VERIFIED' : status === 'PRO MEMBER' ? 'PRO' : 'MENTOR';
+  const statusShort = status === 'MEMBER' ? 'MEMBER' : status === 'PRO MEMBER' ? 'PRO' : 'MENTOR';
   const statusBg = status === 'PRO MEMBER' ? '#001478' : status === 'ALUMNI MENTOR' ? '#C5491F' : '#F3ECE0';
-  const statusColor = status === 'VERIFIED MEMBER' ? '#111317' : '#fff';
+  const statusColor = status === 'MEMBER' ? '#111317' : '#fff';
 
   return (
     <a href={`/members/${m.username}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>

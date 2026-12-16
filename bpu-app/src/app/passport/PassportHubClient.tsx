@@ -48,7 +48,7 @@ function passportBadge(member: PassportMember): string {
     if (member.placement_scheme === 'active') return 'ON PLACEMENT';
     if (member.mentorship_status === 'mentor') return 'MENTOR';
     if (member.is_pro) return 'PRO MEMBER';
-    return 'VERIFIED MEMBER';
+    return 'MEMBER';
 }
 
 function memberLocation(member: PassportMember): string {
@@ -415,7 +415,7 @@ export default function PassportHubClient({ initialMembers = [] }: { initialMemb
                             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: '#d9381e' }} />
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                                 <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: '#d9381e', fontFamily: 'monospace', textTransform: 'uppercase' }}>BPU Digital Passport</span>
-                                <span style={{ fontSize: 9, fontWeight: 700, border: '1px solid #1a1a1a', borderRadius: 3, padding: '2px 6px', color: '#1a1a1a', letterSpacing: '0.08em' }}>VERIFIED</span>
+                                <span style={{ fontSize: 9, fontWeight: 700, border: '1px solid #1a1a1a', borderRadius: 3, padding: '2px 6px', color: '#1a1a1a', letterSpacing: '0.08em' }}>MEMBER</span>
                             </div>
                             <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', marginBottom: 16 }}>
                                 <div style={{ width: 52, height: 52, borderRadius: 8, background: '#1a1a1a', border: '2px solid #1a1a1a', flexShrink: 0 }} />
