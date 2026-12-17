@@ -38,7 +38,7 @@ const PROGRAMMES = [
         badge: 'Apprenticeships',
         title: "BPU's NextGen Apprenticeship Programme",
         body: 'Our apprenticeship programme spans a variety of sectors, providing structured pathways into employment with full employer support throughout.',
-        sectors: 'Business Administration, Digital Marketing, Engineering, Finance, Human Resources, Project Management, Technology & IT, Customer Service, Healthcare, Media and Creative Industries.',
+        sectors: 'Business Administration, Digital Marketing, Engineering, Finance, Human Resources, Project Management, Technology & IT, Customer Service, Healthcare, Media and Creative Industries, and more.',
         image: 'https://blackprofessionals.uk/wp-content/uploads/elementor/thumbs/Next-Gen-builders-rpvfdhgxvjv0qzan43320a3czx5u5q2zv7rv132lzw.png',
         imageAlt: 'Apprenticeship Programme – Next Gen Builders',
         cta: { label: 'Register Now', href: '/membership/nextgen' },

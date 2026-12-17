@@ -11,8 +11,8 @@ import {
 
 const STATS = [
     { val: '7,000+', label: 'Members' },
-    { val: '30+',    label: 'Corporate Partners' },
-    { val: '200+',   label: 'Vacancies' },
+    { val: '100+',   label: 'Corporate Partners' },
+    { val: '2000+',  label: 'Vacancies' },
 ];
 
 export default function LoginForm({ isPaired }: { isPaired?: boolean }) {

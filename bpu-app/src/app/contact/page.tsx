@@ -105,8 +105,8 @@ export default function ContactPage() {
                                     <div className="space-y-4">
                                         <div>
                                             <p className="text-xs font-black uppercase tracking-widest text-text-3 mb-1">Email</p>
-                                            <a href="mailto:info@blackprofessionals.uk" className="text-sm font-semibold text-hp-accent hover:underline break-all">
-                                                info@blackprofessionals.uk
+                                            <a href="mailto:hello@blackprofessionals.uk" className="text-sm font-semibold text-hp-accent hover:underline break-all">
+                                                hello@blackprofessionals.uk
                                             </a>
                                         </div>
                                         <div>

@@ -199,9 +199,9 @@ export default function HomePageClient() {
   }, []);
 
   const members    = useCounter(7000, counting);
-  const partners   = useCounter(30,   counting);
+  const partners   = useCounter(100,  counting);
   const placements = useCounter(1000, counting);
-  const vacancies  = useCounter(200,  counting);
+  const vacancies  = useCounter(2000, counting);
 
   return (
     <div className="bg-hp-bg text-hp-dark antialiased overflow-x-hidden flex-1">
@@ -570,7 +570,7 @@ export default function HomePageClient() {
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div className="flex justify-between items-end mb-12">
             <div>
-              <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight">Recent Engagements</h2>
+              <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight">Members & Partners Stories</h2>
               <p className="text-xl mt-2 font-medium">Catch up on our most recent updates and conversations.</p>
             </div>
           </div>
