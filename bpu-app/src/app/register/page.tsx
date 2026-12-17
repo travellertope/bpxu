@@ -385,7 +385,6 @@ function RegisterForm() {
               ))}
             </div>
           </div>
-          <p className="text-white/25 text-xs">Photo: Unsplash / Brooke Cagle</p>
         </div>
       </div>
 

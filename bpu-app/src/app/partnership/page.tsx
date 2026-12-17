@@ -185,7 +185,7 @@ export default function PartnershipPage() {
                                     <img
                                         src={p.logo}
                                         alt={p.name}
-                                        className="h-10 w-auto max-w-full object-contain grayscale hover:grayscale-0 transition-all"
+                                        className="h-14 w-auto max-w-full object-contain grayscale hover:grayscale-0 transition-all"
                                     />
                                 </a>
                             ))}

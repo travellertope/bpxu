@@ -9,8 +9,8 @@ import {
   ArrowRight,
   UsersThree, Buildings, Briefcase, MagnifyingGlass,
   ListMagnifyingGlass, MicrophoneStage, FileText, Users,
-  GraduationCap, CalendarStar, Lifebuoy, ChartBar, Play,
-  LinkedinLogo, TwitterLogo, InstagramLogo, TiktokLogo,
+  GraduationCap, CalendarStar, Lifebuoy, ChartBar,
+  LinkedinLogo, InstagramLogo, TiktokLogo,
 } from '@phosphor-icons/react';
 
 /* ─── WordPress post shape (minimal) ─── */
@@ -336,6 +336,74 @@ export default function HomePageClient() {
         </div>
       </section>
 
+      {/* ── Partners & Press ── */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl font-black uppercase tracking-tight mb-4">
+            Organisations Championing Diversity &amp; Inclusion
+          </h2>
+          <p className="text-lg font-medium text-gray-600 mb-12">
+            Proudly partnering with industry leaders to create actionable change.
+          </p>
+
+          {/* Auto-scrolling partner logo marquee */}
+          <div className="marquee-container mb-16">
+            <div className="marquee-content">
+              {[...PARTNERS, ...PARTNERS].map((p, i) => (
+                <a
+                  key={i}
+                  href={p.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center px-8 whitespace-nowrap"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={p.logo}
+                    alt={p.name}
+                    className="h-16 max-w-[140px] w-auto object-contain opacity-70 hover:opacity-100 transition-opacity"
+                  />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <a
+            href="/partnership"
+            className="inline-block bg-hp-bg text-black px-6 py-3 rounded-xl border-brutal shadow-brutal-sm hover:shadow-brutal interactive-card uppercase font-black text-sm mb-24"
+          >
+            Learn More About Partnering
+          </a>
+
+          <div className="border-t-4 border-black pt-12">
+            <h3 className="text-xl font-black uppercase tracking-tight mb-8">Press Mentions</h3>
+            <div className="flex justify-center items-center gap-10 flex-wrap">
+              {[
+                { name: 'Insider',               href: 'https://www.insider.co.uk/news/diversity-advocate-calls-out-subtle-23722129',                                                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Insider.png' },
+                { name: 'Accounting & Business', href: 'https://abmagazine.accaglobal.com/global/articles/2021/jan/interviews/diversity-is-everyone-s-business.html',                                                         logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Accounting-Business.png' },
+                { name: 'Scottish Business News', href: 'https://scottishbusiness.news/black-professionals-uk-strengthens-scotlands-workforce-diversity-with-2025-black-interns-and-black-talents-programmes/',               logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Scottish-Business-News.png' },
+                { name: 'The Scotsman',           href: 'https://www.scotsman.com/business/call-for-scots-financial-firms-to-step-up-support-of-black-workers-3164616',                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/scotsman-logo-1.png' },
+              ].map(({ name, href, logo }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={logo}
+                    alt={name}
+                    className="h-8 w-auto object-contain grayscale hover:grayscale-0 transition-all opacity-60 hover:opacity-100"
+                  />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <MilestonesSection />
 
       {/* ── Featured Members ── */}
@@ -609,11 +677,6 @@ export default function HomePageClient() {
                       <span className="text-white/40 font-black text-4xl leading-none uppercase">BPU</span>
                     </div>
                   )}
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center border-brutal pl-1">
-                      <Play weight="fill" size={24} />
-                    </div>
-                  </div>
                 </a>
                 <h3 className="font-black text-xl leading-tight mb-2 group-hover:text-hp-accent transition-colors">
                   {title}
@@ -625,74 +688,6 @@ export default function HomePageClient() {
               </article>
             );
           })}
-        </div>
-      </section>
-
-      {/* ── Partners & Press ── */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-4">
-            Organisations Championing Diversity &amp; Inclusion
-          </h2>
-          <p className="text-lg font-medium text-gray-600 mb-12">
-            Proudly partnering with industry leaders to create actionable change.
-          </p>
-
-          {/* Auto-scrolling partner logo marquee */}
-          <div className="marquee-container mb-16">
-            <div className="marquee-content">
-              {[...PARTNERS, ...PARTNERS].map((p, i) => (
-                <a
-                  key={i}
-                  href={p.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center px-8 whitespace-nowrap"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={p.logo}
-                    alt={p.name}
-                    className="h-20 w-auto object-contain opacity-70 hover:opacity-100 transition-opacity"
-                  />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <a
-            href="/partnership"
-            className="inline-block bg-hp-bg text-black px-6 py-3 rounded-xl border-brutal shadow-brutal-sm hover:shadow-brutal interactive-card uppercase font-black text-sm mb-24"
-          >
-            Learn More About Partnering
-          </a>
-
-          <div className="border-t-4 border-black pt-12">
-            <h3 className="text-xl font-black uppercase tracking-tight mb-8">Press Mentions</h3>
-            <div className="flex justify-center items-center gap-10 flex-wrap">
-              {[
-                { name: 'Insider',               href: 'https://www.insider.co.uk/news/diversity-advocate-calls-out-subtle-23722129',                                                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Insider.png' },
-                { name: 'Accounting & Business', href: 'https://abmagazine.accaglobal.com/global/articles/2021/jan/interviews/diversity-is-everyone-s-business.html',                                                         logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Accounting-Business.png' },
-                { name: 'Scottish Business News', href: 'https://scottishbusiness.news/black-professionals-uk-strengthens-scotlands-workforce-diversity-with-2025-black-interns-and-black-talents-programmes/',               logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Scottish-Business-News.png' },
-                { name: 'The Scotsman',           href: 'https://www.scotsman.com/business/call-for-scots-financial-firms-to-step-up-support-of-black-workers-3164616',                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/scotsman-logo-1.png' },
-              ].map(({ name, href, logo }) => (
-                <a
-                  key={name}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={logo}
-                    alt={name}
-                    className="h-8 w-auto object-contain grayscale hover:grayscale-0 transition-all opacity-60 hover:opacity-100"
-                  />
-                </a>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
@@ -715,9 +710,6 @@ export default function HomePageClient() {
               <div className="flex gap-4">
                 <a href="https://linkedin.com/company/blackprofessionalsuk" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-hp-accent transition-colors">
                   <LinkedinLogo weight="fill" size={20} />
-                </a>
-                <a href="https://twitter.com/blackprosuk" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-hp-accent transition-colors">
-                  <TwitterLogo weight="fill" size={20} />
                 </a>
                 <a href="https://instagram.com/blackprofessionalsuk" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-hp-accent transition-colors">
                   <InstagramLogo weight="fill" size={20} />
