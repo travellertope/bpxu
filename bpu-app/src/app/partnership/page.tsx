@@ -2,7 +2,7 @@
 
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Target, Buildings, Megaphone, Handshake, Globe, Rocket } from '@phosphor-icons/react';
 
 const WP = 'https://blackprofessionals.uk/wp-content/uploads';
@@ -90,6 +90,7 @@ export default function PartnershipPage() {
     const [submitting, setSubmitting]     = useState(false);
     const [submitted, setSubmitted]       = useState(false);
     const [error, setError]               = useState('');
+    const confRef = useRef<HTMLDivElement>(null);
 
     function toggleInterest(item: string) {
         setInterests(prev =>
@@ -114,7 +115,7 @@ export default function PartnershipPage() {
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Submission failed');
             setSubmitted(true);
-            setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+            setTimeout(() => confRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
         } finally {
@@ -207,7 +208,7 @@ export default function PartnershipPage() {
                         </p>
 
                         {submitted ? (
-                            <div className="rounded-2xl border-2 border-white p-8 text-center space-y-4">
+                            <div ref={confRef} className="rounded-2xl border-2 border-white p-8 text-center space-y-4">
                                 <div className="text-4xl">🎉</div>
                                 <h3 className="text-xl font-black uppercase text-white">Enquiry Received!</h3>
                                 <p className="text-white/70 text-sm leading-relaxed">

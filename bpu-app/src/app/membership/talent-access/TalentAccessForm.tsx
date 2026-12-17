@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 const INPUT_CLASS = 'w-full px-4 py-3 rounded-xl font-medium text-sm border-brutal bg-white focus:outline-none focus:ring-2 focus:ring-hp-accent';
 const LABEL_CLASS = 'block text-xs font-black uppercase tracking-widest mb-1.5';
@@ -22,6 +22,10 @@ export default function TalentAccessForm() {
     const [submitted,   setSubmitted]   = useState(false);
     const [error,       setError]       = useState('');
     const formRef = useRef<HTMLFormElement>(null);
+    const confRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (submitted) setTimeout(() => confRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    }, [submitted]);
 
     function toggleProgramme(val: string) {
         setProgrammes(prev => prev.includes(val) ? prev.filter(p => p !== val) : [...prev, val]);
@@ -45,7 +49,6 @@ export default function TalentAccessForm() {
             const data = await res.json();
             if (data.status === 'mail_sent' || res.ok) {
                 setSubmitted(true);
-                setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
             } else {
                 setError(data.message || 'Something went wrong. Please try again.');
             }
@@ -58,7 +61,7 @@ export default function TalentAccessForm() {
 
     if (submitted) {
         return (
-            <div className="p-8 rounded-2xl border-brutal shadow-brutal bg-white text-center space-y-4">
+            <div ref={confRef} className="p-8 rounded-2xl border-brutal shadow-brutal bg-white text-center space-y-4">
                 <div className="w-16 h-16 rounded-full border-brutal shadow-brutal-sm bg-hp-accent text-white flex items-center justify-center text-2xl mx-auto">✓</div>
                 <h3 className="font-black uppercase text-xl tracking-tight">Interest Registered</h3>
                 <p className="text-text-2 max-w-sm mx-auto">

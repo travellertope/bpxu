@@ -394,9 +394,9 @@ export default async function WorkPlacementPage() {
                                 workplacements@blackprofessionals.uk
                             </a>
                         </p>
-                        <p className="text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>
+                        <p className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.6)' }}>
                             Also interested in employer opportunities?{' '}
-                            <a href="/membership/talent-access/" className="underline" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                            <a href="/membership/talent-access/" className="underline font-bold" style={{ color: 'rgba(255,255,255,0.9)' }}>
                                 Talent Access for Employers →
                             </a>
                         </p>
