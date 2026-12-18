@@ -2,7 +2,7 @@
 
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Target, Buildings, Megaphone, Handshake, Globe, Rocket } from '@phosphor-icons/react';
 
 const WP = 'https://blackprofessionals.uk/wp-content/uploads';
@@ -15,7 +15,6 @@ const PARTNERS = [
     { name: 'Capco',                              href: 'https://www.capco.com/',               logo: `${WP}/2026/08/capco.png` },
     { name: 'FreeAgent',                          href: 'https://www.freeagent.com/en/',        logo: `${WP}/2026/05/free-agent-.png` },
     { name: 'M&G',                                href: 'https://www.mandg.com/',               logo: `${WP}/2026/02/m-and-g.png` },
-    { name: 'Walter Scott',                       href: 'https://www.walterscott.com/',         logo: `${WP}/2025/10/walter-scott-1.png` },
     { name: 'Charles River',                      href: 'https://www.criver.com/',              logo: `${WP}/2023/11/charles_river-1.jpg` },
     { name: 'Cairngorms',                         href: 'https://cairngorms.co.uk/',            logo: `${WP}/2023/11/Cairngorms.jpg` },
     { name: 'RSPB',                               href: 'https://www.rspb.org.uk/',             logo: `${WP}/2023/11/RSPB.jpg` },
@@ -90,6 +89,7 @@ export default function PartnershipPage() {
     const [submitting, setSubmitting]     = useState(false);
     const [submitted, setSubmitted]       = useState(false);
     const [error, setError]               = useState('');
+    const confRef = useRef<HTMLDivElement>(null);
 
     function toggleInterest(item: string) {
         setInterests(prev =>
@@ -114,7 +114,7 @@ export default function PartnershipPage() {
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Submission failed');
             setSubmitted(true);
-            setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+            setTimeout(() => confRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
         } finally {
@@ -185,7 +185,7 @@ export default function PartnershipPage() {
                                     <img
                                         src={p.logo}
                                         alt={p.name}
-                                        className="h-10 w-auto max-w-full object-contain grayscale hover:grayscale-0 transition-all"
+                                        className="h-14 w-auto max-w-full object-contain grayscale hover:grayscale-0 transition-all"
                                     />
                                 </a>
                             ))}
@@ -207,7 +207,7 @@ export default function PartnershipPage() {
                         </p>
 
                         {submitted ? (
-                            <div className="rounded-2xl border-2 border-white p-8 text-center space-y-4">
+                            <div ref={confRef} className="rounded-2xl border-2 border-white p-8 text-center space-y-4">
                                 <div className="text-4xl">🎉</div>
                                 <h3 className="text-xl font-black uppercase text-white">Enquiry Received!</h3>
                                 <p className="text-white/70 text-sm leading-relaxed">

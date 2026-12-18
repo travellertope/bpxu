@@ -157,7 +157,7 @@ export default function CookiePolicyPage() {
 
                             <h2>Where Can I Get Further Information?</h2>
                             <p>
-                                If you have any questions about our use of cookies or other technologies, please email us at <a href="mailto:info@blackprofessionals.uk">info@blackprofessionals.uk</a> or by post to:
+                                If you have any questions about our use of cookies or other technologies, please email us at <a href="mailto:hello@blackprofessionals.uk">hello@blackprofessionals.uk</a> or by post to:
                             </p>
                             <address>
                                 Black Professionals United Kingdom<br />

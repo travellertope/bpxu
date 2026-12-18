@@ -5,7 +5,7 @@ import { Buildings, TrendUp, Compass, CheckCircle, Target, Star } from '@phospho
 
 export const metadata = {
     title: 'Work Placements | Black Professionals UK',
-    description: 'Combining the Black Interns Programme and the Experienced Talent Programme — paid UK work placements for Black professionals at leading organisations.',
+    description: 'Combining the Black Interns Programme and the Experienced Talent Programme: paid UK work placements for Black professionals at leading organisations.',
 };
 
 const PROGRAMMES = [
@@ -38,7 +38,7 @@ const PROGRAMMES = [
         badge: 'Apprenticeships',
         title: "BPU's NextGen Apprenticeship Programme",
         body: 'Our apprenticeship programme spans a variety of sectors, providing structured pathways into employment with full employer support throughout.',
-        sectors: 'Business Administration, Digital Marketing, Engineering, Finance, Human Resources, Project Management, Technology & IT, Customer Service, Healthcare, Media and Creative Industries.',
+        sectors: 'Business Administration, Digital Marketing, Engineering, Finance, Human Resources, Project Management, Technology & IT, Customer Service, Healthcare, Media and Creative Industries, and more.',
         image: 'https://blackprofessionals.uk/wp-content/uploads/elementor/thumbs/Next-Gen-builders-rpvfdhgxvjv0qzan43320a3czx5u5q2zv7rv132lzw.png',
         imageAlt: 'Apprenticeship Programme – Next Gen Builders',
         cta: { label: 'Register Now', href: '/membership/nextgen' },
@@ -394,9 +394,9 @@ export default async function WorkPlacementPage() {
                                 workplacements@blackprofessionals.uk
                             </a>
                         </p>
-                        <p className="text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>
+                        <p className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.6)' }}>
                             Also interested in employer opportunities?{' '}
-                            <a href="/membership/talent-access/" className="underline" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                            <a href="/membership/talent-access/" className="underline font-bold" style={{ color: 'rgba(255,255,255,0.9)' }}>
                                 Talent Access for Employers →
                             </a>
                         </p>

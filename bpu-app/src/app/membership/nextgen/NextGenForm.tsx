@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 const SELECT_CLASS = 'w-full px-4 py-3 rounded-xl font-medium text-sm border-brutal bg-white focus:outline-none focus:ring-2 focus:ring-hp-accent';
 const INPUT_CLASS  = 'w-full px-4 py-3 rounded-xl font-medium text-sm border-brutal bg-white focus:outline-none focus:ring-2 focus:ring-hp-accent';
@@ -25,6 +25,10 @@ export default function NextGenForm() {
     const [submitted,    setSubmitted]    = useState(false);
     const [error,        setError]        = useState('');
     const fileRef = useRef<HTMLInputElement>(null);
+    const confRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (submitted) setTimeout(() => confRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    }, [submitted]);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -51,7 +55,6 @@ export default function NextGenForm() {
             const data = await res.json();
             if (data.status === 'mail_sent' || data.status === 'success' || res.ok) {
                 setSubmitted(true);
-                setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
             } else {
                 setError(data.message || data.invalid_fields?.[0]?.message || 'Something went wrong. Please try again.');
             }
@@ -64,7 +67,7 @@ export default function NextGenForm() {
 
     if (submitted) {
         return (
-            <div className="p-8 rounded-2xl border-brutal shadow-brutal bg-white text-center space-y-4">
+            <div ref={confRef} className="p-8 rounded-2xl border-brutal shadow-brutal bg-white text-center space-y-4">
                 <div className="w-16 h-16 rounded-full border-brutal shadow-brutal-sm bg-hp-accent text-white flex items-center justify-center text-2xl mx-auto">✓</div>
                 <h3 className="font-black uppercase text-xl tracking-tight">Application Received</h3>
                 <p className="text-text-2 max-w-sm mx-auto">

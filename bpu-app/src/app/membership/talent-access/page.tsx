@@ -128,8 +128,8 @@ export default function TalentAccessPage() {
                                         />
                                     </div>
                                     <div className="p-4">
-                                        <p className="font-black text-sm">{t.name}</p>
-                                        <p className="text-xs text-text-3">{t.org}</p>
+                                        <p className="font-black text-base">{t.name}</p>
+                                        <p className="text-sm text-text-3">{t.org}</p>
                                     </div>
                                 </div>
                             ))}

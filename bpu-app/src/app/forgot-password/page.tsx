@@ -158,7 +158,6 @@ function ForgotPasswordForm() {
                             No worries — enter your email and we&apos;ll send you a secure reset link.
                         </p>
                     </div>
-                    <p className="text-white/25 text-xs">Photo: Christina @ wocintechchat.com / Unsplash</p>
                 </div>
             </div>
 

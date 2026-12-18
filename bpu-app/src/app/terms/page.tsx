@@ -40,7 +40,7 @@ export default function UsageTermsPage() {
                                 We are a free platform where UK-based Black professionals are equipped with skills and information to be the best they can within their chosen careers, while organisations' inclusion and diversity ambitions are being met.
                             </p>
                             <p>
-                                You can contact us by email at <a href="mailto:info@blackprofessionals.uk">info@blackprofessionals.uk</a> or by mail to 5 South Charlotte Street, Edinburgh EH2 4AN, United Kingdom.
+                                You can contact us by email at <a href="mailto:hello@blackprofessionals.uk">hello@blackprofessionals.uk</a> or by mail to 5 South Charlotte Street, Edinburgh EH2 4AN, United Kingdom.
                             </p>
                             <p>
                                 These Legal Terms constitute a legally binding agreement made between you, whether personally or on behalf of an entity ('you'), and Black Professionals United Kingdom, concerning your access to and use of the Services. You agree that by accessing the Services, you have read, understood, and agreed to be bound by all of these Legal Terms. <strong>IF YOU DO NOT AGREE WITH ALL OF THESE LEGAL TERMS, THEN YOU ARE EXPRESSLY PROHIBITED FROM USING THE SERVICES AND YOU MUST DISCONTINUE USE IMMEDIATELY.</strong>
@@ -243,7 +243,7 @@ export default function UsageTermsPage() {
                                 5 South Charlotte Street<br />
                                 Edinburgh EH2 4AN<br />
                                 United Kingdom<br />
-                                <a href="mailto:info@blackprofessionals.uk">info@blackprofessionals.uk</a>
+                                <a href="mailto:hello@blackprofessionals.uk">hello@blackprofessionals.uk</a>
                             </address>
 
                         </div>

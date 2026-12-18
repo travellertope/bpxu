@@ -4,11 +4,13 @@ import { useState } from 'react';
 import CampaignsPanel from './CampaignsPanel';
 import ListsPanel from './ListsPanel';
 import MailPoetImportPanel from './MailPoetImportPanel';
+import EventEmailPanel from './EventEmailPanel';
 
-type Tab = 'campaigns' | 'lists' | 'mailpoet';
+type Tab = 'campaigns' | 'events' | 'lists' | 'mailpoet';
 
 const TABS: { key: Tab; label: string }[] = [
     { key: 'campaigns', label: 'Campaigns' },
+    { key: 'events',    label: 'Event Emails' },
     { key: 'lists', label: 'Lists' },
     { key: 'mailpoet', label: 'Import from MailPoet' },
 ];
@@ -39,6 +41,7 @@ export default function NewsletterAdmin() {
             </div>
 
             {tab === 'campaigns' && <CampaignsPanel />}
+            {tab === 'events'    && <EventEmailPanel />}
             {tab === 'lists' && <ListsPanel />}
             {tab === 'mailpoet' && <MailPoetImportPanel />}
         </div>

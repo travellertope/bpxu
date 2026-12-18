@@ -35,7 +35,7 @@ function passportNo(id: number) {
 function deriveStatus(m: PublicMemberProfile) {
   if (m.roles?.includes('bpu_mentor')) return 'ALUMNI MENTOR';
   if (m.is_pro) return 'PRO MEMBER';
-  return 'VERIFIED MEMBER';
+  return 'MEMBER';
 }
 
 function topSkills(m: PublicMemberProfile, max = 3): string[] {
@@ -61,6 +61,7 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState(urlSearch);
+  const [inputVal, setInputVal] = useState(urlSearch);
   const [sector, setSector] = useState('');
   const [city, setCity] = useState('');
   const [totalCount, setTotalCount] = useState<number | null>(null);
@@ -69,6 +70,7 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
   // Sync search state when header search bar updates the URL
   useEffect(() => {
     setSearch(urlSearch);
+    setInputVal(urlSearch);
   }, [urlSearch]);
 
   const fetchMembers = useCallback(async (
@@ -111,6 +113,7 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
   }, [search, sector, city]);
 
   const handleSearch = (val: string) => {
+    setInputVal(val);
     if (searchTimeout.current) clearTimeout(searchTimeout.current);
     searchTimeout.current = setTimeout(() => setSearch(val), 300);
   };
@@ -143,8 +146,33 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
             Browse
           </span>
 
-          {/* Spacer */}
-          <div style={{ flex: 1, minWidth: 8 }} />
+          {/* Search input */}
+          <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flex: '1 1 180px', minWidth: 140, maxWidth: 280 }}>
+            <span style={{ position: 'absolute', left: 9, pointerEvents: 'none', display: 'flex', color: inputVal ? '#C5491F' : '#6B7280' }}>
+              <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
+            <input
+              type="text"
+              value={inputVal}
+              onChange={e => handleSearch(e.target.value)}
+              placeholder="Search by name…"
+              style={{
+                width: '100%',
+                appearance: 'none',
+                border: `2px solid ${inputVal ? '#C5491F' : '#374151'}`,
+                borderRadius: 8,
+                padding: '6px 10px 6px 28px',
+                fontSize: 11, fontWeight: 700,
+                color: inputVal ? '#fff' : '#D1D5DB',
+                background: inputVal ? 'rgba(197,73,31,0.18)' : 'rgba(255,255,255,0.07)',
+                outline: 'none',
+                letterSpacing: '0.03em',
+                fontFamily: 'JetBrains Mono, monospace',
+              }}
+            />
+          </div>
 
           {/* Industry select */}
           <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
@@ -210,9 +238,9 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
           </div>
 
           {/* Clear × */}
-          {(sector || city) && (
+          {(sector || city || inputVal) && (
             <button
-              onClick={() => { setSector(''); setCity(''); }}
+              onClick={() => { setSector(''); setCity(''); handleSearch(''); }}
               aria-label="Clear filters"
               style={{
                 flexShrink: 0,
@@ -262,7 +290,7 @@ export default function MembersDirectoryClient({ viewer, isAuthenticated }: Prop
           }}>
             <p style={{ fontSize: 40, marginBottom: 12 }}>🔍</p>
             <h3 style={{ fontWeight: 900, textTransform: 'uppercase', fontSize: 20, margin: 0 }}>No Members Found</h3>
-            <p style={{ color: '#6B7280', marginTop: 8, fontSize: 14 }}>Try resetting your search or sector filter.</p>
+            <p style={{ color: '#6B7280', marginTop: 8, fontSize: 14 }}>Try adjusting your search, sector, or city filter.</p>
           </div>
         ) : (
           <>
@@ -374,9 +402,9 @@ function MemberCard({ member: m }: { member: PublicMemberProfile }) {
       ? m.expertise_not_listed
       : cleanIndustry(m.industryfield_of_expertise) || cleanIndustry(m.industry);
   const subtitle = m.job_title || industry || '';
-  const statusShort = status === 'VERIFIED MEMBER' ? 'VERIFIED' : status === 'PRO MEMBER' ? 'PRO' : 'MENTOR';
+  const statusShort = status === 'MEMBER' ? 'MEMBER' : status === 'PRO MEMBER' ? 'PRO' : 'MENTOR';
   const statusBg = status === 'PRO MEMBER' ? '#001478' : status === 'ALUMNI MENTOR' ? '#C5491F' : '#F3ECE0';
-  const statusColor = status === 'VERIFIED MEMBER' ? '#111317' : '#fff';
+  const statusColor = status === 'MEMBER' ? '#111317' : '#fff';
 
   return (
     <a href={`/members/${m.username}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>

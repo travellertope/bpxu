@@ -544,12 +544,6 @@ export default function ProfileClient({ user }: Props) {
 
             {/* Name + badges + meta */}
             <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="px-2 py-0.5 rounded text-white text-[9px] font-extrabold uppercase tracking-wider border border-black"
-                  style={{ background: TERRA }}>Official BPU UK Profile</span>
-                <span className="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider"
-                  style={{ background: '#DCFCE7', color: '#166534', border: '1px solid rgba(22,101,52,0.25)' }}>✓ BPU Verified</span>
-              </div>
               <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white uppercase leading-tight">{heroName.toUpperCase()}</h1>
               {(heroTitle || heroEmployer) && (
                 <p className="text-xs font-bold mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>
@@ -1182,7 +1176,7 @@ export default function ProfileClient({ user }: Props) {
               </div>
               {missingFields.length === 0 ? (
                 <span className="px-2.5 py-1 rounded text-[11px] font-extrabold" style={{ background: '#dcfce7', color: '#166534', border: '1px solid rgba(22,101,52,0.25)' }}>
-                  100% Verified
+                  Profile complete
                 </span>
               ) : (
                 <span className="px-2.5 py-1 rounded text-[11px] font-extrabold" style={{ background: '#fef9c3', color: '#92400e', border: '1px solid rgba(146,64,14,0.25)' }}>

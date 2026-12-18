@@ -98,7 +98,6 @@ function ResetPasswordForm() {
                             Choose a strong password to keep your BPU account secure.
                         </p>
                     </div>
-                    <p className="text-white/25 text-xs">Photo: Christina @ wocintechchat.com / Unsplash</p>
                 </div>
             </div>
 

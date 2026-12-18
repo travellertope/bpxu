@@ -14,7 +14,7 @@ const features = [
   {
     icon: '🌍',
     title: 'UK-wide community',
-    desc: 'Every mentor is a verified Black professional in the UK — people who have navigated the same spaces you are entering.',
+    desc: 'Every mentor is a verified Black professional in the UK, people who have navigated the same spaces you are entering.',
   },
   {
     icon: '🎯',
@@ -30,7 +30,7 @@ const steps = [
   { num: '04', title: 'Grow your career',        desc: 'Walk away with actionable advice from someone who has been there.' },
 ];
 
-export const metadata = { title: 'PAIRED — Expert Mentorship by BPU' };
+export const metadata = { title: 'PAIRED | Expert Mentorship by BPU' };
 
 export default async function PairedHome() {
   const session = await getBPUSession();
@@ -66,7 +66,7 @@ export default async function PairedHome() {
             ) : (
               <>
                 <a href="/register?returnTo=/paired/dashboard" className="btn btn-purple btn-lg">
-                  Get started — it&apos;s free
+                  Get started, it&apos;s free
                 </a>
                 <a href="/paired/mentors" className="btn btn-outline btn-lg">
                   Browse mentors

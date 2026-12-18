@@ -41,7 +41,7 @@ interface Props {
 function deriveStatus(m: PublicMemberProfile): string {
   if (m.roles?.includes('bpu_mentor') || m.roles?.includes('mentor')) return 'ALUMNI MENTOR';
   if (m.is_pro) return 'PRO MEMBER';
-  return 'VERIFIED MEMBER';
+  return 'MEMBER';
 }
 
 function passportNo(id: number) {
@@ -318,12 +318,8 @@ export default function MemberProfileClient({ member: initialMember, username, i
             className="px-5 sm:px-7 pt-4 pb-10 sm:pb-11 flex flex-wrap items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2.5">
-              <span className="px-2.5 py-1 rounded text-white text-[10px] font-extrabold tracking-wider uppercase border border-black"
-                style={{ background: TERRA }}>
-                Official BPU UK Profile
-              </span>
               <span className="text-white/80 text-[11px] font-bold tracking-widest uppercase hidden sm:inline">
-                · Verified Member Directory
+                Member Directory
               </span>
             </div>
             {m.open_to_opportunities && m.open_to_opportunities !== 'No' && (
@@ -638,13 +634,13 @@ export default function MemberProfileClient({ member: initialMember, username, i
               </section>
             )}
 
-            {/* VERIFIED BADGES & SKILLS */}
+            {/* BADGES & SKILLS */}
             {skills.length > 0 && (
               <section style={{ ...brutalCard, padding: '20px 24px' }}>
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4" style={{ borderBottom: `2px solid ${DARK}` }}>
                   <h2 className="text-xs font-black uppercase tracking-widest flex items-center gap-2" style={{ color: DARK }}>
                     <span className="w-2 h-2 rounded-sm inline-block" style={{ background: TERRA }} />
-                    Verified Badges &amp; Skills
+                    Badges &amp; Skills
                   </h2>
                   <span className="text-[11px] font-mono font-bold text-neutral-500">{skills.length} CAPABILITIES</span>
                 </div>
@@ -886,7 +882,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
                 className="mt-4 w-full py-2.5 px-4 rounded-xl text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2"
                 style={{ background: TERRA, border: `1px solid #000`, boxShadow: `2px 2px 0 ${DARK}` }}
               >
-                <span>Expand Official Passport Card</span>
+                <span>Expand Passport Card</span>
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
                 </svg>
@@ -1047,14 +1043,14 @@ export default function MemberProfileClient({ member: initialMember, username, i
 
       {/* Passport verify modal */}
       <Modal id="modal-passport" open={showPassport} onClose={() => setShowPassport(false)}>
-        <ModalHeader title="Verified Credential Scanner" onClose={() => setShowPassport(false)} />
+        <ModalHeader title="Credential Scanner" onClose={() => setShowPassport(false)} />
         <div className="p-4 space-y-4">
           <div className="rounded-xl overflow-hidden" style={{ background: PAPER, color: SLATE, border: `4px solid ${BORDER}`, boxShadow: `5px 5px 0 ${BORDER}`, fontFamily: 'Inter, sans-serif' }}>
             <div className="flex justify-between items-center px-5 py-3" style={{ borderBottom: `2px solid ${BORDER}` }}>
               <div className="flex items-center gap-2.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/images/bpu-logo.png" alt="Black Professionals UK" className="h-7 w-auto" />
-                <span className="font-mono font-bold text-[10px] uppercase tracking-widest" style={{ color: `${SLATE}88` }}>VERIFIED DIGITAL PASSPORT</span>
+                <span className="font-mono font-bold text-[10px] uppercase tracking-widest" style={{ color: `${SLATE}88` }}>DIGITAL PASSPORT</span>
               </div>
               <span className="font-mono font-extrabold text-[11px] px-2.5 py-1 rounded text-white" style={{ background: OCHRE, border: `1px solid ${BORDER}` }}>{pNo}</span>
             </div>
@@ -1082,7 +1078,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
             </div>
             {topSkills.length > 0 && (
               <div className="px-5 pb-4 space-y-1.5">
-                <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>VERIFIED SKILLS & ROLES:</span>
+                <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>SKILLS & ROLES:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {topSkills.slice(0, 4).map(b => (
                     <span key={b} className="font-mono text-[10px] font-bold px-2 py-0.5 rounded" style={{ border: `1px solid ${BORDER}`, background: 'rgba(0,0,0,0.05)' }}>{b}</span>
@@ -1094,7 +1090,7 @@ export default function MemberProfileClient({ member: initialMember, username, i
               <div className="space-y-1">
                 {(m.years_of_experience || (m.certifications?.length ?? 0) > 0) && (
                   <>
-                    <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>VERIFIED IMPACT:</span>
+                    <span className="font-mono text-[9px] font-bold uppercase block" style={{ color: `${SLATE}66` }}>EXPERIENCE:</span>
                     <p className="font-black text-xs leading-tight">
                       {[
                         m.years_of_experience ? `${m.years_of_experience} Yr${Number(m.years_of_experience) !== 1 ? 's' : ''} Exp` : null,

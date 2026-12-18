@@ -94,7 +94,7 @@ export async function exportPortraitPassportPng(
   const width = 420;
   const pad = 36;
 
-  const cleanName = (data.fullName || 'VERIFIED MEMBER').trim();
+  const cleanName = (data.fullName || 'BPU MEMBER').trim();
   const cleanSector = (data.sector || 'Professional').trim();
   const cleanLocation = (data.location || 'United Kingdom').trim();
   const cleanExp = (data.experienceYears || '1').trim();
@@ -125,7 +125,7 @@ export async function exportPortraitPassportPng(
   mCtx.font = '900 34px Inter, sans-serif';
   const nameLines = wrapText(mCtx, cleanName.toUpperCase(), textAreaWidth);
 
-  const roleDisplay = `${data.jobTitle?.trim() || 'Verified Member'} · ${cleanSector}`;
+  const roleDisplay = `${data.jobTitle?.trim() || 'Member'} · ${cleanSector}`;
   mCtx.font = '700 19px Inter, sans-serif';
   const roleLines = wrapText(mCtx, roleDisplay, textAreaWidth);
 
@@ -271,16 +271,7 @@ export async function exportPortraitPassportPng(
   const centerX = width / 2;
   let cursorY = photoY + photoH + 24;
 
-  // "VERIFIED MEMBER" badge
-  const badgeW = 160;
-  roundRect(centerX - badgeW / 2, cursorY, badgeW, 26, 6);
-  ctx.fillStyle = '#C82333';
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 11px Inter, sans-serif';
-  ctx.fillText('VERIFIED MEMBER', centerX, cursorY + 17);
-
-  cursorY += 62;
+  cursorY += 10;
   ctx.fillStyle = theme.canvasText;
   ctx.font = '900 34px Inter, sans-serif';
   for (const line of nameLines) {
@@ -479,9 +470,6 @@ export default function PassportCard({ user, completionPercent, missingFields }:
 
           {/* Portrait body */}
           <div className="flex flex-col items-center text-center">
-            <div className={`text-[9px] font-mono font-bold uppercase tracking-[0.2em] ${t.textMuted} mb-3`}>
-              Official Digital Passport
-            </div>
 
             {/* Avatar */}
             <div className="w-28 h-32 rounded-2xl bg-[#D4D4D4] border-[2.5px] border-[#171717] shadow-[3px_3px_0px_0px_#171717] flex items-center justify-center overflow-hidden mb-4">
@@ -495,14 +483,11 @@ export default function PassportCard({ user, completionPercent, missingFields }:
               )}
             </div>
 
-            <span className="inline-block px-2.5 py-0.5 rounded bg-[#C82333] text-white text-[9px] font-extrabold uppercase tracking-wider mb-2">
-              Verified Member
-            </span>
             <h2 className="text-xl font-black uppercase tracking-tight leading-snug break-words w-full">
               {fullName}
             </h2>
             <div className={`text-xs font-bold ${t.accentText} mt-1 break-words w-full`}>
-              {p.job_title || 'Verified Member'}{sector ? ` · ${sector}` : ''}
+              {p.job_title || 'Member'}{sector ? ` · ${sector}` : ''}
             </div>
             {p.current_employer && (
               <div className={`text-[11px] font-semibold ${t.textMuted} mt-0.5 w-full`}>

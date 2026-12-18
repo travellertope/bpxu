@@ -2,7 +2,7 @@
 
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Lightbulb, Handshake, Globe, Rocket } from '@phosphor-icons/react';
 
 const CONTACT_REASONS = [
@@ -31,6 +31,7 @@ export default function ContactPage() {
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted]   = useState(false);
     const [error, setError]           = useState('');
+    const confRef = useRef<HTMLDivElement>(null);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -49,7 +50,7 @@ export default function ContactPage() {
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Submission failed');
             setSubmitted(true);
-            setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+            setTimeout(() => confRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
         } finally {
@@ -105,8 +106,8 @@ export default function ContactPage() {
                                     <div className="space-y-4">
                                         <div>
                                             <p className="text-xs font-black uppercase tracking-widest text-text-3 mb-1">Email</p>
-                                            <a href="mailto:info@blackprofessionals.uk" className="text-sm font-semibold text-hp-accent hover:underline break-all">
-                                                info@blackprofessionals.uk
+                                            <a href="mailto:hello@blackprofessionals.uk" className="text-sm font-semibold text-hp-accent hover:underline break-all">
+                                                hello@blackprofessionals.uk
                                             </a>
                                         </div>
                                         <div>
@@ -143,7 +144,7 @@ export default function ContactPage() {
                                 <h2 className="text-xl font-black uppercase tracking-tight mb-6">Send Us a Message</h2>
 
                                 {submitted ? (
-                                    <div className="rounded-2xl border-brutal shadow-brutal p-8 text-center space-y-4 bg-white">
+                                    <div ref={confRef} className="rounded-2xl border-brutal shadow-brutal p-8 text-center space-y-4 bg-white">
                                         <div className="text-4xl">✅</div>
                                         <h3 className="text-xl font-black uppercase">Message Sent!</h3>
                                         <p className="text-text-2 text-sm leading-relaxed">

@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
                                 <li>Engage with us in other related ways, including any sales, marketing, or events</li>
                             </ul>
                             <p>
-                                <strong>Questions or concerns?</strong> Reading this privacy notice will help you understand your privacy rights and choices. If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:info@blackprofessionals.uk">info@blackprofessionals.uk</a>.
+                                <strong>Questions or concerns?</strong> Reading this privacy notice will help you understand your privacy rights and choices. If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:hello@blackprofessionals.uk">hello@blackprofessionals.uk</a>.
                             </p>
 
                             <h2>Summary of Key Points</h2>
@@ -133,7 +133,7 @@ export default function PrivacyPolicyPage() {
                             <p>We have implemented appropriate and reasonable technical and organisational security measures designed to protect the security of any personal information we process. However, despite our safeguards and efforts to secure your information, no electronic transmission over the Internet or information storage technology can be guaranteed to be 100% secure. Although we will do our best to protect your personal information, transmission of personal information to and from our Services is at your own risk. You should only access the Services within a secure environment.</p>
 
                             <h2 id="minors">9. Do We Collect Information From Minors?</h2>
-                            <p>We do not knowingly solicit data from or market to children under 18 years of age. By using the Services, you represent that you are at least 18 or that you are the parent or guardian of such a minor and consent to such minor dependent's use of the Services. If we learn that personal information from users less than 18 years of age has been collected, we will deactivate the account and take reasonable measures to promptly delete such data from our records. If you become aware of any data we may have collected from children under age 18, please contact us at <a href="mailto:info@blackprofessionals.uk">info@blackprofessionals.uk</a>.</p>
+                            <p>We do not knowingly solicit data from or market to children under 18 years of age. By using the Services, you represent that you are at least 18 or that you are the parent or guardian of such a minor and consent to such minor dependent's use of the Services. If we learn that personal information from users less than 18 years of age has been collected, we will deactivate the account and take reasonable measures to promptly delete such data from our records. If you become aware of any data we may have collected from children under age 18, please contact us at <a href="mailto:hello@blackprofessionals.uk">hello@blackprofessionals.uk</a>.</p>
 
                             <h2 id="rights">10. What Are Your Privacy Rights?</h2>
                             <p>In some regions (like the EEA, UK, and Switzerland), you have certain rights under applicable data protection laws. These may include the right (i) to request access and obtain a copy of your personal information, (ii) to request rectification or erasure; (iii) to restrict the processing of your personal information; (iv) if applicable, to data portability; and (v) not to be subject to automated decision-making. You can make such a request by contacting us using the details provided in section 13 below.</p>
@@ -149,7 +149,7 @@ export default function PrivacyPolicyPage() {
                             <p>Yes, we will update this notice as necessary to stay compliant with relevant laws. We may update this privacy notice from time to time. The updated version will be indicated by an updated 'Last updated' date and will be effective as soon as it is accessible. If we make material changes to this privacy notice, we may notify you either by prominently posting a notice of such changes or by directly sending you a notification. We encourage you to review this privacy notice frequently to be informed of how we are protecting your information.</p>
 
                             <h2 id="contact">13. How Can You Contact Us About This Notice?</h2>
-                            <p>If you have questions or comments about this notice, you may contact us by email at <a href="mailto:info@blackprofessionals.uk">info@blackprofessionals.uk</a> or by post at:</p>
+                            <p>If you have questions or comments about this notice, you may contact us by email at <a href="mailto:hello@blackprofessionals.uk">hello@blackprofessionals.uk</a> or by post at:</p>
                             <address>
                                 Black Professionals United Kingdom<br />
                                 5 South Charlotte Street<br />
@@ -158,7 +158,7 @@ export default function PrivacyPolicyPage() {
                             </address>
 
                             <h2 id="access">14. How Can You Review, Update, or Delete the Data We Collect From You?</h2>
-                            <p>You have the right to request access to the personal information we collect from you, change that information, or delete it. To request to review, update, or delete your personal information, please contact us at <a href="mailto:info@blackprofessionals.uk">info@blackprofessionals.uk</a> or submit a data subject access request via our <a href="/contact">contact form</a>.</p>
+                            <p>You have the right to request access to the personal information we collect from you, change that information, or delete it. To request to review, update, or delete your personal information, please contact us at <a href="mailto:hello@blackprofessionals.uk">hello@blackprofessionals.uk</a> or submit a data subject access request via our <a href="/contact">contact form</a>.</p>
 
                         </div>
                     </div>

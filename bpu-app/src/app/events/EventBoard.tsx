@@ -168,7 +168,10 @@ function EventCard({ ev, onRegister, onShare }: { ev: EventItem; onRegister: (ev
             )}
             <button
               onClick={() => {
-                const detailUrl = `${window.location.origin}/events/${ev.id}`;
+                const isExternal = !!ev.url && !ev.url.includes('blackprofessionals.uk');
+                const detailUrl = isExternal
+                  ? (ev.url || ev.register_url || `${window.location.origin}/events/${ev.id}`)
+                  : `${window.location.origin}/events/${ev.id}`;
                 if (navigator.clipboard) {
                   navigator.clipboard.writeText(detailUrl)
                     .then(() => onShare(detailUrl))
@@ -319,7 +322,10 @@ export default function EventBoard({ events }: Props) {
     return activeEvents.filter(ev => {
       if (format === 'Online' && !ev.is_virtual) return false;
       if (format === 'In Person' && ev.is_virtual) return false;
-      if (freeOnly && ev.cost && ev.cost !== 'Free') return false;
+      if (freeOnly) {
+        const isFreeEvent = ev.cost === 'Free' || (!ev.cost && !ev.url?.includes('bigcareerconference'));
+        if (!isFreeEvent) return false;
+      }
       if (search) {
         const hay = `${ev.title} ${ev.venue} ${ev.description}`.toLowerCase();
         if (!hay.includes(search.toLowerCase())) return false;

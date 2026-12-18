@@ -1,4 +1,4 @@
-import { LinkedinLogo, TwitterLogo, InstagramLogo, TiktokLogo } from '@phosphor-icons/react/dist/ssr';
+import { LinkedinLogo, InstagramLogo, TiktokLogo } from '@phosphor-icons/react/dist/ssr';
 
 export default function SiteFooter() {
     return (
@@ -20,9 +20,6 @@ export default function SiteFooter() {
                         <div className="flex gap-4">
                             <a href="https://linkedin.com/company/blackprofessionalsuk" target="_blank" rel="noreferrer" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-hp-accent transition-colors">
                                 <LinkedinLogo weight="fill" size={20} />
-                            </a>
-                            <a href="https://twitter.com/blackprosuk" target="_blank" rel="noreferrer" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-hp-accent transition-colors">
-                                <TwitterLogo weight="fill" size={20} />
                             </a>
                             <a href="https://instagram.com/blackprofessionalsuk" target="_blank" rel="noreferrer" className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-hp-accent transition-colors">
                                 <InstagramLogo weight="fill" size={20} />
