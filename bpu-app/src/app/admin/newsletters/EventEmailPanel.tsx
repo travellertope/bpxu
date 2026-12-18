@@ -16,6 +16,7 @@ interface BpuEvent {
     url: string;
     image: string;
     description: string;
+    past?: boolean;
 }
 
 const SEGMENTS = [
