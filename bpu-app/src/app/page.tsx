@@ -16,6 +16,7 @@ import {
 /* ─── WordPress post shape (minimal) ─── */
 interface WpPost {
   id: number;
+  slug: string;
   link: string;
   title: { rendered: string };
   excerpt: { rendered: string };
@@ -752,6 +753,9 @@ export default function HomePageClient() {
               <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight">Members & Partners Stories</h2>
               <p className="text-xl mt-2 font-medium">Catch up on our most recent updates and conversations.</p>
             </div>
+            <a href="/articles" className="hidden sm:inline-block font-black uppercase text-sm border-b-2 border-black hover:text-hp-accent hover:border-hp-accent transition-colors whitespace-nowrap ml-6">
+              View all →
+            </a>
           </div>
         </div>
 
@@ -772,7 +776,7 @@ export default function HomePageClient() {
                 className="flex flex-col group cursor-pointer snap-start flex-shrink-0"
                 style={{ width: 'clamp(280px, 80vw, 360px)' }}
               >
-                <a href={post.link} target="_blank" rel="noopener noreferrer" className="block w-full aspect-[4/3] bg-hp-dark rounded-2xl border-brutal shadow-brutal mb-6 overflow-hidden relative">
+                <a href={`/articles/${post.slug}`} className="block w-full aspect-[4/3] bg-hp-dark rounded-2xl border-brutal shadow-brutal mb-6 overflow-hidden relative">
                   <div className="absolute top-4 left-4 bg-white text-black text-xs font-black uppercase px-3 py-1 rounded-full border-2 border-black z-10">
                     {category}
                   </div>
@@ -793,8 +797,8 @@ export default function HomePageClient() {
                   {title}
                 </h3>
                 {excerpt && <p className="text-sm text-gray-600 font-medium mb-4 line-clamp-2">{excerpt}</p>}
-                <a href={post.link} target="_blank" rel="noopener noreferrer" className="font-bold uppercase text-sm border-b-2 border-black w-max mt-auto hover:text-hp-accent hover:border-hp-accent transition-colors">
-                  Catch Up
+                <a href={`/articles/${post.slug}`} className="font-bold uppercase text-sm border-b-2 border-black w-max mt-auto hover:text-hp-accent hover:border-hp-accent transition-colors">
+                  Read More →
                 </a>
               </article>
             );
