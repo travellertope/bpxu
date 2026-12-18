@@ -127,8 +127,21 @@ const STATIC_MEMBERS = [
   { name: 'Dr. Ikenna Light Nkwocha', role: 'Volunteer Research Associate',         img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG-20250106-WA0002-Ikenna-Nkwocha-e1761239259922.jpg' },
 ];
 
+interface HomeJob {
+  id: number;
+  title: string;
+  company: string;
+  location: string;
+  employment_type: string;
+  salary_min?: number;
+  salary_max?: number;
+  remote?: boolean;
+  employer?: { logo_url?: string } | null;
+}
+
 export default function HomePageClient() {
   const [posts, setPosts] = useState<WpPost[]>([]);
+  const [jobs, setJobs] = useState<HomeJob[]>([]);
   /* name → resolved WP username (populated async after mount) */
   const [resolvedIds, setResolvedIds] = useState<Record<string, string>>({});
   const [counting, setCounting] = useState(false);
@@ -148,6 +161,13 @@ export default function HomePageClient() {
     fetch('https://blackprofessionals.uk/wp-json/wp/v2/posts?per_page=3&_embed=1')
       .then(r => r.ok ? r.json() : [])
       .then(setPosts)
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    fetch(`${WP_URL}/wp-json/bpu/v1/jobs?per_page=8&status=published`)
+      .then(r => r.ok ? r.json() : [])
+      .then((data: HomeJob[]) => setJobs(Array.isArray(data) ? data : []))
       .catch(() => {});
   }, []);
 
@@ -474,6 +494,98 @@ export default function HomePageClient() {
         </div>
         </div>
       </section>
+
+      {/* ── Jobs Carousel ── */}
+      {jobs.length > 0 && (
+      <section className="py-20 border-brutal-b" style={{ background: '#F3ECE0' }}>
+        <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 bg-hp-dark text-white text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              Live Opportunities
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight">Latest Jobs</h2>
+            <p className="text-xl mt-2 font-medium">Exclusive roles from organisations committed to inclusion.</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => document.getElementById('jobs-carousel')?.scrollBy({ left: -360, behavior: 'smooth' })}
+              className="w-12 h-12 rounded-xl border-brutal shadow-brutal-sm bg-white flex items-center justify-center hover:bg-hp-dark hover:text-white transition-colors font-black text-xl interactive-card"
+              aria-label="Previous jobs"
+            >←</button>
+            <button
+              onClick={() => document.getElementById('jobs-carousel')?.scrollBy({ left: 360, behavior: 'smooth' })}
+              className="w-12 h-12 rounded-xl border-brutal shadow-brutal-sm bg-white flex items-center justify-center hover:bg-hp-dark hover:text-white transition-colors font-black text-xl interactive-card"
+              aria-label="Next jobs"
+            >→</button>
+            <a href="/jobs" className="bg-hp-dark text-white px-6 py-3 rounded-xl border-brutal shadow-brutal-sm hover:shadow-brutal transition-all font-bold uppercase text-sm interactive-card">
+              View All Jobs
+            </a>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto overflow-hidden">
+          <div
+            id="jobs-carousel"
+            className="flex gap-5 overflow-x-auto pl-4 sm:pl-6 lg:pl-8 pr-4 pb-4"
+            style={{ scrollSnapType: 'x mandatory' }}
+          >
+            {jobs.map(job => {
+              const salary = (() => {
+                if (!job.salary_min && !job.salary_max) return null;
+                const fmt = (n: number) => n >= 1000 ? `£${(n/1000).toFixed(0)}k` : `£${n}`;
+                if (job.salary_min && job.salary_max) return `${fmt(job.salary_min)} – ${fmt(job.salary_max)}`;
+                if (job.salary_min) return `From ${fmt(job.salary_min)}`;
+                return `Up to ${fmt(job.salary_max!)}`;
+              })();
+              const initials = job.company.split(/\s+/).slice(0,2).map(w => w[0]?.toUpperCase() ?? '').join('');
+              return (
+                <a
+                  key={job.id}
+                  href={`/jobs/${job.id}`}
+                  className="flex-shrink-0 bg-white rounded-2xl border-brutal shadow-brutal p-5 flex flex-col gap-3 interactive-card"
+                  style={{ width: 'clamp(260px, 70vw, 320px)', scrollSnapAlign: 'start', textDecoration: 'none', color: 'inherit' }}
+                >
+                  {/* Company row */}
+                  <div className="flex items-center gap-3">
+                    {job.employer?.logo_url ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={job.employer.logo_url} alt={job.company} className="w-10 h-10 rounded-lg border-2 border-hp-dark object-contain bg-white flex-shrink-0" />
+                    ) : (
+                      <div className="w-10 h-10 rounded-lg border-2 border-hp-dark bg-hp-dark text-white flex items-center justify-center font-black text-sm flex-shrink-0">{initials}</div>
+                    )}
+                    <span className="text-xs font-black uppercase tracking-wide text-gray-500 truncate">{job.company}</span>
+                  </div>
+
+                  {/* Title */}
+                  <h3 className="font-black text-lg leading-tight line-clamp-2 flex-grow">{job.title}</h3>
+
+                  {/* Meta pills */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {job.location && (
+                      <span className="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-1 rounded-md">📍 {job.location}</span>
+                    )}
+                    {job.remote && (
+                      <span className="text-xs font-bold bg-blue-50 text-blue-700 px-2 py-1 rounded-md">Remote</span>
+                    )}
+                    {job.employment_type && (
+                      <span className="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-1 rounded-md capitalize">{job.employment_type}</span>
+                    )}
+                  </div>
+
+                  {/* Salary + CTA */}
+                  <div className="flex items-center justify-between mt-auto pt-2 border-t-2 border-gray-100">
+                    <span className="text-sm font-black text-hp-accent">{salary ?? 'Competitive'}</span>
+                    <span className="text-xs font-black uppercase bg-hp-dark text-white px-3 py-1.5 rounded-lg">View →</span>
+                  </div>
+                </a>
+              );
+            })}
+            <div className="flex-shrink-0 w-4" />
+          </div>
+        </div>
+      </section>
+      )}
 
       {/* ── Support Initiatives ── */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
