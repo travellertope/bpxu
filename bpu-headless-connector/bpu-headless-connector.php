@@ -5483,6 +5483,23 @@ Rules:
             $args['search_columns'] = array( 'user_login', 'display_name', 'user_nicename' );
         }
 
+        // Also capture members whose first_name or last_name meta matches
+        // (WP_User_Query search_columns don't cover meta fields)
+        $meta_name_ids = array();
+        if ( $search ) {
+            $name_query = new WP_User_Query( array(
+                'number'   => 200,
+                'fields'   => 'ID',
+                'role__in' => array( 'subscriber', 'bpu_pro', 'bpu_pro_member', 'bpu_mentor' ),
+                'meta_query' => array(
+                    'relation' => 'OR',
+                    array( 'key' => 'first_name', 'value' => $search, 'compare' => 'LIKE' ),
+                    array( 'key' => 'last_name',  'value' => $search, 'compare' => 'LIKE' ),
+                ),
+            ) );
+            $meta_name_ids = $name_query->get_results();
+        }
+
         $meta_clauses = array();
 
         if ( $sector ) {
@@ -5525,6 +5542,21 @@ Rules:
         $query = new WP_User_Query( $args );
         $total = $query->get_total();
         $users = $query->get_results();
+
+        // Merge meta-name matches, deduplicating by ID
+        if ( ! empty( $meta_name_ids ) ) {
+            $seen_ids = array_map( fn( $u ) => $u->ID, $users );
+            foreach ( $meta_name_ids as $extra_id ) {
+                if ( ! in_array( (int) $extra_id, $seen_ids, true ) ) {
+                    $extra_user = get_userdata( $extra_id );
+                    if ( $extra_user ) {
+                        $users[]    = $extra_user;
+                        $seen_ids[] = (int) $extra_id;
+                        $total++;
+                    }
+                }
+            }
+        }
 
         $members = array();
         foreach ( $users as $user ) {
