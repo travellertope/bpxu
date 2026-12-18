@@ -46,7 +46,6 @@ const PARTNERS = [
   { name: 'BNY',                             href: 'https://www.bny.com/',                 logo: 'https://blackprofessionals.uk/wp-content/uploads/2020/08/bny-log.png' },
   { name: 'FreeAgent',                       href: 'https://www.freeagent.com/en/',        logo: 'https://blackprofessionals.uk/wp-content/uploads/2026/05/free-agent-.png' },
   { name: 'NatWest',                         href: 'https://www.natwest.com/',             logo: 'https://blackprofessionals.uk/wp-content/uploads/2025/07/Natwest.png' },
-  { name: 'Walter Scott',                    href: 'https://www.walterscott.com/',         logo: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/walter-scott-1.png' },
   { name: 'Addleshaw Goddard',               href: 'https://www.addleshawgoddard.com/en/', logo: 'https://blackprofessionals.uk/wp-content/uploads/2026/05/Addleshaw-Goddard-logo-1-768x512-1.jpg' },
   { name: 'Capco',                           href: 'https://www.capco.com/',               logo: 'https://blackprofessionals.uk/wp-content/uploads/2026/08/capco.png' },
   { name: "People's Postcode Lottery",       href: 'https://www.postcodelottery.co.uk/',   logo: 'https://bigcareerconference.com/wp-content/uploads/2026/11/postcode-lottery-logo-scaled.png' },

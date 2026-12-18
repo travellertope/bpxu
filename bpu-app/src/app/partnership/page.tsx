@@ -15,7 +15,6 @@ const PARTNERS = [
     { name: 'Capco',                              href: 'https://www.capco.com/',               logo: `${WP}/2026/08/capco.png` },
     { name: 'FreeAgent',                          href: 'https://www.freeagent.com/en/',        logo: `${WP}/2026/05/free-agent-.png` },
     { name: 'M&G',                                href: 'https://www.mandg.com/',               logo: `${WP}/2026/02/m-and-g.png` },
-    { name: 'Walter Scott',                       href: 'https://www.walterscott.com/',         logo: `${WP}/2025/10/walter-scott-1.png` },
     { name: 'Charles River',                      href: 'https://www.criver.com/',              logo: `${WP}/2023/11/charles_river-1.jpg` },
     { name: 'Cairngorms',                         href: 'https://cairngorms.co.uk/',            logo: `${WP}/2023/11/Cairngorms.jpg` },
     { name: 'RSPB',                               href: 'https://www.rspb.org.uk/',             logo: `${WP}/2023/11/RSPB.jpg` },
