@@ -3,7 +3,7 @@ import SiteFooter from '@/components/SiteFooter';
 
 export const metadata = {
     title: '#NextGen Apprenticeship Programme | Black Professionals UK',
-    description: 'Kickstart your career with the BPU Apprenticeship Programme — practical, hands-on training while earning a wage for young people aged 16–19.',
+    description: 'Kickstart your career with the BPU Apprenticeship Programme: practical, hands-on training while earning a wage for young people aged 16–19.',
 };
 
 const WP = 'https://blackprofessionals.uk/wp-content/uploads';

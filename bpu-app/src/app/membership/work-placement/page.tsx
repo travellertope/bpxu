@@ -5,7 +5,7 @@ import { Buildings, TrendUp, Compass, CheckCircle, Target, Star } from '@phospho
 
 export const metadata = {
     title: 'Work Placements | Black Professionals UK',
-    description: 'Combining the Black Interns Programme and the Experienced Talent Programme — paid UK work placements for Black professionals at leading organisations.',
+    description: 'Combining the Black Interns Programme and the Experienced Talent Programme: paid UK work placements for Black professionals at leading organisations.',
 };
 
 const PROGRAMMES = [

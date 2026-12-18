@@ -27,17 +27,10 @@ function mentorColor(id: number): string {
 }
 
 const INDUSTRIES = [
-    'Accounting', 'Administration & Office Support', 'Advertising, Arts & Media',
-    'Banking & Financial Services', 'Call Centre & Customer Service',
-    'Community Services & Development', 'Construction', 'Consulting & Strategy',
-    'Education & Training', 'Engineering', 'Farming, Animals & Conservation',
-    'Government & Defence', 'Healthcare & Medical', 'Hospitality & Tourism',
-    'Human Resources & Recruitment', 'Information & Communication Technology',
-    'Insurance & Superannuation', 'Legal', 'Manufacturing, Transport & Logistics',
-    'Marketing & Communications', 'Mining, Resources & Energy',
-    'Real Estate & Property', 'Retail & Consumer Products', 'Sales',
-    'Science & Technology', 'Self Employment', 'Sport & Recreation',
-    'Trades & Services', 'Other',
+    'Technology', 'Banking & Financial Services', 'Healthcare', 'Legal',
+    'Education', 'Marketing & Communications', 'Engineering', 'Design & Creative',
+    'Media & Entertainment', 'Public Sector', 'Property & Construction',
+    'Consulting', 'Retail', 'Energy', 'Telecoms', 'Other',
 ];
 
 function isGravatar(url: string): boolean {

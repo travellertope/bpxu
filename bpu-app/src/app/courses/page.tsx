@@ -5,7 +5,7 @@ import CourseBoard from './CourseBoard';
 
 export const metadata = {
     title: 'Professional Courses | BPU Portal',
-    description: 'Free accredited courses for BPU members — skill enhancement with The Skills Network.',
+    description: 'Free accredited courses for BPU members: skill enhancement with The Skills Network.',
 };
 
 export default async function CoursesPage() {
