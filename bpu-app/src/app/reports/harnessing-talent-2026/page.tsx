@@ -11,7 +11,7 @@ import {
 
 export const metadata = {
     title: 'Harnessing Talent: Unlocking Scotland\'s Competitive Edge | Black Professionals UK',
-    description: 'The BPU Big Survey — a snapshot of the lived realities of Black professionals in Scotland, the barriers they face, and recommendations for employers and policymakers.',
+    description: 'The BPU Big Survey: a snapshot of the lived realities of Black professionals in Scotland, the barriers they face, and recommendations for employers and policymakers.',
 };
 
 const WP = 'https://blackprofessionals.uk/wp-content/uploads';
