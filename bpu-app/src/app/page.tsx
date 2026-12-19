@@ -166,8 +166,8 @@ export default function HomePageClient() {
   }, []);
 
   useEffect(() => {
-    fetch(`${WP_URL}/wp-json/bpu/v1/jobs?per_page=8&status=published`)
-      .then(r => r.ok ? r.json() : [])
+    fetch('/api/jobs?per_page=8&status=published')
+      .then(r => r.ok ? r.json() : {})
       .then((data: HomeJob[] | { jobs: HomeJob[] }) => setJobs(Array.isArray(data) ? data : (Array.isArray((data as { jobs: HomeJob[] }).jobs) ? (data as { jobs: HomeJob[] }).jobs : [])))
       .catch(() => {});
   }, []);
@@ -177,7 +177,7 @@ export default function HomePageClient() {
     const results: Record<string, string> = {};
     Promise.allSettled(
       STATIC_MEMBERS.map(({ name }) =>
-        fetch(`${WP_URL}/wp-json/bpu/v1/members?search=${encodeURIComponent(name)}&per_page=5`)
+        fetch(`/api/members?search=${encodeURIComponent(name)}&per_page=5`)
           .then(r => r.ok ? r.json() : [])
           .then((candidates: Array<{ id: number; username: string; display_name: string }>) => {
             /* Pick candidate with highest name token overlap, require ≥2 matching tokens */
