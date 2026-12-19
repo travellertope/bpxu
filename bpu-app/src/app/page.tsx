@@ -166,9 +166,10 @@ export default function HomePageClient() {
   }, []);
 
   useEffect(() => {
-    fetch(`${WP_URL}/wp-json/bpu/v1/jobs?per_page=8&status=published`)
-      .then(r => r.ok ? r.json() : [])
-      .then((data: HomeJob[] | { jobs: HomeJob[] }) => setJobs(Array.isArray(data) ? data : (Array.isArray((data as { jobs: HomeJob[] }).jobs) ? (data as { jobs: HomeJob[] }).jobs : [])))
+    fetch('/api/jobs?per_page=8&status=published')
+      .then(r => r.ok ? r.json() : null)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .then((data: any) => setJobs(Array.isArray(data) ? data : (Array.isArray(data?.jobs) ? data.jobs : [])))
       .catch(() => {});
   }, []);
 
@@ -177,7 +178,7 @@ export default function HomePageClient() {
     const results: Record<string, string> = {};
     Promise.allSettled(
       STATIC_MEMBERS.map(({ name }) =>
-        fetch(`${WP_URL}/wp-json/bpu/v1/members?search=${encodeURIComponent(name)}&per_page=5`)
+        fetch(`/api/members?search=${encodeURIComponent(name)}&per_page=5`)
           .then(r => r.ok ? r.json() : [])
           .then((candidates: Array<{ id: number; username: string; display_name: string }>) => {
             /* Pick candidate with highest name token overlap, require ≥2 matching tokens */
@@ -360,7 +361,7 @@ export default function HomePageClient() {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-black uppercase tracking-tight mb-4">
-            Organisations Championing Diversity &amp; Inclusion
+            Partners
           </h2>
           <p className="text-lg font-medium text-gray-600 mb-12">
             Proudly partnering with industry leaders to create actionable change.
@@ -395,32 +396,6 @@ export default function HomePageClient() {
             Learn More About Partnering
           </a>
 
-          <div className="border-t-4 border-black pt-12">
-            <h3 className="text-xl font-black uppercase tracking-tight mb-8">Press Mentions</h3>
-            <div className="flex justify-center items-center gap-10 flex-wrap">
-              {[
-                { name: 'Insider',               href: 'https://www.insider.co.uk/news/diversity-advocate-calls-out-subtle-23722129',                                                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Insider.png' },
-                { name: 'Accounting & Business', href: 'https://abmagazine.accaglobal.com/global/articles/2021/jan/interviews/diversity-is-everyone-s-business.html',                                                         logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Accounting-Business.png' },
-                { name: 'Scottish Business News', href: 'https://scottishbusiness.news/black-professionals-uk-strengthens-scotlands-workforce-diversity-with-2025-black-interns-and-black-talents-programmes/',               logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Scottish-Business-News.png' },
-                { name: 'The Scotsman',           href: 'https://www.scotsman.com/business/call-for-scots-financial-firms-to-step-up-support-of-black-workers-3164616',                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/scotsman-logo-1.png' },
-              ].map(({ name, href, logo }) => (
-                <a
-                  key={name}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={logo}
-                    alt={name}
-                    className="h-8 w-auto object-contain grayscale hover:grayscale-0 transition-all opacity-60 hover:opacity-100"
-                  />
-                </a>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
@@ -803,6 +778,26 @@ export default function HomePageClient() {
               </article>
             );
           })}
+        </div>
+      </section>
+
+      {/* ── Press Mentions ── */}
+      <section className="py-14 border-brutal-b bg-white">
+        <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+          <h3 className="text-xl font-black uppercase tracking-tight mb-10">Press Mentions</h3>
+          <div className="flex justify-center items-center gap-10 flex-wrap">
+            {[
+              { name: 'Insider',               href: 'https://www.insider.co.uk/news/diversity-advocate-calls-out-subtle-23722129',                                                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Insider.png' },
+              { name: 'Accounting & Business', href: 'https://abmagazine.accaglobal.com/global/articles/2021/jan/interviews/diversity-is-everyone-s-business.html',                                                         logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Accounting-Business.png' },
+              { name: 'Scottish Business News', href: 'https://scottishbusiness.news/black-professionals-uk-strengthens-scotlands-workforce-diversity-with-2025-black-interns-and-black-talents-programmes/',               logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Scottish-Business-News.png' },
+              { name: 'The Scotsman',           href: 'https://www.scotsman.com/business/call-for-scots-financial-firms-to-step-up-support-of-black-workers-3164616',                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/scotsman-logo-1.png' },
+            ].map(({ name, href, logo }) => (
+              <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logo} alt={name} className="h-8 w-auto object-contain grayscale hover:grayscale-0 transition-all opacity-60 hover:opacity-100" />
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 
