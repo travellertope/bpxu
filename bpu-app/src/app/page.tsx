@@ -395,32 +395,6 @@ export default function HomePageClient() {
             Learn More About Partnering
           </a>
 
-          <div className="border-t-4 border-black pt-12">
-            <h3 className="text-xl font-black uppercase tracking-tight mb-8">Press Mentions</h3>
-            <div className="flex justify-center items-center gap-10 flex-wrap">
-              {[
-                { name: 'Insider',               href: 'https://www.insider.co.uk/news/diversity-advocate-calls-out-subtle-23722129',                                                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Insider.png' },
-                { name: 'Accounting & Business', href: 'https://abmagazine.accaglobal.com/global/articles/2021/jan/interviews/diversity-is-everyone-s-business.html',                                                         logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Accounting-Business.png' },
-                { name: 'Scottish Business News', href: 'https://scottishbusiness.news/black-professionals-uk-strengthens-scotlands-workforce-diversity-with-2025-black-interns-and-black-talents-programmes/',               logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Scottish-Business-News.png' },
-                { name: 'The Scotsman',           href: 'https://www.scotsman.com/business/call-for-scots-financial-firms-to-step-up-support-of-black-workers-3164616',                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/scotsman-logo-1.png' },
-              ].map(({ name, href, logo }) => (
-                <a
-                  key={name}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={logo}
-                    alt={name}
-                    className="h-8 w-auto object-contain grayscale hover:grayscale-0 transition-all opacity-60 hover:opacity-100"
-                  />
-                </a>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
@@ -803,6 +777,26 @@ export default function HomePageClient() {
               </article>
             );
           })}
+        </div>
+      </section>
+
+      {/* ── Press Mentions ── */}
+      <section className="py-14 border-brutal-b bg-white">
+        <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+          <h3 className="text-xl font-black uppercase tracking-tight mb-10">Press Mentions</h3>
+          <div className="flex justify-center items-center gap-10 flex-wrap">
+            {[
+              { name: 'Insider',               href: 'https://www.insider.co.uk/news/diversity-advocate-calls-out-subtle-23722129',                                                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Insider.png' },
+              { name: 'Accounting & Business', href: 'https://abmagazine.accaglobal.com/global/articles/2021/jan/interviews/diversity-is-everyone-s-business.html',                                                         logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Accounting-Business.png' },
+              { name: 'Scottish Business News', href: 'https://scottishbusiness.news/black-professionals-uk-strengthens-scotlands-workforce-diversity-with-2025-black-interns-and-black-talents-programmes/',               logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/Scottish-Business-News.png' },
+              { name: 'The Scotsman',           href: 'https://www.scotsman.com/business/call-for-scots-financial-firms-to-step-up-support-of-black-workers-3164616',                                                        logo: 'https://blackprofessionals.uk/wp-content/uploads/2024/01/scotsman-logo-1.png' },
+            ].map(({ name, href, logo }) => (
+              <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logo} alt={name} className="h-8 w-auto object-contain grayscale hover:grayscale-0 transition-all opacity-60 hover:opacity-100" />
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 
