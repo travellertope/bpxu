@@ -167,8 +167,9 @@ export default function HomePageClient() {
 
   useEffect(() => {
     fetch('/api/jobs?per_page=8&status=published')
-      .then(r => r.ok ? r.json() : {})
-      .then((data: HomeJob[] | { jobs: HomeJob[] }) => setJobs(Array.isArray(data) ? data : (Array.isArray((data as { jobs: HomeJob[] }).jobs) ? (data as { jobs: HomeJob[] }).jobs : [])))
+      .then(r => r.ok ? r.json() : null)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .then((data: any) => setJobs(Array.isArray(data) ? data : (Array.isArray(data?.jobs) ? data.jobs : [])))
       .catch(() => {});
   }, []);
 
