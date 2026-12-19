@@ -101,31 +101,24 @@ function useCounter(target: number, active: boolean) {
 
 const WP_URL = process.env.NEXT_PUBLIC_WP_URL || 'https://blackprofessionals.uk';
 
-/* Score how well a display_name matches a search name — count shared tokens */
-function nameMatchScore(displayName: string, searchName: string): number {
-  const clean = (s: string) => s.toLowerCase().replace(/\bdr\.?\b/g, '').trim();
-  const tokens = clean(searchName).split(/\s+/).filter(t => t.length > 2);
-  const haystack = clean(displayName);
-  return tokens.filter(t => haystack.includes(t)).length;
-}
 
 /* ─── Static showcase members ─── */
 const STATIC_MEMBERS = [
-  { name: 'Wosilat Zachariah',       role: 'Mental Health Nurse',                  img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/e85e2496-aefb-48ec-9092-25cd3f3316b8-Wosilat-Zachariah.jpeg' },
-  { name: 'Edward Enejoh',            role: 'Project Manager / Business Analyst',   img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_1918-Edward-Enejoh-scaled.jpeg' },
-  { name: 'Bukola Osuntuyi',          role: 'Tech Business Operations',             img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/photo-output-Olubukola-Osuntuyi.jpeg' },
-  { name: 'Nafisat Ogijo',            role: 'Data Analyst',                         img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_8373-Nafisat-olamide-Ogijo.jpg' },
-  { name: 'Dr Elizabeth Wuyep',       role: 'Sales and Operations Coordinator',     img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_3097-Elizabeth-scaled.jpeg' },
-  { name: 'Oluwasegun Odumoye',       role: 'Risk Management',                      img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/Segun-Landscape-2-Oluwasegun-Odumoye-scaled.jpg' },
-  { name: 'Uchenna Chukwu',           role: 'Product Manager',                      img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/DSCF2795-Prince-Uchenna-Chukwu-scaled.jpg' },
-  { name: 'Chibuikem Ugwu',           role: 'Support Worker',                       img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/Snapchat-123564268-ugwu-chibuikem.jpg' },
-  { name: 'Lawrence Dada',            role: 'Process and Flow Assurance Engineer',  img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_8144-Lawrence-DADA-e1761234517311.jpeg' },
-  { name: 'Olamide Kosile',           role: 'Cloud Infrastructure Engineer',        img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/Generated-Image-September-25-2025-6_28PM-Olamide-Kosile.png' },
-  { name: 'Augustine Ologun',         role: 'Cloud Infrastructure Engineer',        img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_2487-Augustine-Ologun.jpeg' },
-  { name: 'Michael David',            role: 'Tech Support',                         img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/Michael-David-Headshot-David-Michael.png' },
-  { name: 'Ifeanyi Moses A',          role: 'HR – People Engagement Administrator', img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_6336-Moses-Ifeanyi.jpeg' },
-  { name: 'Kelechi Elizabeth Origa',  role: 'Product / Project Manager',            img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_0388-Kelechi-Origa.jpeg' },
-  { name: 'Dr. Ikenna Light Nkwocha', role: 'Volunteer Research Associate',         img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG-20250106-WA0002-Ikenna-Nkwocha-e1761239259922.jpg' },
+  { name: 'Wosilat Zachariah',       role: 'Mental Health Nurse',                  img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/e85e2496-aefb-48ec-9092-25cd3f3316b8-Wosilat-Zachariah.jpeg',  username: 'woibizugbe1-3' },
+  { name: 'Edward Enejoh',            role: 'Project Manager / Business Analyst',   img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_1918-Edward-Enejoh-scaled.jpeg',                           username: 'edwardenejoh' },
+  { name: 'Bukola Osuntuyi',          role: 'Tech Business Operations',             img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/photo-output-Olubukola-Osuntuyi.jpeg',                         username: null },
+  { name: 'Nafisat Ogijo',            role: 'Data Analyst',                         img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_8373-Nafisat-olamide-Ogijo.jpg',                           username: null },
+  { name: 'Dr Elizabeth Wuyep',       role: 'Sales and Operations Coordinator',     img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_3097-Elizabeth-scaled.jpeg',                               username: null },
+  { name: 'Oluwasegun Odumoye',       role: 'Risk Management',                      img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/Segun-Landscape-2-Oluwasegun-Odumoye-scaled.jpg',               username: null },
+  { name: 'Uchenna Chukwu',           role: 'Product Manager',                      img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/DSCF2795-Prince-Uchenna-Chukwu-scaled.jpg',                    username: 'princelemoha1-4' },
+  { name: 'Chibuikem Ugwu',           role: 'Support Worker',                       img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/Snapchat-123564268-ugwu-chibuikem.jpg',                        username: null },
+  { name: 'Lawrence Dada',            role: 'Process and Flow Assurance Engineer',  img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_8144-Lawrence-DADA-e1761234517311.jpeg',                   username: null },
+  { name: 'Olamide Kosile',           role: 'Cloud Infrastructure Engineer',        img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/Generated-Image-September-25-2025-6_28PM-Olamide-Kosile.png',  username: null },
+  { name: 'Augustine Ologun',         role: 'Cloud Infrastructure Engineer',        img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_2487-Augustine-Ologun.jpeg',                               username: 'hodofabuja' },
+  { name: 'Michael David',            role: 'Tech Support',                         img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/Michael-David-Headshot-David-Michael.png',                     username: null },
+  { name: 'Ifeanyi Moses A',          role: 'HR – People Engagement Administrator', img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_6336-Moses-Ifeanyi.jpeg',                                  username: null },
+  { name: 'Kelechi Elizabeth Origa',  role: 'Product / Project Manager',            img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG_0388-Kelechi-Origa.jpeg',                                  username: null },
+  { name: 'Dr. Ikenna Light Nkwocha', role: 'Volunteer Research Associate',         img: 'https://blackprofessionals.uk/wp-content/uploads/2025/10/IMG-20250106-WA0002-Ikenna-Nkwocha-e1761239259922.jpg',        username: null },
 ];
 
 interface HomeJob {
@@ -143,8 +136,6 @@ interface HomeJob {
 export default function HomePageClient() {
   const [posts, setPosts] = useState<WpPost[]>([]);
   const [jobs, setJobs] = useState<HomeJob[]>([]);
-  /* name → resolved WP username (populated async after mount) */
-  const [resolvedIds, setResolvedIds] = useState<Record<string, string>>({});
   const [counting, setCounting] = useState(false);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
 
@@ -159,7 +150,7 @@ export default function HomePageClient() {
   const marqueeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch('https://blackprofessionals.uk/wp-json/wp/v2/posts?per_page=3&_embed=1')
+    fetch('/api/posts?per_page=3&_embed=1')
       .then(r => r.ok ? r.json() : [])
       .then(setPosts)
       .catch(() => {});
@@ -173,28 +164,6 @@ export default function HomePageClient() {
       .catch(() => {});
   }, []);
 
-  /* Resolve each hardcoded member to a WP numeric ID via name search */
-  useEffect(() => {
-    const results: Record<string, string> = {};
-    Promise.allSettled(
-      STATIC_MEMBERS.map(({ name }) =>
-        fetch(`/api/members?search=${encodeURIComponent(name)}&per_page=5`)
-          .then(r => r.ok ? r.json() : [])
-          .then((candidates: Array<{ id: number; username: string; display_name: string }>) => {
-            /* Pick candidate with highest name token overlap, require ≥2 matching tokens */
-            const best = candidates
-              .map(c => ({ username: c.username, score: nameMatchScore(c.display_name, name) }))
-              .filter(c => c.score >= 2)
-              .sort((a, b) => b.score - a.score)[0];
-            if (best) results[name] = best.username;
-          })
-          .catch(() => {}),
-      ),
-    ).then(() => {
-      if (Object.keys(results).length > 0) setResolvedIds(results);
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
 
   useEffect(() => {
@@ -441,10 +410,9 @@ export default function HomePageClient() {
           id="members-carousel"
           className="flex gap-6 overflow-x-auto pl-4 sm:pl-6 lg:pl-8 pr-4 pb-4 members-carousel"
         >
-          {STATIC_MEMBERS.map(({ name, role, img }) => {
-            const memberId = resolvedIds[name];
-            const href = memberId
-              ? `/members/${memberId}`
+          {STATIC_MEMBERS.map(({ name, role, img, username }) => {
+            const href = username
+              ? `/members/${username}`
               : `/members?search=${encodeURIComponent(name)}`;
             return (
             <a
