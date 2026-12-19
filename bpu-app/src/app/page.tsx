@@ -360,7 +360,7 @@ export default function HomePageClient() {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-black uppercase tracking-tight mb-4">
-            Organisations Championing Diversity &amp; Inclusion
+            Partners
           </h2>
           <p className="text-lg font-medium text-gray-600 mb-12">
             Proudly partnering with industry leaders to create actionable change.
