@@ -168,7 +168,7 @@ export default function HomePageClient() {
   useEffect(() => {
     fetch(`${WP_URL}/wp-json/bpu/v1/jobs?per_page=8&status=published`)
       .then(r => r.ok ? r.json() : [])
-      .then((data: HomeJob[]) => setJobs(Array.isArray(data) ? data : []))
+      .then((data: HomeJob[] | { jobs: HomeJob[] }) => setJobs(Array.isArray(data) ? data : (Array.isArray((data as { jobs: HomeJob[] }).jobs) ? (data as { jobs: HomeJob[] }).jobs : [])))
       .catch(() => {});
   }, []);
 
