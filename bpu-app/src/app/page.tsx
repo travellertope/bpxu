@@ -672,7 +672,7 @@ export default function HomePageClient() {
       </section>
 
       {/* ── Recent Engagements ── */}
-      <section className="py-20 border-brutal-b overflow-hidden">
+      <section className="py-20 overflow-hidden">
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div className="flex justify-between items-end mb-12">
             <div>
