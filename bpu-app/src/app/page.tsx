@@ -219,7 +219,7 @@ export default function HomePageClient() {
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-[0.9] tracking-tighter">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[0.9] tracking-tighter">
               A DECADE OF<br />
               <span className="text-hp-accent">INCLUSION.</span><br />
               GROWTH.
