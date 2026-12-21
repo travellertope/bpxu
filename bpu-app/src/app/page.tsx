@@ -150,7 +150,7 @@ export default function HomePageClient() {
   const marqueeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch('/api/posts?per_page=3&_embed=1')
+    fetch('/api/posts?per_page=4&_embed=1')
       .then(r => r.ok ? r.json() : [])
       .then(setPosts)
       .catch(() => {});
@@ -686,7 +686,7 @@ export default function HomePageClient() {
         </div>
 
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {posts.map((post) => {
             const title = post.title.rendered.replace(/&amp;/g, '&').replace(/&#8217;/g, "'").replace(/&#8211;/g, '–').replace(/<[^>]+>/g, '');
             const excerpt = post.excerpt.rendered.replace(/<[^>]+>/g, '').replace(/\[&hellip;\]|\[…\]/g, '…').trim();
