@@ -682,8 +682,10 @@ export default function HomePageClient() {
           </div>
         </div>
 
-        <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div
+          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 px-4 sm:px-6 lg:px-8"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
           {(posts ?? []).map((post) => {
             const title = post.title.rendered.replace(/&amp;/g, '&').replace(/&#8217;/g, "'").replace(/&#8211;/g, '–').replace(/<[^>]+>/g, '');
             const excerpt = post.excerpt.rendered.replace(/<[^>]+>/g, '').replace(/\[&hellip;\]|\[…\]/g, '…').trim();
@@ -693,7 +695,8 @@ export default function HomePageClient() {
             return (
               <article
                 key={post.id}
-                className="flex flex-col group cursor-pointer"
+                className="flex flex-col group cursor-pointer snap-start flex-shrink-0"
+                style={{ width: 'clamp(280px, 80vw, 360px)' }}
               >
                 <a href={`/articles/${post.slug}`} className="block w-full aspect-[4/3] bg-hp-dark rounded-2xl border-brutal shadow-brutal mb-6 overflow-hidden relative">
                   <div className="absolute top-4 left-4 bg-white text-black text-xs font-black uppercase px-3 py-1 rounded-full border-2 border-black z-10">
@@ -722,7 +725,6 @@ export default function HomePageClient() {
               </article>
             );
           })}
-          </div>
         </div>
       </section>
 
