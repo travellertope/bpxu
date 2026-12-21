@@ -329,6 +329,7 @@ export default function HomePageClient() {
       {/* ── Partners & Press ── */}
       <section className="py-10 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <p className="text-base font-medium text-gray-500 mb-8">Proudly partnering with industry leaders to create actionable change.</p>
           {/* Auto-scrolling partner logo marquee */}
           <div className="marquee-container mb-8">
             <div className="marquee-content">
