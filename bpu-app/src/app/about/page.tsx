@@ -3,7 +3,7 @@ import SiteFooter from '@/components/SiteFooter';
 
 export const metadata = {
     title: 'About Us | Black Professionals United Kingdom',
-    description: 'Founded in 2016 as Edinburgh Black Professionals, we have grown into Black Professionals United Kingdom — a platform championing Black professionals across the UK.',
+    description: 'Founded in 2016 as Edinburgh Black Professionals, we have grown into Black Professionals United Kingdom, a platform championing Black professionals across the UK.',
 };
 
 const LEADERSHIP = [

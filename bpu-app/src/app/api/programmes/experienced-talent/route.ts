@@ -5,12 +5,13 @@ const WP = process.env.NEXT_PUBLIC_WP_URL || 'https://blackprofessionals.uk';
 
 export async function POST(request: NextRequest) {
     const jwt = (await cookies()).get('bpu_session')?.value;
-    if (!jwt) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     try {
         const formData = await request.formData();
+        const headers: Record<string, string> = {};
+        if (jwt) headers['Authorization'] = `Bearer ${jwt}`;
         const res = await fetch(`${WP}/wp-json/bpu/v1/programmes/experienced-talent`, {
             method: 'POST',
-            headers: { Authorization: `Bearer ${jwt}` },
+            headers,
             body: formData,
         });
         const data = await res.json().catch(() => ({}));
