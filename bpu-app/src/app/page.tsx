@@ -150,7 +150,7 @@ export default function HomePageClient() {
   const marqueeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch('/api/posts?per_page=3&_embed=1')
+    fetch('/api/posts?per_page=4&_embed=1')
       .then(r => r.ok ? r.json() : [])
       .then(setPosts)
       .catch(() => {});
@@ -672,7 +672,7 @@ export default function HomePageClient() {
       </section>
 
       {/* ── Recent Engagements ── */}
-      <section className="py-20 border-brutal-b overflow-hidden">
+      <section className="py-20 overflow-hidden">
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div className="flex justify-between items-end mb-12">
             <div>
@@ -685,11 +685,8 @@ export default function HomePageClient() {
           </div>
         </div>
 
-        {/* Carousel — full-bleed scroll, cards peek on edges */}
-        <div
-          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 px-4 sm:px-6 lg:px-8"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
+        <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {posts.map((post) => {
             const title = post.title.rendered.replace(/&amp;/g, '&').replace(/&#8217;/g, "'").replace(/&#8211;/g, '–').replace(/<[^>]+>/g, '');
             const excerpt = post.excerpt.rendered.replace(/<[^>]+>/g, '').replace(/\[&hellip;\]|\[…\]/g, '…').trim();
@@ -699,8 +696,7 @@ export default function HomePageClient() {
             return (
               <article
                 key={post.id}
-                className="flex flex-col group cursor-pointer snap-start flex-shrink-0"
-                style={{ width: 'clamp(280px, 80vw, 360px)' }}
+                className="flex flex-col group cursor-pointer"
               >
                 <a href={`/articles/${post.slug}`} className="block w-full aspect-[4/3] bg-hp-dark rounded-2xl border-brutal shadow-brutal mb-6 overflow-hidden relative">
                   <div className="absolute top-4 left-4 bg-white text-black text-xs font-black uppercase px-3 py-1 rounded-full border-2 border-black z-10">
@@ -729,6 +725,7 @@ export default function HomePageClient() {
               </article>
             );
           })}
+          </div>
         </div>
       </section>
 
