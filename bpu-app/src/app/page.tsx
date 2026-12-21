@@ -367,10 +367,6 @@ export default function HomePageClient() {
       <section className="py-20 bg-white">
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 bg-hp-dark text-white text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
-              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              Live Opportunities
-            </div>
             <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tight">Latest Jobs</h2>
             <p className="text-xl mt-2 font-medium">Exclusive roles from organisations committed to inclusion.</p>
           </div>
@@ -391,11 +387,11 @@ export default function HomePageClient() {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden">
           <div
             id="jobs-carousel"
-            className="flex gap-5 overflow-x-auto pl-4 sm:pl-6 lg:pl-8 pr-4 pb-4"
-            style={{ scrollSnapType: 'x mandatory' }}
+            className="flex gap-5 overflow-x-auto pb-2"
+            style={{ scrollSnapType: 'x mandatory', scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {(jobs ?? []).map(job => {
               const salary = (() => {
