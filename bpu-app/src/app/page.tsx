@@ -327,17 +327,10 @@ export default function HomePageClient() {
       </section>
 
       {/* ── Partners & Press ── */}
-      <section className="py-20 bg-white">
+      <section className="py-10 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-black uppercase tracking-tight mb-4">
-            Partners
-          </h2>
-          <p className="text-lg font-medium text-gray-600 mb-12">
-            Proudly partnering with industry leaders to create actionable change.
-          </p>
-
           {/* Auto-scrolling partner logo marquee */}
-          <div className="marquee-container mb-16">
+          <div className="marquee-container mb-8">
             <div className="marquee-content">
               {[...PARTNERS, ...PARTNERS].map((p, i) => (
                 <a
@@ -360,7 +353,7 @@ export default function HomePageClient() {
 
           <a
             href="/partnership"
-            className="inline-block bg-hp-bg text-black px-6 py-3 rounded-xl border-brutal shadow-brutal-sm hover:shadow-brutal interactive-card uppercase font-black text-sm mb-24"
+            className="inline-block bg-hp-bg text-black px-6 py-3 rounded-xl border-brutal shadow-brutal-sm hover:shadow-brutal interactive-card uppercase font-black text-sm"
           >
             Learn More About Partnering
           </a>
