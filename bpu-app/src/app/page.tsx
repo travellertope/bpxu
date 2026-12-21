@@ -410,29 +410,19 @@ export default function HomePageClient() {
           id="members-carousel"
           className="flex gap-6 overflow-x-auto pl-4 sm:pl-6 lg:pl-8 pr-4 pb-4 members-carousel"
         >
-          {STATIC_MEMBERS.map(({ name, role, img, username }) => {
-            const href = username
-              ? `/members/${username}`
-              : `/members?search=${encodeURIComponent(name)}`;
-            return (
-            <a
+          {STATIC_MEMBERS.map(({ name, role, img }) => (
+            <div
               key={name}
-              href={href}
-              className="flex-shrink-0 w-72 bg-white rounded-2xl border-brutal shadow-brutal p-4 flex flex-col interactive-card scroll-snap-align-start"
-              style={{ textDecoration: 'none', color: 'inherit' }}
+              className="flex-shrink-0 w-72 bg-white rounded-2xl border-brutal shadow-brutal p-4 flex flex-col scroll-snap-align-start"
             >
               <div className="aspect-square w-full bg-hp-dark rounded-xl mb-4 overflow-hidden border-2 border-hp-dark">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img} alt={name} className="w-full h-full object-cover" />
               </div>
-              <h3 className="font-black text-xl leading-tight flex-grow">{name}</h3>
-              <p className="text-sm font-bold text-gray-500 uppercase mt-1 mb-3">{role}</p>
-              <span className="inline-block bg-hp-dark text-white text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-lg border-2 border-hp-dark w-max">
-                View Profile →
-              </span>
-            </a>
-            );
-          })}
+              <h3 className="font-black text-xl leading-tight">{name}</h3>
+              <p className="text-sm font-bold text-gray-500 uppercase mt-1">{role}</p>
+            </div>
+          ))}
           {/* end padding so last card doesn't sit against the edge */}
           <div className="flex-shrink-0 w-4" />
         </div>
