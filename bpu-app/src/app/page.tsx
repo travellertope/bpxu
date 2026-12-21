@@ -134,8 +134,8 @@ interface HomeJob {
 }
 
 export default function HomePageClient() {
-  const [posts, setPosts] = useState<WpPost[]>([]);
-  const [jobs, setJobs] = useState<HomeJob[]>([]);
+  const [posts, setPosts] = useState<WpPost[] | null>(null);
+  const [jobs, setJobs] = useState<HomeJob[] | null>(null);
   const [counting, setCounting] = useState(false);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
 
@@ -152,8 +152,8 @@ export default function HomePageClient() {
   useEffect(() => {
     fetch('/api/posts?per_page=4&_embed=1')
       .then(r => r.ok ? r.json() : [])
-      .then(setPosts)
-      .catch(() => {});
+      .then((data) => setPosts(Array.isArray(data) ? data : []))
+      .catch(() => setPosts([]));
   }, []);
 
   useEffect(() => {
@@ -161,7 +161,7 @@ export default function HomePageClient() {
       .then(r => r.ok ? r.json() : null)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .then((data: any) => setJobs(Array.isArray(data) ? data : (Array.isArray(data?.jobs) ? data.jobs : [])))
-      .catch(() => {});
+      .catch(() => setJobs([]));
   }, []);
 
 
@@ -363,7 +363,7 @@ export default function HomePageClient() {
       </section>
 
       {/* ── Jobs Carousel ── */}
-      {jobs.length > 0 && (
+      {jobs !== null && jobs.length > 0 && (
       <section className="py-20 bg-white">
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
           <div>
@@ -397,7 +397,7 @@ export default function HomePageClient() {
             className="flex gap-5 overflow-x-auto pl-4 sm:pl-6 lg:pl-8 pr-4 pb-4"
             style={{ scrollSnapType: 'x mandatory' }}
           >
-            {jobs.map(job => {
+            {(jobs ?? []).map(job => {
               const salary = (() => {
                 if (!job.salary_min && !job.salary_max) return null;
                 const fmt = (n: number) => n >= 1000 ? `£${(n/1000).toFixed(0)}k` : `£${n}`;
@@ -688,7 +688,7 @@ export default function HomePageClient() {
 
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {posts.map((post) => {
+          {(posts ?? []).map((post) => {
             const title = post.title.rendered.replace(/&amp;/g, '&').replace(/&#8217;/g, "'").replace(/&#8211;/g, '–').replace(/<[^>]+>/g, '');
             const excerpt = post.excerpt.rendered.replace(/<[^>]+>/g, '').replace(/\[&hellip;\]|\[…\]/g, '…').trim();
             const rawCategory = post._embedded?.['wp:term']?.[0]?.[0]?.name ?? 'Article';
