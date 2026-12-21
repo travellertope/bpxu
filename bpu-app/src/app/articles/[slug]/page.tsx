@@ -138,7 +138,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                                         background: 'var(--brand-bg)',
                                     }}
                                 >
-                                    {cat.name}
+                                    {decodeHtml(cat.name)}
                                 </span>
                             ))}
                         </div>
@@ -149,23 +149,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                         {title}
                     </h1>
 
-                    {/* Meta row: author + date */}
-                    <div className="flex items-center gap-3 mb-10 pb-8" style={{ borderBottom: '2px solid var(--border)' }}>
-                        {author?.avatar_urls?.['48'] && (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img
-                                src={author.avatar_urls['48']}
-                                alt={author.name}
-                                width={36}
-                                height={36}
-                                className="rounded-full border-2"
-                                style={{ borderColor: 'var(--border)' }}
-                            />
-                        )}
-                        <div className="text-sm" style={{ color: 'var(--text-2)' }}>
-                            {author?.name && <span className="font-semibold">{author.name} · </span>}
-                            {publishDate}
-                        </div>
+                    {/* Meta row: date only */}
+                    <div className="mb-10 pb-8 text-sm" style={{ borderBottom: '2px solid var(--border)', color: 'var(--text-2)' }}>
+                        {publishDate}
                     </div>
 
                     {/* Article body */}
