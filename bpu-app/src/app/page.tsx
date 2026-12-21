@@ -390,8 +390,8 @@ export default function HomePageClient() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden">
           <div
             id="jobs-carousel"
-            className="flex gap-5 overflow-x-auto pb-2"
-            style={{ scrollSnapType: 'x mandatory', scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            className="flex gap-5 overflow-x-auto no-scrollbar"
+            style={{ scrollSnapType: 'x mandatory' }}
           >
             {(jobs ?? []).map(job => {
               const salary = (() => {
@@ -683,8 +683,7 @@ export default function HomePageClient() {
         </div>
 
         <div
-          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 px-4 sm:px-6 lg:px-8"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 px-4 sm:px-6 lg:px-8 no-scrollbar"
         >
           {(posts ?? []).map((post) => {
             const title = post.title.rendered.replace(/&amp;/g, '&').replace(/&#8217;/g, "'").replace(/&#8211;/g, '–').replace(/<[^>]+>/g, '');

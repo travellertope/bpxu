@@ -761,6 +761,8 @@ body {
 }
 .members-carousel::-webkit-scrollbar { display: none; }
 .scroll-snap-align-start { scroll-snap-align: start; }
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* ── Hero portrait carousel ── */
 .photo-carousel-col {
