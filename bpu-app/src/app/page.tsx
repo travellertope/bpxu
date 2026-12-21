@@ -219,7 +219,7 @@ export default function HomePageClient() {
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[0.9] tracking-tighter">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-[0.9] tracking-tighter">
               A DECADE OF<br />
               <span className="text-hp-accent">INCLUSION.</span><br />
               GROWTH.
@@ -370,7 +370,7 @@ export default function HomePageClient() {
               <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
               Live Opportunities
             </div>
-            <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight">Latest Jobs</h2>
+            <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tight">Latest Jobs</h2>
             <p className="text-xl mt-2 font-medium">Exclusive roles from organisations committed to inclusion.</p>
           </div>
           <div className="flex items-center gap-3">
@@ -459,7 +459,7 @@ export default function HomePageClient() {
       <section className="py-20 border-brutal-b">
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
           <div>
-            <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight">The Network</h2>
+            <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tight">The Network</h2>
             <p className="text-xl mt-2 font-medium">Highlighting the talent driving the UK forward.</p>
           </div>
           <div className="flex items-center gap-3">
@@ -516,7 +516,7 @@ export default function HomePageClient() {
 
       {/* ── Support Initiatives ── */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight mb-12 max-w-2xl">
+        <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tight mb-12 max-w-2xl">
           Providing a number of support initiatives for you
         </h2>
 
@@ -641,7 +641,7 @@ export default function HomePageClient() {
               <div className="inline-block bg-hp-accent text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-6 border-2 border-white">
                 Exclusive Publication
               </div>
-              <h2 className="text-5xl sm:text-6xl font-black uppercase tracking-tight leading-none mb-6">
+              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight leading-none mb-6">
                 Harnessing<br />Talent Report<br />2026
               </h2>
               <p className="text-xl font-medium text-gray-300 mb-8 max-w-lg border-l-4 border-hp-accent pl-4">
@@ -676,7 +676,7 @@ export default function HomePageClient() {
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div className="flex justify-between items-end mb-12">
             <div>
-              <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight">Members & Partners Stories</h2>
+              <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tight">Members & Partners Stories</h2>
               <p className="text-xl mt-2 font-medium">Catch up on our most recent updates and conversations.</p>
             </div>
             <a href="/articles" className="hidden sm:inline-block font-black uppercase text-sm border-b-2 border-black hover:text-hp-accent hover:border-hp-accent transition-colors whitespace-nowrap ml-6">
