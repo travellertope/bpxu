@@ -134,8 +134,8 @@ interface HomeJob {
 }
 
 export default function HomePageClient() {
-  const [posts, setPosts] = useState<WpPost[]>([]);
-  const [jobs, setJobs] = useState<HomeJob[]>([]);
+  const [posts, setPosts] = useState<WpPost[] | null>(null);
+  const [jobs, setJobs] = useState<HomeJob[] | null>(null);
   const [counting, setCounting] = useState(false);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
 
@@ -152,8 +152,8 @@ export default function HomePageClient() {
   useEffect(() => {
     fetch('/api/posts?per_page=4&_embed=1')
       .then(r => r.ok ? r.json() : [])
-      .then(setPosts)
-      .catch(() => {});
+      .then((data) => setPosts(Array.isArray(data) ? data : []))
+      .catch(() => setPosts([]));
   }, []);
 
   useEffect(() => {
@@ -161,7 +161,7 @@ export default function HomePageClient() {
       .then(r => r.ok ? r.json() : null)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .then((data: any) => setJobs(Array.isArray(data) ? data : (Array.isArray(data?.jobs) ? data.jobs : [])))
-      .catch(() => {});
+      .catch(() => setJobs([]));
   }, []);
 
 
@@ -329,6 +329,7 @@ export default function HomePageClient() {
       {/* ── Partners & Press ── */}
       <section className="py-10 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <p className="text-base font-medium text-gray-500 mb-8">Proudly partnering with industry leaders to create actionable change.</p>
           {/* Auto-scrolling partner logo marquee */}
           <div className="marquee-container mb-8">
             <div className="marquee-content">
@@ -362,14 +363,10 @@ export default function HomePageClient() {
       </section>
 
       {/* ── Jobs Carousel ── */}
-      {jobs.length > 0 && (
+      {jobs !== null && jobs.length > 0 && (
       <section className="py-20 bg-white">
         <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 bg-hp-dark text-white text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
-              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              Live Opportunities
-            </div>
             <h2 className="text-3xl lg:text-4xl font-black uppercase tracking-tight">Latest Jobs</h2>
             <p className="text-xl mt-2 font-medium">Exclusive roles from organisations committed to inclusion.</p>
           </div>
@@ -390,13 +387,13 @@ export default function HomePageClient() {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden">
           <div
             id="jobs-carousel"
-            className="flex gap-5 overflow-x-auto pl-4 sm:pl-6 lg:pl-8 pr-4 pb-4"
-            style={{ scrollSnapType: 'x mandatory' }}
+            className="flex gap-5 overflow-x-auto pb-2"
+            style={{ scrollSnapType: 'x mandatory', scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {jobs.map(job => {
+            {(jobs ?? []).map(job => {
               const salary = (() => {
                 if (!job.salary_min && !job.salary_max) return null;
                 const fmt = (n: number) => n >= 1000 ? `£${(n/1000).toFixed(0)}k` : `£${n}`;
@@ -685,9 +682,11 @@ export default function HomePageClient() {
           </div>
         </div>
 
-        <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {posts.map((post) => {
+        <div
+          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 px-4 sm:px-6 lg:px-8"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          {(posts ?? []).map((post) => {
             const title = post.title.rendered.replace(/&amp;/g, '&').replace(/&#8217;/g, "'").replace(/&#8211;/g, '–').replace(/<[^>]+>/g, '');
             const excerpt = post.excerpt.rendered.replace(/<[^>]+>/g, '').replace(/\[&hellip;\]|\[…\]/g, '…').trim();
             const rawCategory = post._embedded?.['wp:term']?.[0]?.[0]?.name ?? 'Article';
@@ -696,7 +695,8 @@ export default function HomePageClient() {
             return (
               <article
                 key={post.id}
-                className="flex flex-col group cursor-pointer"
+                className="flex flex-col group cursor-pointer snap-start flex-shrink-0"
+                style={{ width: 'clamp(280px, 80vw, 360px)' }}
               >
                 <a href={`/articles/${post.slug}`} className="block w-full aspect-[4/3] bg-hp-dark rounded-2xl border-brutal shadow-brutal mb-6 overflow-hidden relative">
                   <div className="absolute top-4 left-4 bg-white text-black text-xs font-black uppercase px-3 py-1 rounded-full border-2 border-black z-10">
@@ -725,7 +725,6 @@ export default function HomePageClient() {
               </article>
             );
           })}
-          </div>
         </div>
       </section>
 
